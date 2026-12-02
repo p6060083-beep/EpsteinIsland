@@ -272,6 +272,25 @@
         .reward-video-frame { animation: rv-in 0.9s ease-out; box-shadow: 0 0 60px rgba(245,158,11,0.55), 0 0 140px rgba(244,63,94,0.25); border: 3px solid #f59e0b; border-radius: 18px; background: #000; }
         @keyframes rv-in { from { opacity: 0; transform: scale(0.92); filter: blur(6px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
         body.mobile-optimized .reward-video-frame { animation: none; }
+
+        /* Архивные факты */
+        .glow-fact { box-shadow: 0 0 18px #22d3ee, inset 0 0 12px rgba(0,0,0,0.8); animation: pulse-fact 1.7s infinite alternate; border-color: #22d3ee; }
+        @keyframes pulse-fact { 0% { box-shadow: 0 0 10px #22d3ee, inset 0 0 10px rgba(0,0,0,0.8); } 100% { box-shadow: 0 0 26px #67e8f9, inset 0 0 16px rgba(0,0,0,0.9); } }
+        body.mobile-optimized .glow-fact { animation: none !important; }
+        .fact-card { width: 100%; background: #0b1220; border: 1px solid rgba(34,211,238,0.35); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; align-items: center; text-align: left; }
+        .fact-card.fact-locked { flex-direction: row; justify-content: center; gap: 10px; opacity: 0.55; padding: 18px; }
+        .fact-locked-text { font-weight: 800; font-size: 12px; color: #64748b; }
+        .fact-date { align-self: flex-start; font-size: 11px; font-weight: 800; color: #67e8f9; background: rgba(34,211,238,0.12); border: 1px solid rgba(34,211,238,0.3); border-radius: 9999px; padding: 2px 10px; }
+        .fact-title { align-self: flex-start; font-size: 16px; font-weight: 900; color: #fff; margin: 8px 0 10px; line-height: 1.25; }
+        .fact-carousel { width: 100%; display: flex; align-items: center; gap: 6px; }
+        .fact-frame { position: relative; flex: 1; min-width: 0; height: 240px; background: #020617; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .fact-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .fact-ph { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 8px; font-size: 11px; font-weight: 700; color: #64748b; word-break: break-all; }
+        .fact-nav { flex: 0 0 auto; width: 40px; height: 56px; background: rgba(30,41,59,0.9); border: 1px solid rgba(148,163,184,0.35); border-radius: 12px; color: #fff; font-size: 16px; font-weight: 800; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+        .fact-nav:active { background: rgba(34,211,238,0.45); }
+        .fact-counter { margin: 8px 0; font-size: 12px; font-weight: 900; color: #cbd5e1; background: #0f172a; border: 1px solid #334155; border-radius: 9999px; padding: 2px 12px; }
+        .fact-desc { width: 100%; font-size: 12px; line-height: 1.55; color: #cbd5e1; margin: 0; white-space: pre-line; }
+        @media (max-width: 640px) { .fact-frame { height: 200px; } .fact-nav { width: 34px; } }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -836,6 +855,15 @@
                     <div id="doc2-card-status" class="text-[10px] font-bold text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-2 py-1 mb-3"></div>
                     <button id="btn-open-secret-doc2" onclick="openSecretDoc2Modal()" class="w-full py-3 bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-white mt-auto">Открыть Документ 2</button>
                 </div>
+
+                <div id="archive-facts-card" class="card-bg-pattern border-2 border-cyan-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full opacity-50">
+                    <div id="facts-card-badge" class="bg-cyan-500/20 text-cyan-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-cyan-500/30">Раздел 9</div>
+                    <div class="text-6xl my-3">📰</div>
+                    <h3 id="facts-card-title" class="text-lg font-black mb-1 text-cyan-400">Архивные Факты</h3>
+                    <p id="facts-card-desc" class="text-xs text-slate-300 mb-3 flex-grow">5 досье-заметок с датами и фото-каруселью. Выпадают из «Архива Острова» и «Частного Боинга».</p>
+                    <div id="facts-card-status" class="text-[10px] font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 rounded-lg px-2 py-1 mb-3"></div>
+                    <button id="btn-open-archive-facts" onclick="openArchiveFactsModal()" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950 mt-auto">Открыть Досье</button>
+                </div>
             </div>
         </section>
     </main>
@@ -1115,6 +1143,19 @@
         </div>
     </div>
 
+    <div id="archive-facts-modal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-start justify-center p-3 hidden overflow-y-auto">
+        <div class="bg-slate-900 border-4 border-cyan-500 w-full max-w-3xl rounded-3xl p-4 sm:p-6 flex flex-col items-center relative shadow-2xl my-4">
+            <button onclick="closeArchiveFactsModal()" class="absolute top-3 right-3 text-slate-400 hover:text-white text-2xl font-bold p-2 z-10">✕</button>
+            <h3 id="facts-modal-title" class="text-xl sm:text-2xl font-black text-cyan-400 mb-1 uppercase text-center pr-8">📰 Архивные Факты</h3>
+            <p id="facts-modal-desc" class="text-xs text-slate-400 mb-4 text-center">Открывай факты в кейсах «Архив Острова» и «Частный Боинг». Листай фото кнопками ◀ ▶.</p>
+            <div id="archive-facts-list" class="w-full space-y-4"></div>
+            <div class="w-full text-center bg-slate-950 border border-cyan-500/40 rounded-2xl p-3 mt-4">
+                <p id="facts-progress-text" class="text-sm font-bold text-slate-300">Фактов: 0 / 5</p>
+                <p id="facts-reward-desc" class="text-xs text-slate-400 mt-1">Награда за все 5 фактов: 50,000 🪙 + 20 ✈️</p>
+            </div>
+        </div>
+    </div>
+
     <div id="doc2-video-modal" class="fixed inset-0 z-[70] bg-black flex flex-col items-center justify-center p-3 hidden">
         <p id="doc2-video-title" class="text-amber-300 font-black uppercase tracking-widest text-xs sm:text-sm mb-3 text-center">🎁 Награда: тайное видео</p>
         <video id="doc2-reward-video" playsinline preload="auto" class="reward-video-frame max-w-full max-h-[78vh]"></video>
@@ -1273,6 +1314,7 @@
     <audio id="statue-sound" src="audio/statue_sound.mp3" preload="auto"></audio>
     <audio id="press-angry-sound" src="audio/statue_sound.mp3" preload="auto"></audio>
     
+    <audio id="facts-music" src="audio/facts_music.mp3" loop preload="none"></audio>
     <audio id="track1-audio" src="audio/track1.mp3" loop></audio>
     <audio id="track2-audio" src="audio/track2.mp3" loop></audio>
     <script>
@@ -1672,6 +1714,72 @@
             doc2VideoMissing: 'Video not found: put the file at videos/doc2_reward.mp4'
         });
 
+        RARITIES.archiveFact = { ruName: '📰 Архивный факт', enName: '📰 Archive Fact', color: 'border-cyan-400 bg-cyan-600/20 text-cyan-200', glow: 'glow-fact' };
+        Object.assign(TRANSLATIONS.ru, {
+            factsCardTitle: 'Архивные Факты', factsCardDesc: '5 досье-заметок с датами и фото-каруселью. Выпадают из «Архива Острова» и «Частного Боинга».',
+            factsBtn: 'Открыть Досье', factsNeed: '🔒 Нужно: 25 гостей, всего', factsProgress: 'Фактов:',
+            factsLockedToast: '🔒 Раздел откроется при 25 гостях в коллекции и всех 10 тайных фото (часть 1).',
+            factsModalTitle: '📰 Архивные Факты', factsModalDesc: 'Открывай факты в кейсах «Архив Острова» и «Частный Боинг». Листай фото кнопками ◀ ▶.',
+            factsRewardDesc: 'Награда за все 5 фактов: 50,000 🪙 + 20 ✈️', factsRewardDone: 'Награда получена ✅ (+50,000 🪙, +20 ✈️)',
+            factsRewardAlert: 'ПОЗДРАВЛЯЕМ! Все 5 архивных фактов открыты! Награда: +50,000 🪙 и +20 ✈️!',
+            factName: 'Архивный факт', factOpened: 'Факт добавлен в досье:',
+            factRateNote: '📰 Архивный факт выпадает только при 25 гостях в коллекции и всех 10 тайных фото (часть 1); уже открытые не выпадают.'
+        });
+        Object.assign(TRANSLATIONS.en, {
+            factsCardTitle: 'Archive Facts', factsCardDesc: '5 dossier notes with dates and a photo carousel. Drop from Island Archives and Private Boeing.',
+            factsBtn: 'Open Dossier', factsNeed: '🔒 Required: 25 guests, now', factsProgress: 'Facts:',
+            factsLockedToast: '🔒 Unlocks at 25 guests in your collection and all 10 secret photos (part 1).',
+            factsModalTitle: '📰 Archive Facts', factsModalDesc: 'Open facts in Island Archives and Private Boeing cases. Flip photos with the ◀ ▶ buttons.',
+            factsRewardDesc: 'Reward for all 5 facts: 50,000 🪙 + 20 ✈️', factsRewardDone: 'Reward claimed ✅ (+50,000 🪙, +20 ✈️)',
+            factsRewardAlert: 'CONGRATULATIONS! All 5 archive facts are open! Reward: +50,000 🪙 and +20 ✈️!',
+            factName: 'Archive Fact', factOpened: 'Fact added to the dossier:',
+            factRateNote: '📰 Archive Fact drops only with 25 guests in your collection and all 10 secret photos (part 1); already opened ones do not drop.'
+        });
+
+        // === АРХИВНЫЕ ФАКТЫ (5 досье-заметок с фото-каруселью) ===
+        const ARCHIVE_FACTS_MIN_GUESTS = 25;
+        const FACT_CHANCE = { legendary: 0.9, boeing: 2.0 };
+        const FACT_REWARD_COINS = 50000;
+        const FACT_REWARD_LOLITA = 20;
+        const FACT_IMG_EXTS = ['jpg', 'png', 'jpeg', 'webp'];
+        const ARCHIVE_FACTS = [
+            {
+                id: 'f1', num: 1, photos: 7,
+                ruDate: '3 апреля 2014 г.', enDate: 'April 3, 2014',
+                ruTitle: `Купол на частном острове`, enTitle: `Dome on the Private Island`,
+                ruDesc: `В апреле 2014 года сварочная компания выложила в Facebook отчёт о монтаже купола на одиозном строении на частном острове Джеффри Эпштейна — задолго до того, как это место стало известно всему миру. Тогда для подрядчиков это выглядело как обычный заказ на выезде, но задним числом выяснилось, что люди работали на одном из самых скандальных объектов, связанных с громким уголовным делом. На снимках с монтажа зафиксирован сам купол и обстановка площадки на острове ещё в те годы, когда посторонние почти не обращали на него внимания.`,
+                enDesc: `In April 2014 a welding company posted a report on Facebook about installing a dome on the notorious structure on Jeffrey Epstein's private island — long before the place became known worldwide. To the contractors it looked like an ordinary out-of-town job, but in hindsight they turned out to be working at one of the most scandalous sites tied to a high-profile criminal case. The installation photos capture the dome itself and the island worksite back in the years when outsiders barely paid it any attention.`
+            },
+            {
+                id: 'f2', num: 2, photos: 10,
+                ruDate: '2016 г.', enDate: '2016',
+                ruTitle: `Заказные шахматы Джеффри Эпштейна`, enTitle: `Jeffrey Epstein's Custom Chess Set`,
+                ruDesc: `В 2016 году Джеффри Эпштейн, по имеющимся данным, заплатил около $5 000 за изготовление нестандартного шахматного набора, в котором сам фигурировал в роли короля. Для создания фигур Эпштейн и ещё несколько человек прошли через серию фотосъёмок — всего сделали около 600 снимков, по которым затем смоделировали 36 миниатюрных фигур. На кадрах со съёмок Эпштейн позирует в короне и облачении, после чего его внешность воплотили в образах чёрного и белого королей. Позже фотографии готового набора всплыли среди материалов, связанных с расследованиями по делу Эпштейна, при этом лица многих фигур были частично скрыты. Из-за этого в сети начали строить догадки, что отдельные фигуры якобы напоминают людей из его окружения и известных публичных персон, но эти версии так и не получили подтверждения — качество снимков не позволяет достоверно опознать остальных, и с уверенностью на доске узнаётся только сам Эпштейн, поставивший себя во главе набора как короля.`,
+                enDesc: `In 2016 Jeffrey Epstein reportedly paid about $5,000 to have a custom chess set made in which he himself appeared as the king. To create the pieces, Epstein and several other people went through a series of photo shoots — about 600 pictures in total, from which 36 miniature figures were then modeled. In the shots from the sessions Epstein poses in a crown and regalia, after which his likeness was turned into the black and white kings. Later, photos of the finished set surfaced among materials linked to the Epstein investigations, with many of the figures' faces partly obscured. This sparked online speculation that some pieces supposedly resemble people from his circle and well-known public figures, but those theories were never confirmed — the quality of the images does not allow the others to be reliably identified, and the only one recognizable on the board with certainty is Epstein himself, who put himself at the head of the set as the king.`
+            },
+            {
+                id: 'f3', num: 3, photos: 7,
+                ruDate: '2015 г.', enDate: '2015',
+                ruTitle: `Съёмка для NYMag, $20 000 и визит охранника`, enTitle: `NYMag Shoot, $20,000 and a Bodyguard's Visit`,
+                ruDesc: `В 2015 году фотограф Кристофер Андерсон получил задание от New York Magazine сделать портрет Джеффри Эпштейна для статьи Майкла Вулффа. Тогда он мало знал об Эпштейне, кроме слухов о его связях с влиятельными людьми. Эпштейн настоял на встрече до съёмки, чтобы обсудить выкуп фотографий после публикации: дверь открыла молодая девушка с восточноевропейским акцентом (позже фотограф увидел, как она раскладывает массажный стол в комнате рядом с кабинетом), а затем появилась его личная секретарша Лесли Грофф. Эпштейн придирчиво расспрашивал о съёмке и цене кадров, предложил $20 000 за права на снимки после выхода номера — для Андерсона, который тогда жил от зарплаты до зарплаты с молодой семьёй, это были огромные деньги, но редакция заранее дала понять, что до публикации он фото не увидит. Через несколько дней Эпштейн решил выйти из материала и начал требовать снимки по телефону; когда ему отказали, пошли угрозы, а к фотографу в студию приехал массивный телохранитель и водитель Мервин в длинном чёрном пальто и кожаных перчатках, чтобы оказать давление. Журнал в итоге снял статью с публикации, Андерсон обналичил чек, а Мервин заглянул снова, чтобы забрать жёсткий диск и убедиться, что копий не осталось — однако позже фотограф нашёл архивную копию на старом жёстком диске, вместе с кадрами из двух кабинетов в доме (включая чучело тигра) и снимком распечатки письма по поводу выплат от герцога и герцогини.`,
+                enDesc: `In 2015 photographer Christopher Anderson was assigned by New York Magazine to shoot a portrait of Jeffrey Epstein for a story by Michael Wolff. He knew little about Epstein then, apart from rumors of his ties to powerful people. Epstein insisted on a meeting before the shoot to discuss buying out the photographs after publication: the door was opened by a young woman with an Eastern European accent (the photographer later saw her setting up a massage table in a room next to the office), and then his personal secretary Leslie Groff appeared. Epstein questioned him closely about the shoot and the price of the pictures and offered $20,000 for the rights to the photos after the issue came out — for Anderson, who was then living paycheck to paycheck with a young family, it was a huge sum, but the editors had made it clear in advance that he would not see the photos before publication. A few days later Epstein decided to pull out of the piece and began demanding the photos over the phone; when he was refused, threats followed, and a hulking bodyguard and driver named Mervin, in a long black coat and leather gloves, showed up at the photographer's studio to apply pressure. The magazine ultimately pulled the story, Anderson cashed the check, and Mervin came by again to take the hard drive and make sure no copies remained — yet the photographer later found an archive copy on an old hard drive, along with shots from two offices in the house (including a stuffed tiger) and a picture of a printed letter about payments from the Duke and Duchess.`
+            },
+            {
+                id: 'f4', num: 4, photos: 5,
+                ruDate: '2018–2019 гг.', enDate: '2018–2019',
+                ruTitle: `Интервью с Бэнноном и «Всё отменяется» 6 июля 2019`, enTitle: `The Bannon Interview and "All Canceled" on July 6, 2019`,
+                ruDesc: `В 2018–2019 годах Стив Бэннон активно общался с Джеффри Эпштейном и участвовал в попытках выстроить для него медийную линию защиты на фоне возобновившегося внимания к делу. Бэннон снимал с ним подробные видеоинтервью — в обнародованных архивах оказалось около двух часов отснятых записей, где Эпштейн рассуждал о своей карьере, влиятельных кругах, «интуиции» и даже называл душу «тёмной материей мозга», однако есть информация, что всего было отснято около 15 (!) часов интервью. Параллельно они координировали новые встречи и съёмки, в том числе обсуждая поездку к генетику Джеймсу Уотсону перед отправкой на остров. Самым символичным моментом стала переписка 6 июля 2019 года: ещё утром Эпштейн описывал свои планы на неделю, а в 16:37 на вопрос Бэннона о встрече коротко ответил «All canceled» («Всё отменяется»). На этом переписка оборвалась — примерно в то же время Эпштейна взяли под стражу в аэропорту Тетерборо в Нью-Джерси.`,
+                enDesc: `In 2018–2019 Steve Bannon was in active contact with Jeffrey Epstein and took part in efforts to build a media defense for him as attention to the case returned. Bannon filmed detailed video interviews with him — the released archives contain about two hours of footage in which Epstein talks about his career, influential circles, "intuition" and even calls the soul the "dark matter of the brain", though there is information that about 15 (!) hours of interviews were filmed in total. In parallel they coordinated new meetings and shoots, including discussing a trip to geneticist James Watson before heading to the island. The most symbolic moment was the exchange of July 6, 2019: that morning Epstein was still describing his plans for the week, and at 4:37 PM, when Bannon asked about a meeting, he answered briefly: "All canceled". The correspondence ended there — at around the same time Epstein was taken into custody at Teterboro Airport in New Jersey.`
+            },
+            {
+                id: 'f5', num: 5, photos: 5,
+                ruDate: '10 августа 2019 г.', enDate: 'August 10, 2019',
+                ruTitle: `События 10 августа 2019 в камере MCC New York`, enTitle: `Events of August 10, 2019 in a Cell at MCC New York`,
+                ruDesc: `Утром 10 августа 2019 года, около 6:30, Джеффри Эпштейна обнаружили без признаков жизни в одиночной камере специального блока федерального изолятора MCC New York — через два дня после подписания нового завещания и спустя несколько недель после июльского инцидента в камере. Накануне, 9 августа, его сокамерника перевели, а нового так и не назначили, хотя по правилам после снятия с особого контроля он должен был оставаться под постоянным присмотром. Проверка показала целую цепь нарушений: плановые обходы после 22:40 и вечерние проверки численности не проводились, двое дежурных надзирателей уснули на посту и впоследствии подделали журналы обходов, а часть камер наблюдения в зоне блока не сохранила рабочую видеозапись. К моменту обнаружения тело уже остыло, а при выносе и оформлении сцены были допущены отступления от стандартных протоколов фиксации. Несмотря на официальное заключение следствия и судмедэкспертизы о повешении, приглашённые эксперты — включая патологоанатома Майкла Бадена — оспаривали выводы по характеру повреждений, из-за чего вокруг обстоятельств гибели Эпштейна в изоляторе до сих пор сохраняется множество вопросов и споров.`,
+                enDesc: `On the morning of August 10, 2019, at about 6:30, Jeffrey Epstein was found unresponsive in a single cell in the special housing unit of the federal jail MCC New York — two days after signing a new will and several weeks after the July incident in his cell. The day before, on August 9, his cellmate had been transferred and no new one was assigned, even though under the rules he was supposed to remain under constant watch after being taken off special observation. The review revealed a whole chain of violations: scheduled rounds after 10:40 PM and evening headcounts were not carried out, two guards on duty fell asleep at their posts and later falsified the round logs, and some cameras in the unit's area did not preserve working footage. By the time he was found the body had already gone cold, and departures from standard documentation protocols occurred during the removal and processing of the scene. Despite the official conclusion of the investigation and the medical examiner that it was a hanging, invited experts — including pathologist Michael Baden — disputed the findings based on the nature of the injuries, which is why many questions and disputes still surround the circumstances of Epstein's death in the jail.`
+            }
+        ];
+
         const ISLAND_PARTS = [
             { id: 'part_mansion', ruName: 'Особняк', enName: 'Mansion', zoneId: 'zone-mansion', avatar: '🏛️' },
             { id: 'part_beach', ruName: 'Пляжная зона', enName: 'Beach Zone', zoneId: 'zone-beach', avatar: '🏖️' },
@@ -1863,7 +1971,9 @@
                 passive1Bought: false,
                 passive5Bought: false,
                 passiveSeconds: 0,
-                secretDoc2RewardClaimed: false
+                secretDoc2RewardClaimed: false,
+                foundArchiveFacts: [],
+                archiveFactsRewardClaimed: false
             };
         }
 
@@ -2484,6 +2594,8 @@
             if (gameState.passive5Bought === undefined) gameState.passive5Bought = false;
             if (typeof gameState.passiveSeconds !== 'number') gameState.passiveSeconds = 0;
             if (gameState.secretDoc2RewardClaimed === undefined) gameState.secretDoc2RewardClaimed = false;
+            if (!Array.isArray(gameState.foundArchiveFacts)) gameState.foundArchiveFacts = [];
+            if (gameState.archiveFactsRewardClaimed === undefined) gameState.archiveFactsRewardClaimed = false;
             
             gameState = JSON.parse(JSON.stringify(gameState));
             
@@ -3386,6 +3498,20 @@
                 }
             }
 
+            // Архивные факты: 25 гостей + все 10 тайных фото (часть 1)
+            if (isArch && isFactsUnlocked()) {
+                const foundFacts = gameState.foundArchiveFacts || [];
+                const leftFacts = ARCHIVE_FACTS.filter(f => !foundFacts.includes(f.id));
+                // бросок идёт после фрагментов документа — поправка, чтобы суммарный шанс факта был ровно заданным
+                let priorP = 0;
+                if (isDocSectionUnlocked() && DOC_FRAGMENTS.some(f => !(gameState.foundDocFragments || []).includes(f.id))) priorP += DOC_CHANCE[caseType];
+                if (isDoc2Unlocked() && DOC2_FRAGMENTS.some(f => !(gameState.foundDocFragments2 || []).includes(f.id))) priorP += DOC2_CHANCE[caseType];
+                if (leftFacts.length > 0 && Math.random() * 100 < FACT_CHANCE[caseType] / (1 - priorP / 100)) {
+                    // один общий слот: конкретный неоткрытый факт выбирается в момент выдачи (applyArchiveFactDrop)
+                    return { id: 'archive_fact_slot', slot: true, isArchiveFact: true, ruName: 'Архивный факт', enName: 'Archive Fact', rarity: 'archiveFact', avatar: '📰', ruDesc: 'Факт для досье.', enDesc: 'A fact for the dossier.' };
+                }
+            }
+
             const videoRoll = Math.random() * 100;
             if (caseType === 'legendary' && videoRoll < 0.092) {
                 const found = gameState.foundSecretVideos || [];
@@ -3560,10 +3686,12 @@
             let videoCount = 0;
             const winnerItem = getRandomReward(gameState.activeCaseType);
             let docCount = winnerItem.isDocFragment ? 1 : 0;
+            let factCount = winnerItem.isArchiveFact ? 1 : 0;
             const _isArchCase = (gameState.activeCaseType === 'boeing' || gameState.activeCaseType === 'legendary');
             const docFillerSet = !_isArchCase ? 0 : ((isDocSectionUnlocked() && DOC_FRAGMENTS.some(f => !(gameState.foundDocFragments || []).includes(f.id))) ? 1 : ((isDoc2Unlocked() && DOC2_FRAGMENTS.some(f => !(gameState.foundDocFragments2 || []).includes(f.id))) ? 2 : 0));
             const docFillerMax = docFillerSet === 2 ? 2 : 1;
             const docFillerAllowed = docFillerSet !== 0;
+            const factFillerAllowed = _isArchCase && isFactsUnlocked() && ARCHIVE_FACTS.some(f => !(gameState.foundArchiveFacts || []).includes(f.id));
             const foundPhotos = gameState.foundSecretPhotos || [];
             const foundPhotos2 = gameState.foundSecretPhotos2 || [];
             const foundPhotos3 = gameState.foundSecretPhotos3 || [];
@@ -3577,6 +3705,10 @@
                     if (docFillerAllowed && docCount < docFillerMax && Math.random() < 0.03) {
                         item = { id: 'placeholder_doc', isDocFragment: true, docSet: docFillerSet, ruName: 'Фрагмент документа', enName: 'Doc Fragment', rarity: 'docFragment', avatar: '📄', ruDesc: 'Неизвестный фрагмент...', enDesc: 'Unknown fragment...' };
                         docCount++;
+                    }
+                    else if (factFillerAllowed && factCount < 1 && Math.random() < 0.03) {
+                        item = { id: 'placeholder_fact', isArchiveFact: true, ruName: 'Архивный факт', enName: 'Archive Fact', rarity: 'archiveFact', avatar: '📰', ruDesc: 'Неизвестный факт...', enDesc: 'Unknown fact...' };
+                        factCount++;
                     }
                     else if ((gameState.activeCaseType === 'boeing' || gameState.activeCaseType === 'legendary') && videoCount < 1 && Math.random() < 0.05) {
                         if (SECRET_VIDEOS.length > foundVideos.length) {
@@ -3618,6 +3750,7 @@
 
         function createRouletteCardElement(item) {
             if (item.isDocFragment) return createDocRouletteCard(item);
+            if (item.isArchiveFact) return createFactRouletteCard(item);
             const rarityInfo = RARITIES[item.rarity];
             const div = document.createElement('div');
             let glowClass = '';
@@ -3692,6 +3825,7 @@
 
         function showRewardModal(item, isNewGuest = false) {
             if (item.isDocFragment) { showDocFragmentRewardModal(item); return; }
+            if (item.isArchiveFact) { showFactRewardModal(item); return; }
             const t = TRANSLATIONS[currentLang];
             const modal = document.getElementById('reward-modal');
             const container = document.getElementById('reward-card-container');
@@ -3974,6 +4108,7 @@
                 if (item.isCoin) gameState.balance += item.amount;
                 else if (item.isLolita) gameState.lolitaBalance += item.amount;
                 else if (item.isDocFragment) { isNew = applyDocFragmentDrop(item); }
+                else if (item.isArchiveFact) { isNew = applyArchiveFactDrop(item); }
                 else if (item.isIslandPart) {
                     if (!gameState.islandParts.includes(item.id)) {
                         gameState.islandParts.push(item.id); isNew = true; updateQuestProgress('island_parts', 1);
@@ -4058,6 +4193,13 @@
             list.innerHTML = '';
             results.forEach((entry, index) => {
                 const item = entry.item; const isNew = entry.isNew;
+                if (item.isArchiveFact) {
+                    const fDiv = document.createElement('div');
+                    fDiv.className = 'bg-slate-950 p-2.5 rounded-xl border border-cyan-500 glow-fact flex items-center justify-between text-left shadow relative overflow-hidden';
+                    fDiv.innerHTML = `<div class="flex items-center gap-3"><span class="text-2xl">📰</span><div><div class="flex items-center gap-2"><span class="text-xs font-bold text-white">${TRANSLATIONS[currentLang].factName}</span>${isNew ? `<span class="bg-cyan-500/30 text-cyan-200 border border-cyan-400/50 text-[8px] font-black px-1.5 py-0.5 rounded animate-pulse">${TRANSLATIONS[currentLang].newGuestBadge}</span>` : ''}</div><div class="text-[9px] text-cyan-300 font-bold">${getRarityName('archiveFact')}</div></div></div><span class="text-[10px] font-mono text-slate-500">#${index + 1}</span>`;
+                    list.appendChild(fDiv);
+                    return;
+                }
                 if (item.isDocFragment) {
                     const dDiv = document.createElement('div');
                     dDiv.className = 'bg-slate-950 p-2.5 rounded-xl border border-amber-500 glow-doc flex items-center justify-between text-left shadow relative overflow-hidden';
@@ -4118,6 +4260,7 @@
                 secretPhoto3: currentLang === 'en' ? 'Secret Photo 3' : 'Тайное Фото 3',
                 secretVideo: currentLang === 'en' ? 'Secret Video' : 'Тайное Видео',
                 docFragment: currentLang === 'en' ? 'Doc Fragment 📄' : 'Фрагмент документа 📄',
+                archiveFact: currentLang === 'en' ? 'Archive Fact 📰' : 'Архивный факт 📰',
                 docFragment2: currentLang === 'en' ? 'Doc Fragment 2 🗂️' : 'Фрагмент документа 2 🗂️'
             };
 
@@ -4161,6 +4304,7 @@
                 addRow('text-rose-400', 'secretVideo', '0.080%'); 
                 addRow('text-amber-400', 'docFragment', '2.000%');
                 addRow('text-red-400', 'docFragment2', '1.000%');
+                addRow('text-cyan-400', 'archiveFact', '0.900%');
             } else if (caseType === 'boeing') {
                 addRow('text-slate-400', 'empty', '9.000%');
                 addRow('text-orange-400', 'coin', '~56.88%');
@@ -4176,9 +4320,10 @@
                 addRow('text-rose-400', 'secretVideo', '0.720%'); 
                 addRow('text-amber-400', 'docFragment', '3.500%');
                 addRow('text-red-400', 'docFragment2', '2.500%');
+                addRow('text-cyan-400', 'archiveFact', '2.000%');
             }
             
-            if (caseType === 'legendary' || caseType === 'boeing') html += `<div class="text-[10px] text-amber-300/80 p-2">${t.docRateNote}</div>`;
+            if (caseType === 'legendary' || caseType === 'boeing') html += `<div class="text-[10px] text-amber-300/80 p-2">${t.docRateNote}</div><div class="text-[10px] text-cyan-300/80 px-2 pb-2">${t.factRateNote}</div>`;
             content.innerHTML = html;
             modal.classList.remove('hidden');
         }
@@ -5045,7 +5190,7 @@
         function getFoundDocCount() { return (gameState.foundDocFragments || []).length; }
 
         function updateDocUI() {
-            updateDoc2UI(); updatePassiveUI();
+            updateDoc2UI(); updatePassiveUI(); updateFactsUI();
             const card = document.getElementById('secret-doc-card');
             if (!card) return;
             const t = TRANSLATIONS[currentLang];
@@ -5317,6 +5462,7 @@
             set('passive1-name', t.passive1Name); set('passive1-desc', t.passive1Desc);
             set('passive5-name', t.passive5Name); set('passive5-desc', t.passive5Desc);
             updateDoc2UI(); updatePassiveUI();
+            applyFactsLanguage();
             const m = document.getElementById('secret-doc2-modal');
             if (m && !m.classList.contains('hidden')) renderSecretDoc2(false);
         }
@@ -5394,6 +5540,215 @@
             restoreDoc2VideoSounds();
             document.getElementById('doc2-video-modal').classList.add('hidden');
             playSound('click');
+        }
+
+        // --- Архивные факты ---
+        let factCarousel = {};
+        function isFactsUnlocked() {
+            return getCollectedGuestCount() >= ARCHIVE_FACTS_MIN_GUESTS && (gameState.foundSecretPhotos || []).length >= 10;
+        }
+        function getFoundFactsCount() { return (gameState.foundArchiveFacts || []).length; }
+
+        function updateFactsUI() {
+            const card = document.getElementById('archive-facts-card');
+            if (!card) return;
+            const t = TRANSLATIONS[currentLang];
+            const unlocked = isFactsUnlocked();
+            card.classList.toggle('opacity-50', !unlocked);
+            const status = document.getElementById('facts-card-status');
+            if (status) {
+                status.innerText = unlocked
+                    ? `${t.factsProgress} ${getFoundFactsCount()} / ${ARCHIVE_FACTS.length}`
+                    : `${t.factsNeed} ${Math.min(getCollectedGuestCount(), ARCHIVE_FACTS_MIN_GUESTS)}/${ARCHIVE_FACTS_MIN_GUESTS} · 📷 ${Math.min((gameState.foundSecretPhotos || []).length, 10)}/10`;
+            }
+        }
+
+        function openArchiveFactsModal() {
+            playSound('click');
+            if (!isFactsUnlocked()) { showToast(TRANSLATIONS[currentLang].factsLockedToast, 3600); return; }
+            document.getElementById('archive-facts-modal').classList.remove('hidden');
+            renderArchiveFacts();
+            startFactsMusic();
+        }
+        function closeArchiveFactsModal() {
+            stopFactsMusic();
+            playSound('click');
+            document.getElementById('archive-facts-modal').classList.add('hidden');
+        }
+
+        // Фоновая музыка в «Архивных фактах»: остальные звуки глушатся, пока окно открыто
+        let factsAudioSaved = null;
+        let factsFadeTimer = null;
+        function startFactsMusic() {
+            const music = document.getElementById('facts-music');
+            if (!music || factsAudioSaved) return;
+            factsAudioSaved = { sound: soundEnabled, audios: Array.from(document.querySelectorAll('audio')).filter(a => a !== music).map(a => ({ a, muted: a.muted })), ctx: false };
+            if (!factsAudioSaved.sound) return; // звук в игре выключен вручную — музыку не включаем
+            soundEnabled = false;
+            factsAudioSaved.audios.forEach(o => { o.a.muted = true; });
+            try { if (audioCtx && audioCtx.state === 'running') { audioCtx.suspend(); factsAudioSaved.ctx = true; } } catch (e) {}
+            music.onerror = () => restoreFactsAudio();
+            music.muted = false; music.volume = 0; music.currentTime = 0;
+            const pr = music.play();
+            if (pr && pr.catch) pr.catch(() => restoreFactsAudio()); // файла нет или запрещено — вернуть обычные звуки
+            if (factsFadeTimer) clearInterval(factsFadeTimer);
+            factsFadeTimer = setInterval(() => {
+                music.volume = Math.min(0.7, music.volume + 0.07);
+                if (music.volume >= 0.7) { clearInterval(factsFadeTimer); factsFadeTimer = null; }
+            }, 60);
+        }
+        function restoreFactsAudio() {
+            if (!factsAudioSaved) return;
+            soundEnabled = factsAudioSaved.sound;
+            factsAudioSaved.audios.forEach(o => { o.a.muted = o.muted; });
+            try { if (factsAudioSaved.ctx && audioCtx) audioCtx.resume(); } catch (e) {}
+            factsAudioSaved = null;
+        }
+        function stopFactsMusic() {
+            const music = document.getElementById('facts-music');
+            if (factsFadeTimer) { clearInterval(factsFadeTimer); factsFadeTimer = null; }
+            if (music) { music.onerror = null; try { music.pause(); } catch (e) {} music.currentTime = 0; music.volume = 0; }
+            restoreFactsAudio();
+        }
+
+        function factShow(id) {
+            const f = ARCHIVE_FACTS.find(x => x.id === id);
+            const img = document.getElementById('fact-img-' + id);
+            const ph = document.getElementById('fact-ph-' + id);
+            if (!f || !img) return;
+            const n = (factCarousel[id] || 0) + 1;
+            let extIdx = 0;
+            // сначала images/facts/, затем запасной вариант — прямо images/
+            const candidates = [];
+            ['images/facts/', 'images/'].forEach(dir => FACT_IMG_EXTS.forEach(ext => candidates.push(`${dir}fact${f.num}_${n}.${ext}`)));
+            const setSrc = () => { img.src = candidates[extIdx]; };
+            img.onload = () => { img.style.visibility = 'visible'; if (ph) ph.style.display = 'none'; };
+            img.onerror = () => {
+                extIdx++;
+                if (extIdx < candidates.length) { setSrc(); }
+                else { img.style.visibility = 'hidden'; if (ph) { ph.innerText = `📷 images/facts/fact${f.num}_${n}.jpg`; ph.style.display = 'flex'; } }
+            };
+            img.style.visibility = 'hidden';
+            setSrc();
+            const counter = document.getElementById('fact-counter-' + id);
+            if (counter) counter.innerText = `${n} / ${f.photos}`;
+        }
+        function factStep(id, dir) {
+            const f = ARCHIVE_FACTS.find(x => x.id === id);
+            if (!f) return;
+            playSound('click');
+            const cur = factCarousel[id] || 0;
+            factCarousel[id] = (cur + dir + f.photos) % f.photos;
+            factShow(id);
+        }
+
+        function renderArchiveFacts() {
+            const t = TRANSLATIONS[currentLang];
+            const list = document.getElementById('archive-facts-list');
+            if (!list) return;
+            const found = gameState.foundArchiveFacts || [];
+            list.innerHTML = ARCHIVE_FACTS.map(f => {
+                if (!found.includes(f.id)) {
+                    return `<div class="fact-card fact-locked"><span class="text-3xl">🔒</span><div class="fact-locked-text">${t.factName} #${f.num} — ???</div></div>`;
+                }
+                const en = currentLang === 'en';
+                return `<div class="fact-card">
+                    <div class="fact-date">📅 ${en ? f.enDate : f.ruDate}</div>
+                    <h4 class="fact-title">${en ? f.enTitle : f.ruTitle}</h4>
+                    <div class="fact-carousel">
+                        <button class="fact-nav" onclick="factStep('${f.id}', -1)" aria-label="prev">◀</button>
+                        <div class="fact-frame">
+                            <img id="fact-img-${f.id}" class="fact-img" alt="">
+                            <div id="fact-ph-${f.id}" class="fact-ph"></div>
+                        </div>
+                        <button class="fact-nav" onclick="factStep('${f.id}', 1)" aria-label="next">▶</button>
+                    </div>
+                    <div id="fact-counter-${f.id}" class="fact-counter">1 / ${f.photos}</div>
+                    <p class="fact-desc">${en ? f.enDesc : f.ruDesc}</p>
+                </div>`;
+            }).join('');
+            found.forEach(id => factShow(id));
+            const title = document.getElementById('facts-modal-title'); if (title) title.innerText = t.factsModalTitle;
+            const desc = document.getElementById('facts-modal-desc'); if (desc) desc.innerText = t.factsModalDesc;
+            const prog = document.getElementById('facts-progress-text'); if (prog) prog.innerText = `${t.factsProgress} ${found.length} / ${ARCHIVE_FACTS.length}`;
+            const rw = document.getElementById('facts-reward-desc'); if (rw) rw.innerText = gameState.archiveFactsRewardClaimed ? t.factsRewardDone : t.factsRewardDesc;
+        }
+
+        // Применить выпавший факт (без звуков). Возвращает true, если факт новый.
+        function applyArchiveFactDrop(item) {
+            if (!gameState.foundArchiveFacts) gameState.foundArchiveFacts = [];
+            if (!item) return false;
+            if (item.slot) {
+                // общий слот: выбираем ОДИН случайный ещё не открытый факт
+                const left = ARCHIVE_FACTS.filter(f => !gameState.foundArchiveFacts.includes(f.id));
+                if (left.length === 0) return false;
+                item.resolvedId = left[Math.floor(Math.random() * left.length)].id;
+            } else {
+                item.resolvedId = item.id;
+            }
+            const factId = item.resolvedId;
+            if (!factId || gameState.foundArchiveFacts.includes(factId)) return false;
+            if (!ARCHIVE_FACTS.some(f => f.id === factId)) return false;
+            gameState.foundArchiveFacts.push(factId);
+            if (gameState.foundArchiveFacts.length >= ARCHIVE_FACTS.length && !gameState.archiveFactsRewardClaimed) {
+                gameState.archiveFactsRewardClaimed = true; // защита от повторной выдачи
+                gameState.balance += FACT_REWARD_COINS;
+                gameState.lolitaBalance = (gameState.lolitaBalance || 0) + FACT_REWARD_LOLITA;
+                setTimeout(() => { alert(TRANSLATIONS[currentLang].factsRewardAlert); updateUI(); saveGame(); }, 600);
+            }
+            updateFactsUI();
+            const m = document.getElementById('archive-facts-modal');
+            if (m && !m.classList.contains('hidden')) renderArchiveFacts();
+            return true;
+        }
+
+        function createFactRouletteCard(item) {
+            const t = TRANSLATIONS[currentLang];
+            const div = document.createElement('div');
+            div.className = 'flex-shrink-0 w-28 h-32 rounded-xl border-2 border-cyan-400 glow-fact flex flex-col items-center justify-center p-2 text-center relative overflow-hidden shadow-md';
+            div.style.background = 'linear-gradient(160deg, #06202b, #0b1220)';
+            div.innerHTML = `
+                <div class="text-3xl my-1">📰</div>
+                <div class="text-[9px] font-bold line-clamp-2 leading-tight mt-1 text-cyan-200">${t.factName}</div>
+                <div class="text-[8px] uppercase tracking-wider font-black mt-1 text-cyan-400/80">${currentLang === 'en' ? 'Archive' : 'Архив'}</div>`;
+            return div;
+        }
+
+        function showFactRewardModal(item) {
+            const t = TRANSLATIONS[currentLang];
+            const modal = document.getElementById('reward-modal');
+            const container = document.getElementById('reward-card-container');
+            const badge = document.getElementById('reward-badge');
+            const rarityInfo = RARITIES.archiveFact;
+            badge.innerText = getRarityName('archiveFact');
+            badge.className = `px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-3 border ${rarityInfo.color}`;
+            container.className = `bg-slate-900 border-4 ${rarityInfo.color} w-full max-w-md rounded-3xl p-6 flex flex-col items-center text-center relative shadow-2xl ${rarityInfo.glow}`;
+            const isNew = applyArchiveFactDrop(item);
+            const f = ARCHIVE_FACTS.find(x => x.id === (item.resolvedId || item.id));
+            const en = currentLang === 'en';
+            document.getElementById('reward-title').innerText = f ? (en ? f.enTitle : f.ruTitle) : t.factName;
+            document.getElementById('reward-role').innerText = f ? `📅 ${en ? f.enDate : f.ruDate}` : '';
+            document.getElementById('reward-desc').innerText = `${t.factOpened} ${getFoundFactsCount()}/${ARCHIVE_FACTS.length}`;
+            document.getElementById('reward-avatar-box').innerHTML = `<div class="flex items-center justify-center w-full h-full"><span class="text-7xl">📰</span></div>`;
+            document.getElementById('duplicate-info').classList.add('hidden');
+            if (isNew) {
+                playSound('legendary');
+                confetti({ particleCount: 160, spread: 110, origin: { y: 0.6 }, colors: ['#22d3ee', '#a5f3fc', '#ffffff'] });
+            }
+            modal.classList.remove('hidden');
+            updateUI(); saveGame();
+        }
+
+        function applyFactsLanguage() {
+            const t = TRANSLATIONS[currentLang];
+            const set = (id, txt) => { const el = document.getElementById(id); if (el && txt !== undefined) el.innerText = txt; };
+            set('facts-card-badge', `${t.sectionWord} 9`);
+            set('facts-card-title', t.factsCardTitle);
+            set('facts-card-desc', t.factsCardDesc);
+            set('btn-open-archive-facts', t.factsBtn);
+            updateFactsUI();
+            const m = document.getElementById('archive-facts-modal');
+            if (m && !m.classList.contains('hidden')) renderArchiveFacts();
         }
 
         function applyNewFeaturesLanguageUI() {
