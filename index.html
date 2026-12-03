@@ -306,6 +306,10 @@
         #fact-viewer-modal .fv-top > * { pointer-events: auto; }
         #fact-viewer-modal .fv-bottom { position: absolute; bottom: 0; left: 0; right: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(0,0,0,0.75), rgba(0,0,0,0)); pointer-events: none; }
         #fact-viewer-modal .fv-bottom > * { pointer-events: auto; }
+
+        /* Мини-счётчик гостей для узких экранов (телефон) */
+        #header-guests-mini { display: none; align-items: center; gap: 4px; background: rgba(15,23,42,0.85); border: 1px solid rgba(52,211,153,0.5); color: #6ee7b7; border-radius: 12px; padding: 4px 9px; font-size: 11px; font-weight: 900; white-space: nowrap; }
+        @media (max-width: 420px) { #header-guests-mini { display: flex; } }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -373,6 +377,7 @@
                 </button>
                 <button onclick="toggleAudio()" id="sound-btn" class="bg-slate-800 hover:bg-slate-700 p-2 sm:p-2.5 rounded-xl border border-slate-700 text-base sm:text-lg btn-bounce">🔊</button>
                 <button onclick="openSettingsModal()" id="settings-btn" class="bg-slate-800 hover:bg-slate-700 p-2 sm:p-2.5 rounded-xl border border-slate-700 text-base sm:text-lg btn-bounce">⚙️</button>
+                <div id="header-guests-mini" title="Guests">👥 <span id="header-guests-mini-count">0/0</span></div>
                 <div id="header-stats" class="flex items-center gap-2 sm:gap-3 bg-slate-900/80 px-2 sm:px-3 py-1.5 rounded-xl border border-slate-800 text-[10px] sm:text-xs">
                     <div class="text-center">
                         <div id="lbl-stat-guests" class="text-slate-400 text-[9px] sm:text-[10px] uppercase font-bold">Гостей</div>
@@ -416,15 +421,18 @@
                         <span id="lbl-fast-pcs" class="text-[10px] text-slate-400 font-bold uppercase">шт</span>
                         <button onclick="changeFastCount(1)" class="text-yellow-400 font-black text-base px-2 hover:text-white">+</button>
                     </div>
-                    <div class="flex gap-2 w-full sm:w-auto">
-                        <button onclick="triggerFastOpen('basic')" class="fast-btn flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-500 font-bold text-[10px] uppercase rounded-xl btn-bounce"><span id="lbl-fast-btn-basic">Обычный</span> (<span id="fast-cost-basic">500</span>🪙)</button>
-                        <button onclick="triggerFastOpen('epic')" class="fast-btn flex-1 py-2 px-3 bg-pink-600 hover:bg-pink-500 font-bold text-[10px] uppercase rounded-xl btn-bounce">VIP (<span id="fast-cost-epic">1750</span>🪙)</button>
-                        <button onclick="triggerFastOpen('legendary')" class="fast-btn flex-1 py-2 px-3 bg-amber-600 hover:bg-amber-500 font-bold text-[10px] uppercase rounded-xl btn-bounce text-slate-950 font-black"><span id="lbl-fast-btn-safe">Сейф</span> (<span id="fast-cost-legendary">4000</span>🪙)</button>
+                    <div class="flex gap-2 w-full sm:w-auto flex-wrap sm:flex-nowrap">
+                        <div id="fast-money-btns" class="flex gap-2 flex-1">
+                            <button onclick="triggerFastOpen('basic')" class="fast-btn flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-500 font-bold text-[10px] uppercase rounded-xl btn-bounce"><span id="lbl-fast-btn-basic">Обычный</span> (<span id="fast-cost-basic">500</span>🪙)</button>
+                            <button onclick="triggerFastOpen('epic')" class="fast-btn flex-1 py-2 px-3 bg-pink-600 hover:bg-pink-500 font-bold text-[10px] uppercase rounded-xl btn-bounce">VIP (<span id="fast-cost-epic">1750</span>🪙)</button>
+                            <button onclick="triggerFastOpen('legendary')" class="fast-btn flex-1 py-2 px-3 bg-amber-600 hover:bg-amber-500 font-bold text-[10px] uppercase rounded-xl btn-bounce text-slate-950 font-black"><span id="lbl-fast-btn-safe">Сейф</span> (<span id="fast-cost-legendary">4000</span>🪙)</button>
+                        </div>
+                        <div id="fast-cooldown-box" class="hidden text-center py-2 px-4 bg-slate-950 border border-slate-800 rounded-xl">
+                            <span id="lbl-cooldown-txt" class="text-xs font-bold text-slate-400">Перезарядка: </span>
+                            <span id="cooldown-timer" class="font-pixel text-yellow-400 text-xs">02:50</span>
+                        </div>
+                        <button id="fast-btn-boeing" onclick="triggerFastOpen('boeing')" class="fast-btn py-2 px-3 bg-cyan-500 hover:bg-cyan-400 font-black text-[10px] uppercase rounded-xl btn-bounce text-slate-950 leading-tight">✈️ <span id="lbl-fast-btn-boeing">Боинг</span><br><span id="fast-boeing-info" class="font-bold">×5 · 50✈️</span></button>
                     </div>
-                </div>
-                <div id="fast-cooldown-box" class="hidden text-center py-2 px-4 bg-slate-950 border border-slate-800 rounded-xl">
-                    <span id="lbl-cooldown-txt" class="text-xs font-bold text-slate-400">Перезарядка: </span>
-                    <span id="cooldown-timer" class="font-pixel text-yellow-400 text-xs">02:50</span>
                 </div>
             </div>
 
@@ -723,13 +731,7 @@
             <div class="space-y-3 pt-4 border-t border-slate-800">
                 <h3 id="lbl-cat-passive" class="text-base font-black text-sky-300 uppercase tracking-wider flex items-center gap-2"><span>📈 Пассивный доход (Лолита Э.)</span></h3>
                 <p id="passive-rate-info" class="text-[11px] text-slate-400">Сейчас: +0 ✈️ в минуту</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="bg-slate-900 border-2 border-sky-400/70 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
-                        <div class="text-4xl mb-2">✈️</div>
-                        <h4 id="passive1-name" class="font-bold text-sm text-sky-300">+1 ✈️ в минуту</h4>
-                        <p id="passive1-desc" class="text-[10px] text-slate-400 my-2">Лолита Э. начнут копиться сами: +1 каждую минуту.</p>
-                        <button onclick="buyPassive(1)" id="btn-passive-1" class="w-full py-2 bg-gradient-to-r from-sky-500 to-blue-600 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (35,000 🪙)</button>
-                    </div>
+                <div class="grid grid-cols-1 gap-4">
                     <div class="bg-slate-900 border-2 border-cyan-300/80 rounded-2xl p-4 flex flex-col justify-between items-center text-center glow-legendary">
                         <div class="text-4xl mb-2">🛫</div>
                         <h4 id="passive5-name" class="font-bold text-sm text-cyan-200">+5 ✈️ в минуту</h4>
@@ -1961,7 +1963,7 @@
             return {
                 balance: 100, lolitaBalance: 0, clickLevel: 0, autoLevel: 0, casesOpened: 0, inventory: {},
                 activeCaseType: null, isSpinning: false, lang: 'ru',
-                fastOpenUnlocked: false, fastOpenCooldownUntil: 0,
+                fastOpenUnlocked: false, fastOpenCooldownUntil: 0, fastBoeingCooldownUntil: 0,
                 findGameUnlocked: false, courtUnlocked: false, lolitaGameUnlocked: false, pressGameUnlocked: false,
                 ownedThemes: ['default'], currentTheme: 'default',
                 quests: [], questBatchCompleted: 0,
@@ -2388,18 +2390,19 @@
                 gameState.easterEggsSeen.push(egg);
                 saveGame();
                 
-                img.src = egg;
-                document.getElementById('photo-viewer-modal').classList.remove('hidden');
-                
+                openGalleryViewer([egg], 0);
                 setTimeout(() => {
-                    img.src = imgSrc;
+                    const vm = document.getElementById('fact-viewer-modal');
+                    if (vm && !vm.classList.contains('hidden') && fv.list && fv.list[0] === egg) {
+                        const list = getPhotoGalleryFor(imgSrc);
+                        openGalleryViewer(list, Math.max(0, list.indexOf(imgSrc)));
+                    }
                 }, 1000); // Ровно 1 секунда
                 return;
             }
 
-            img.src = imgSrc;
-            img.classList.remove('zoomed');
-            document.getElementById('photo-viewer-modal').classList.remove('hidden');
+            const gal = getPhotoGalleryFor(imgSrc);
+            openGalleryViewer(gal, Math.max(0, gal.indexOf(imgSrc)));
         }
         function closePhotoViewer() {
             document.getElementById('photo-viewer-modal').classList.add('hidden');
@@ -2627,6 +2630,7 @@
             if (gameState.videoBg2Unlocked === undefined) gameState.videoBg2Unlocked = false;
             if (!Array.isArray(gameState.foundDocFragments2)) gameState.foundDocFragments2 = [];
             if (gameState.passive1Bought === undefined) gameState.passive1Bought = false;
+            if (typeof gameState.fastBoeingCooldownUntil !== 'number') gameState.fastBoeingCooldownUntil = 0;
             if (gameState.passive5Bought === undefined) gameState.passive5Bought = false;
             if (typeof gameState.passiveSeconds !== 'number') gameState.passiveSeconds = 0;
             if (gameState.secretDoc2RewardClaimed === undefined) gameState.secretDoc2RewardClaimed = false;
@@ -3067,6 +3071,7 @@
             const realGuests = ITEMS_DB.filter(i => !i.isCoin && !i.isEmpty && !i.isLolita);
             const collectedCount = realGuests.filter(i => (gameState.inventory[i.id] || 0) > 0).length;
             document.getElementById('stats-collection-count').innerText = `${collectedCount}/${realGuests.length}`;
+            const _gm = document.getElementById('header-guests-mini-count'); if (_gm) _gm.innerText = `${collectedCount}/${realGuests.length}`;
             document.getElementById('stats-collection-percent').innerText = `${Math.round((collectedCount / realGuests.length) * 100)}%`;
             document.getElementById('ach-count').innerText = `${getUnlockedAchCount()}/${ACHIEVEMENTS_DEF.length}`;
 
@@ -3077,8 +3082,10 @@
             else {
                 unlockBox.classList.add('hidden');
                 const now = Date.now();
-                if (now < gameState.fastOpenCooldownUntil) { controlsBox.classList.add('hidden'); cooldownBox.classList.remove('hidden'); }
-                else { controlsBox.classList.remove('hidden'); cooldownBox.classList.add('hidden'); }
+                const moneyCd = now < gameState.fastOpenCooldownUntil;
+                controlsBox.classList.remove('hidden');
+                cooldownBox.classList.toggle('hidden', !moneyCd);
+                const mb = document.getElementById('fast-money-btns'); if (mb) mb.classList.toggle('hidden', moneyCd);
             }
             document.getElementById('fast-count-display').innerText = fastOpenCount;
             document.getElementById('fast-cost-basic').innerText = (fastOpenCount * CASE_COSTS.basic).toLocaleString();
@@ -4125,20 +4132,24 @@
 
         function triggerFastOpen(caseType) {
             playSound('click'); const t = TRANSLATIONS[currentLang];
-            const now = Date.now(); if (now < gameState.fastOpenCooldownUntil) return;
+            const fastN = caseType === 'boeing' ? Math.min(10, Math.max(3, fastOpenCount)) : fastOpenCount; // Боинг: от 3 до 10 за раз
+            const now = Date.now();
+            if (caseType === 'boeing') { if (now < (gameState.fastBoeingCooldownUntil || 0)) return; }
+            else if (now < gameState.fastOpenCooldownUntil) return;
             const isCurrencyLolita = CASE_COST_CURRENCY[caseType] === 'lolita';
-            const totalCost = fastOpenCount * CASE_COSTS[caseType];
+            const totalCost = fastN * CASE_COSTS[caseType];
             if (isCurrencyLolita) { if ((gameState.lolitaBalance || 0) < totalCost) { alert(t.notEnough); return; } gameState.lolitaBalance -= totalCost; }
             else { if (gameState.balance < totalCost) { alert(t.notEnough); return; } gameState.balance -= totalCost; }
-            gameState.casesOpened += fastOpenCount;
+            gameState.casesOpened += fastN;
             lastActionTime = Date.now();
-            gameState.fastOpenCooldownUntil = Date.now() + 170000;
-            if (caseType === 'basic') updateQuestProgress('cases_basic', fastOpenCount);
-            if (caseType === 'epic') updateQuestProgress('cases_epic', fastOpenCount);
-            if (caseType === 'legendary') updateQuestProgress('cases_legendary', fastOpenCount);
-            if (caseType === 'boeing') updateQuestProgress('cases_boeing', fastOpenCount);
+            if (caseType === 'boeing') gameState.fastBoeingCooldownUntil = Date.now() + 360000; // 6 минут
+            else gameState.fastOpenCooldownUntil = Date.now() + 170000;
+            if (caseType === 'basic') updateQuestProgress('cases_basic', fastN);
+            if (caseType === 'epic') updateQuestProgress('cases_epic', fastN);
+            if (caseType === 'legendary') updateQuestProgress('cases_legendary', fastN);
+            if (caseType === 'boeing') updateQuestProgress('cases_boeing', fastN);
             const results = [];
-            for (let i = 0; i < fastOpenCount; i++) {
+            for (let i = 0; i < fastN; i++) {
                 const item = getRandomReward(caseType);
                 let isNew = false;
                 if (item.isCoin) gameState.balance += item.amount;
@@ -5226,7 +5237,7 @@
         function getFoundDocCount() { return (gameState.foundDocFragments || []).length; }
 
         function updateDocUI() {
-            updateDoc2UI(); updatePassiveUI(); updateFactsUI();
+            updateDoc2UI(); updatePassiveUI(); updateFactsUI(); updateFastBoeingUI();
             const card = document.getElementById('secret-doc-card');
             if (!card) return;
             const t = TRANSLATIONS[currentLang];
@@ -5441,14 +5452,14 @@
         }
 
         // --- Пассивный доход Лолит Э. ---
-        function getPassiveRate() { return (gameState.passive1Bought ? 1 : 0) + (gameState.passive5Bought ? 5 : 0); }
+        function getPassiveRate() { return gameState.passive5Bought ? 5 : 0; } // +1 в минуту убрали: остаётся только +5
 
         function updatePassiveUI() {
             const info = document.getElementById('passive-rate-info');
             if (!info) return;
             const t = TRANSLATIONS[currentLang];
             info.innerText = t.passiveRate.replace('{n}', getPassiveRate());
-            [[1, 'passive1Bought', 35000], [5, 'passive5Bought', 100000]].forEach(([n, key, cost]) => {
+            [[5, 'passive5Bought', 100000]].forEach(([n, key, cost]) => {
                 const btn = document.getElementById('btn-passive-' + n);
                 if (!btn) return;
                 if (gameState[key]) {
@@ -5466,7 +5477,8 @@
         function buyPassive(n) {
             playSound('click');
             const t = TRANSLATIONS[currentLang];
-            const cfg = n === 1 ? { key: 'passive1Bought', cost: 35000 } : { key: 'passive5Bought', cost: 100000 };
+            if (n !== 5) return;
+            const cfg = { key: 'passive5Bought', cost: 100000 };
             if (gameState[cfg.key]) return;
             if (gameState.balance < cfg.cost) { alert(t.notEnough); return; }
             gameState.balance -= cfg.cost;
@@ -5495,7 +5507,7 @@
             set('doc2-card-desc', t.navDoc2Desc);
             set('btn-open-secret-doc2', t.navDoc2Btn);
             set('lbl-cat-passive', t.catPassive);
-            set('passive1-name', t.passive1Name); set('passive1-desc', t.passive1Desc);
+            set('lbl-fast-btn-boeing', t.fastBoeing);
             set('passive5-name', t.passive5Name); set('passive5-desc', t.passive5Desc);
             updateDoc2UI(); updatePassiveUI();
             applyFactsLanguage();
@@ -5781,7 +5793,7 @@
         Object.assign(TRANSLATIONS.ru, { factViewerHint: 'Колесо / щипок — зум · двойной тап — приблизить · ◀ ▶ или свайп — листать · Esc — закрыть' });
         Object.assign(TRANSLATIONS.en, { factViewerHint: 'Wheel / pinch — zoom · double tap — zoom in · ◀ ▶ or swipe — browse · Esc — close' });
         const FV_MAX = 6;
-        const fv = { id: null, idx: 0, scale: 1, x: 0, y: 0, ptrs: new Map(), pinch: null, drag: null, moved: false, lastTap: 0, bound: false };
+        const fv = { id: null, list: null, idx: 0, scale: 1, x: 0, y: 0, ptrs: new Map(), pinch: null, drag: null, moved: false, lastTap: 0, bound: false };
 
         function fvApply() {
             const img = document.getElementById('fact-viewer-img');
@@ -5811,28 +5823,44 @@
         function fvZoomBtn(factor) { fvZoomAt(fv.scale * factor, 0, 0); }
         function fvReset() { fv.scale = 1; fv.x = 0; fv.y = 0; fvApply(); }
 
-        function fvLoad() {
-            const f = ARCHIVE_FACTS.find(x => x.id === fv.id);
+        function fvLoadCandidates(candidates, phText, counterText) {
             const img = document.getElementById('fact-viewer-img');
             const ph = document.getElementById('fact-viewer-ph');
-            if (!f || !img) return;
+            if (!img) return;
             fvReset();
-            const n = fv.idx + 1;
-            const candidates = [];
-            ['images/facts/', 'images/'].forEach(dir => FACT_IMG_EXTS.forEach(ext => candidates.push(`${dir}fact${f.num}_${n}.${ext}`)));
             let i = 0;
             img.onload = () => { img.style.visibility = 'visible'; ph.style.display = 'none'; fvClampPan(); fvApply(); };
             img.onerror = () => {
                 i++;
                 if (i < candidates.length) img.src = candidates[i];
-                else { img.style.visibility = 'hidden'; ph.innerText = `📷 images/facts/fact${f.num}_${n}.jpg`; ph.style.display = 'block'; }
+                else { img.style.visibility = 'hidden'; ph.innerText = phText; ph.style.display = 'block'; }
             };
             img.style.visibility = 'hidden';
             img.src = candidates[0];
-            document.getElementById('fact-viewer-counter').innerText = `${n} / ${f.photos}`;
+            document.getElementById('fact-viewer-counter').innerText = counterText;
+        }
+
+        function fvLoad() {
+            if (fv.list) { // галерея обычных фото (тайные фото 1-3)
+                fvLoadCandidates([fv.list[fv.idx]], `📷 ${fv.list[fv.idx]}`, `${fv.idx + 1} / ${fv.list.length}`);
+                return;
+            }
+            const f = ARCHIVE_FACTS.find(x => x.id === fv.id);
+            if (!f) return;
+            const n = fv.idx + 1;
+            const candidates = [];
+            ['images/facts/', 'images/'].forEach(dir => FACT_IMG_EXTS.forEach(ext => candidates.push(`${dir}fact${f.num}_${n}.${ext}`)));
+            fvLoadCandidates(candidates, `📷 images/facts/fact${f.num}_${n}.jpg`, `${n} / ${f.photos}`);
         }
 
         function fvStep(dir) {
+            if (fv.list) {
+                if (fv.list.length < 2) return;
+                playSound('click');
+                fv.idx = (fv.idx + dir + fv.list.length) % fv.list.length;
+                fvLoad();
+                return;
+            }
             const f = ARCHIVE_FACTS.find(x => x.id === fv.id);
             if (!f) return;
             playSound('click');
@@ -5842,11 +5870,38 @@
             factShow(fv.id);
         }
 
+        function fvShowNav(show) {
+            document.querySelectorAll('#fact-viewer-modal .fv-nav').forEach(b => { b.style.display = show ? '' : 'none'; });
+            const c = document.getElementById('fact-viewer-counter'); if (c) c.style.display = show ? '' : 'none';
+        }
+
+        // Просмотр любых обычных фото (тайные фото) в том же окне с зумом
+        function openGalleryViewer(list, idx) {
+            fv.id = null; fv.list = list; fv.idx = idx || 0;
+            fvShowNav(list.length > 1);
+            document.getElementById('fact-viewer-hint').innerText = TRANSLATIONS[currentLang].factViewerHint;
+            document.getElementById('fact-viewer-modal').classList.remove('hidden');
+            fvBind();
+            fvLoad();
+        }
+        // Список найденных фото того набора, к которому относится картинка
+        function getPhotoGalleryFor(imgSrc) {
+            const sets = [[SECRET_PHOTOS, 'foundSecretPhotos'], [SECRET_PHOTOS_2, 'foundSecretPhotos2'], [SECRET_PHOTOS_3, 'foundSecretPhotos3']];
+            for (const [set, key] of sets) {
+                if (set.some(p => p.image === imgSrc)) {
+                    const found = gameState[key] || [];
+                    const list = set.filter(p => found.includes(p.id)).map(p => p.image);
+                    return list.length ? list : [imgSrc];
+                }
+            }
+            return [imgSrc];
+        }
+
         function openFactViewer(id) {
             const f = ARCHIVE_FACTS.find(x => x.id === id);
             if (!f) return;
             playSound('click');
-            fv.id = id; fv.idx = factCarousel[id] || 0;
+            fv.id = id; fv.list = null; fvShowNav(true); fv.idx = factCarousel[id] || 0;
             document.getElementById('fact-viewer-hint').innerText = TRANSLATIONS[currentLang].factViewerHint;
             document.getElementById('fact-viewer-modal').classList.remove('hidden');
             fvBind();
@@ -5941,6 +5996,26 @@
             const m = document.getElementById('archive-facts-modal');
             if (m && !m.classList.contains('hidden')) renderArchiveFacts();
         }
+
+        // --- Быстрое открытие «Частного Боинга» (3–10 за раз, перезарядка 6 минут) ---
+        Object.assign(TRANSLATIONS.ru, { fastBoeing: 'Боинг' });
+        Object.assign(TRANSLATIONS.en, { fastBoeing: 'Boeing' });
+        function getFastBoeingN() { return Math.min(10, Math.max(3, fastOpenCount)); }
+        function updateFastBoeingUI() {
+            const btn = document.getElementById('fast-btn-boeing');
+            const info = document.getElementById('fast-boeing-info');
+            if (!btn || !info) return;
+            const rem = Math.max(0, Math.ceil(((gameState.fastBoeingCooldownUntil || 0) - Date.now()) / 1000));
+            if (rem > 0) {
+                info.innerText = `⏳ ${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+                btn.classList.add('opacity-60', 'cursor-not-allowed');
+            } else {
+                const n = getFastBoeingN();
+                info.innerText = `×${n} · ${n * CASE_COSTS.boeing}✈️`;
+                btn.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
+        }
+        setInterval(updateFastBoeingUI, 1000);
 
         function applyNewFeaturesLanguageUI() {
             const t = TRANSLATIONS[currentLang];
