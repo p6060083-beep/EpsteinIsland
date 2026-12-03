@@ -883,10 +883,19 @@
                 </div>
             </div>
         </section>
+
+        <section id="tab-events" class="hidden space-y-6">
+            <div class="text-center">
+                <h2 id="events-title" class="text-2xl sm:text-3xl font-black uppercase tracking-wide bg-gradient-to-r from-fuchsia-400 via-pink-400 to-cyan-300 bg-clip-text text-transparent">⏳ Ивенты</h2>
+                <p id="events-subtitle" class="text-slate-400 text-xs sm:text-sm mt-1"></p>
+            </div>
+            <div id="events-clock-warning" class="hidden text-center text-[11px] font-bold text-amber-300 bg-amber-950/40 border border-amber-500/40 rounded-xl px-3 py-2"></div>
+            <div id="events-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </section>
     </main>
 
     <nav class="sticky bottom-0 z-40 bg-slate-950/95 border-t border-slate-800 p-2 shadow-2xl">
-        <div class="max-w-2xl mx-auto grid grid-cols-7 gap-1">
+        <div class="max-w-2xl mx-auto grid grid-cols-8 gap-1">
             <button onclick="switchTab('cases')" id="nav-cases" class="nav-tab py-2 px-1 rounded-xl flex flex-col items-center gap-1 bg-purple-600/30 border border-purple-500/50 text-purple-300 font-bold text-[9px] transition">
                 <span class="text-base">📦</span><span id="nav-cases-lbl">Кейсы</span>
             </button>
@@ -910,9 +919,28 @@
             <button onclick="switchTab('archives')" id="nav-archives" class="nav-tab py-2 px-1 rounded-xl flex flex-col items-center gap-1 text-slate-400 font-bold text-[9px] hover:bg-slate-900 transition">
                 <span class="text-base">🗂️</span><span id="nav-archives-lbl">Архивы</span>
             </button>
+            <button onclick="switchTab('events')" id="nav-events" class="nav-tab py-2 px-1 rounded-xl flex flex-col items-center gap-1 text-slate-400 font-bold text-[9px] hover:bg-slate-900 transition relative">
+                <span class="text-base">⏳</span><span id="nav-events-lbl">Ивенты</span>
+                <span id="events-active-dot" class="hidden absolute top-1 right-2 w-2.5 h-2.5 bg-fuchsia-400 rounded-full border border-slate-950 shadow-[0_0_8px_#e879f9]"></span>
+            </button>
         </div>
     </nav>
     <!-- Modals -->
+    <div id="event-viewer-modal" class="fixed inset-0 z-[60] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border-4 border-fuchsia-500 w-full max-w-lg rounded-3xl p-5 flex flex-col items-center relative shadow-2xl">
+            <button onclick="closeEventViewer()" class="absolute top-3 right-3 text-slate-400 hover:text-white text-2xl font-bold p-2">✕</button>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="bg-fuchsia-600 text-white text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest" id="event-viewer-limited">LIMITED</span>
+                <h3 id="event-viewer-title" class="text-lg font-black text-fuchsia-300 uppercase"></h3>
+            </div>
+            <div id="event-viewer-img-box" class="w-full h-80 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-center overflow-hidden my-3"></div>
+            <div class="flex items-center justify-between w-full gap-3">
+                <button onclick="eventViewerStep(-1)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl font-black text-white btn-bounce">◀</button>
+                <div id="event-viewer-counter" class="font-pixel text-fuchsia-300 text-sm font-bold">1/1</div>
+                <button onclick="eventViewerStep(1)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl font-black text-white btn-bounce">▶</button>
+            </div>
+        </div>
+    </div>
     <div id="island-map-modal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border-4 border-emerald-500 w-full max-w-lg rounded-3xl p-6 flex flex-col items-center relative shadow-2xl">
             <button onclick="closeIslandMapModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl font-bold p-2">✕</button>
@@ -1621,6 +1649,7 @@
             secretVideo: { ruName: '🎥 Тайное Видео', enName: '🎥 Secret Video', color: 'border-rose-500 bg-rose-600/30 text-rose-300', glow: 'glow-legendary' }
         };
 
+        RARITIES.eventPhoto = { ruName: '⏳ Ивент (ЛИМИТ)', enName: '⏳ Event (LIMITED)', color: 'border-fuchsia-400 bg-fuchsia-600/20 text-fuchsia-200', glow: 'glow-superrare' };
         RARITIES.docFragment = { ruName: '📄 Фрагмент документа', enName: '📄 Doc Fragment', color: 'border-amber-500 bg-amber-600/20 text-amber-300', glow: 'glow-doc' };
 
         Object.assign(TRANSLATIONS.ru, {
@@ -1935,6 +1964,7 @@
             { id: 'g21', ruName: 'Карина Шуляк', enName: 'Karyna Shuliak', ruRole: 'Дантист & Помощница', enRole: 'Dentist & Associate', rarity: 'superrare', avatar: '🩺', ruDesc: 'Близкая спутница и фигурант материалов расследования.', enDesc: 'Close associate and figure in case materials.', photo: 'images/karyna.jpg' },
             { id: 'g29', ruName: 'Даниэль Сиад', enName: 'Daniel Siad', ruRole: 'Вербовщик', enRole: 'Recruiter', rarity: 'superrare', avatar: '🕵️', ruDesc: 'Один из вербовщиков и гостей острова.', enDesc: 'One of the recruiters and island guests.', photo: 'images/daniel_siad.jpg' },
             { id: 'g30', ruName: 'Ноам Хомский', enName: 'Noam Chomsky', ruRole: 'Лингвист & Философ', enRole: 'Linguist & Philosopher', rarity: 'superrare', avatar: '📚', ruDesc: 'Известный интеллектуал.', enDesc: 'Renowned intellectual.', photo: 'images/noam_chomsky.jpg' },
+            { id: 'g34', ruName: 'Вуди Аллен', enName: 'Woody Allen', ruRole: 'Режиссёр & Актёр', enRole: 'Film Director & Actor', rarity: 'superrare', avatar: '🎬', ruDesc: 'Известный кинорежиссёр, упоминавшийся в материалах дела.', enDesc: 'Famous film director mentioned in case materials.', photo: 'images/woody_allen.jpg' },
 
             { id: 'g8', ruName: 'Принц Эндрю', enName: 'Prince Andrew', ruRole: 'Герцог Йоркский', enRole: 'Duke of York', rarity: 'epic', avatar: '👑', ruDesc: 'Королевский гость поместья в Нью-Йорке.', enDesc: 'Royal guest at the NYC mansion.', photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Prince_Andrew_at_the_National_Memorial_Arboretum.jpg?width=400' },
             { id: 'g13', ruName: 'Кевин Спейси', enName: 'Kevin Spacey', ruRole: 'Актер Голливуда', enRole: 'Hollywood Actor', rarity: 'epic', avatar: '🎭', ruDesc: 'Посещал поездки в Африку и мероприятия.', enDesc: 'Attended trips to Africa and events.', photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kevin_Spacey-9243.jpg?width=400' },
@@ -2011,7 +2041,9 @@
                 passiveSeconds: 0,
                 secretDoc2RewardClaimed: false,
                 foundArchiveFacts: [],
-                archiveFactsRewardClaimed: false
+                archiveFactsRewardClaimed: false,
+                eventPhotos: {},
+                lastSeenTimestamp: 0
             };
         }
 
@@ -2636,6 +2668,8 @@
             if (gameState.secretDoc2RewardClaimed === undefined) gameState.secretDoc2RewardClaimed = false;
             if (!Array.isArray(gameState.foundArchiveFacts)) gameState.foundArchiveFacts = [];
             if (gameState.archiveFactsRewardClaimed === undefined) gameState.archiveFactsRewardClaimed = false;
+            if (!gameState.eventPhotos || typeof gameState.eventPhotos !== 'object') gameState.eventPhotos = {};
+            if (typeof gameState.lastSeenTimestamp !== 'number') gameState.lastSeenTimestamp = 0;
             
             gameState = JSON.parse(JSON.stringify(gameState));
             
@@ -2672,6 +2706,7 @@
 
         function saveGame() {
             gameState.lang = currentLang;
+            try { eventsTouchClock(); } catch (_e) {}
             localStorage.setItem(`epstein_collector_save_${currentSlotId}`, JSON.stringify(gameState));
             if (!savesManifest.slots[currentSlotId]) savesManifest.slots[currentSlotId] = { name: `Slot ${Object.keys(savesManifest.slots).length + 1}`, updatedAt: Date.now() };
             savesManifest.slots[currentSlotId].updatedAt = Date.now();
@@ -2847,6 +2882,7 @@
             try { const _e = document.getElementById('nav-minigames-lbl'); if (_e) _e.innerText = t.navMinigames; } catch (_x) {}
             try { const _e = document.getElementById('nav-shop-lbl'); if (_e) _e.innerText = t.navShop; } catch (_x) {}
             try { const _e = document.getElementById('nav-archives-lbl'); if (_e) _e.innerText = t.navArchives; } catch (_x) {}
+            try { applyEventsLanguage(); } catch (_x) {}
             
             try { const _e = document.getElementById('lbl-archives-title'); if (_e) _e.innerText = t.archivesTitle; } catch (_x) {}
             try { const _e = document.getElementById('lbl-archives-subtitle'); if (_e) _e.innerText = t.archivesSub; } catch (_x) {}
@@ -3426,7 +3462,7 @@
         }
         function switchTab(tabName) {
             playSound('click');
-            ['cases', 'clicker', 'collection', 'investigations', 'minigames', 'shop', 'archives'].forEach(t => {
+            ['cases', 'clicker', 'collection', 'investigations', 'minigames', 'shop', 'archives', 'events'].forEach(t => {
                 const sec = document.getElementById(`tab-${t}`);
                 const btn = document.getElementById(`nav-${t}`);
                 if (t === tabName) {
@@ -3441,6 +3477,7 @@
             if (tabName === 'investigations') renderInvestigationsTab();
             if (tabName === 'archives') { renderSecretPhotos(); renderSecretPhotos2(); renderSecretPhotos3(); renderSecretVideos(); updateDocUI(); }
             if (tabName === 'collection') renderCollection();
+            if (tabName === 'events') renderEventsTab();
         }
 
         const CASE_COSTS = { basic: 100, epic: 350, legendary: 800, boeing: 10 };
@@ -3516,7 +3553,7 @@
             }
         }
 
-        function getRandomReward(caseType) {
+        function getRandomRewardBase(caseType) {
             const rand = Math.random() * 100;
             let targetId = null; let rarity = 'coin';
             const isArch = caseType === 'legendary' || caseType === 'boeing';
@@ -3729,6 +3766,8 @@
             let videoCount = 0;
             const winnerItem = getRandomReward(gameState.activeCaseType);
             let docCount = winnerItem.isDocFragment ? 1 : 0;
+            let eventTileCount = winnerItem.isEventPhoto ? 1 : 0;
+            const eventFillers = eventsFillerPool(gameState.activeCaseType);
             let factCount = winnerItem.isArchiveFact ? 1 : 0;
             const _isArchCase = (gameState.activeCaseType === 'boeing' || gameState.activeCaseType === 'legendary');
             const docFillerSet = !_isArchCase ? 0 : ((isDocSectionUnlocked() && DOC_FRAGMENTS.some(f => !(gameState.foundDocFragments || []).includes(f.id))) ? 1 : ((isDoc2Unlocked() && DOC2_FRAGMENTS.some(f => !(gameState.foundDocFragments2 || []).includes(f.id))) ? 2 : 0));
@@ -3745,7 +3784,11 @@
                 if (i === winningIndex) {
                     item = winnerItem;
                 } else {
-                    if (docFillerAllowed && docCount < docFillerMax && Math.random() < 0.03) {
+                    if (eventFillers.length > 0 && eventTileCount < 2 && Math.random() < 0.03) {
+                        item = eventFillers[Math.floor(Math.random() * eventFillers.length)];
+                        eventTileCount++;
+                    }
+                    else if (docFillerAllowed && docCount < docFillerMax && Math.random() < 0.03) {
                         item = { id: 'placeholder_doc', isDocFragment: true, docSet: docFillerSet, ruName: 'Фрагмент документа', enName: 'Doc Fragment', rarity: 'docFragment', avatar: '📄', ruDesc: 'Неизвестный фрагмент...', enDesc: 'Unknown fragment...' };
                         docCount++;
                     }
@@ -3794,6 +3837,7 @@
         function createRouletteCardElement(item) {
             if (item.isDocFragment) return createDocRouletteCard(item);
             if (item.isArchiveFact) return createFactRouletteCard(item);
+            if (item.isEventPhoto) return createEventRouletteCard(item);
             const rarityInfo = RARITIES[item.rarity];
             const div = document.createElement('div');
             let glowClass = '';
@@ -3861,7 +3905,7 @@
                 document.getElementById('close-modal-btn').classList.remove('hidden');
                 closeCaseModal();
                 const wonItem = rouletteItems[winningIndex];
-                const isNewGuest = !wonItem.isCoin && !wonItem.isEmpty && !wonItem.isLolita && !wonItem.isIslandPart && !wonItem.isSecretPhoto && !wonItem.isSecretVideo && !(gameState.inventory[wonItem.id] > 0);
+                const isNewGuest = !wonItem.isCoin && !wonItem.isEmpty && !wonItem.isLolita && !wonItem.isIslandPart && !wonItem.isSecretPhoto && !wonItem.isSecretVideo && !wonItem.isEventPhoto && !(gameState.inventory[wonItem.id] > 0);
                 showRewardModal(wonItem, isNewGuest);
             }, 5200);
         }
@@ -3869,6 +3913,7 @@
         function showRewardModal(item, isNewGuest = false) {
             if (item.isDocFragment) { showDocFragmentRewardModal(item); return; }
             if (item.isArchiveFact) { showFactRewardModal(item); return; }
+            if (item.isEventPhoto) { showEventRewardModal(item); return; }
             const t = TRANSLATIONS[currentLang];
             const modal = document.getElementById('reward-modal');
             const container = document.getElementById('reward-card-container');
@@ -4156,6 +4201,7 @@
                 else if (item.isLolita) gameState.lolitaBalance += item.amount;
                 else if (item.isDocFragment) { isNew = applyDocFragmentDrop(item); }
                 else if (item.isArchiveFact) { isNew = applyArchiveFactDrop(item); }
+                else if (item.isEventPhoto) { isNew = applyEventPhotoDrop(item); }
                 else if (item.isIslandPart) {
                     if (!gameState.islandParts.includes(item.id)) {
                         gameState.islandParts.push(item.id); isNew = true; updateQuestProgress('island_parts', 1);
@@ -4254,9 +4300,18 @@
                     list.appendChild(dDiv);
                     return;
                 }
+                if (item.isEventPhoto) {
+                    const eDiv = document.createElement('div');
+                    eDiv.className = 'bg-slate-950 p-2.5 rounded-xl border border-fuchsia-400 flex items-center justify-between text-left shadow relative overflow-hidden';
+                    eDiv.innerHTML = `<div class="flex items-center gap-3"><span class="text-2xl">${item.avatar}</span><div><div class="flex items-center gap-2"><span class="text-xs font-bold text-white">${eventsText('photoOf')(item)}</span>${isNew ? `<span class="bg-fuchsia-500/30 text-fuchsia-200 border border-fuchsia-400/50 text-[8px] font-black px-1.5 py-0.5 rounded animate-pulse">${TRANSLATIONS[currentLang].newGuestBadge}</span>` : ''}</div><div class="text-[9px] text-fuchsia-300 font-bold">${getRarityName('eventPhoto')}</div></div></div><span class="text-[10px] font-mono text-slate-500">#${index + 1}</span>`;
+                    list.appendChild(eDiv);
+                    return;
+                }
                 const rarityInfo = RARITIES[item.rarity];
                 const div = document.createElement('div');
-                div.className = `bg-slate-950 p-2.5 rounded-xl border ${rarityInfo.color} flex items-center justify-between text-left shadow relative overflow-hidden`;
+                const _fastTint = item.isLolita ? 'background:linear-gradient(135deg,#17496d,#10304d);' : (item.isCoin ? 'background:linear-gradient(135deg,#4a2a24,#35201e);' : '');
+                div.className = `${_fastTint ? '' : 'bg-slate-950 '}p-2.5 rounded-xl border ${rarityInfo.color} flex items-center justify-between text-left shadow relative overflow-hidden`;
+                if (_fastTint) div.setAttribute('style', _fastTint);
                 if (item.isIslandPart) div.classList.add('holo-card');
                 const displayName = item.isIslandPart ? (currentLang === 'en' ? 'Island Part' : 'Часть Острова') : (item.isSecretPhoto ? (item.ruName.includes('3') ? 'Тайное Фото 3' : (item.ruName.includes('2') ? 'Тайное Фото 2' : 'Тайное Фото')) : (item.isSecretVideo ? (currentLang === 'en' ? 'Secret Video' : 'Тайное Видео') : getItemName(item)));
                 div.innerHTML = `
@@ -6039,8 +6094,269 @@
             applyDoc2PassiveLanguage();
         }
 
+
+        // =====================================================================
+        // ИВЕНТЫ (лимитированные события): окна по реальному времени, защита от отката часов
+        // =====================================================================
+        const EVENTS_DEF = [
+            { id: 'winter', icon: '❄️', ruName: 'Зимний Архив', enName: 'Winter Archive',
+              startM: 12, startD: 25, endM: 1, endD: 5, photoCount: 8, photoPrefix: 'images/winter_',
+              drops: { legendary: 0.09, boeing: 0.5 } },
+            { id: 'birthday', icon: '🎂', ruName: 'День Рождения', enName: 'Birthday',
+              startM: 1, startD: 18, endM: 1, endD: 22, photoCount: 5, photoPrefix: 'images/birthday_',
+              drops: { boeing: 1 } }
+        ];
+        const EVENTS_CASE_NAMES = { legendary: { ru: 'Архив Острова', en: 'Island Archives' }, boeing: { ru: 'Частный Боинг', en: 'Private Boeing' } };
+        // приблизительная доля монет в кейсе: ивентовые фото вытесняют только монеты, остальные шансы не меняются
+        const EVENTS_COIN_SHARE = { legendary: 0.6331, boeing: 0.5688 };
+        const EVENTS_I18N = {
+            ru: {
+                title: '⏳ Ивенты', subtitle: 'Лимитированные события. Выбитые во время окна фото остаются у вас навсегда!',
+                limited: 'ЛИМИТ', active: 'АКТИВНО', closed: 'ЗАКРЫТО',
+                window: 'Окно', collected: 'Собрано', chances: 'Шансы выпадения (за каждое неоткрытое фото)',
+                perPhoto: 'за каждое фото', openViewer: 'Смотреть фото 🖼️',
+                endsIn: 'До закрытия', nextIn: 'До следующего цикла', nextWindow: 'Следующее окно', every: 'повторяется каждый год',
+                d: 'д.', h: 'ч.', m: 'мин.', locked: 'Фото закрыто', lockedHint: 'Выбейте его во время ивента',
+                clockWarn: '⚠️ Обнаружен откат системных часов — используется последнее зафиксированное реальное время.',
+                allDone: '✅ Все фото собраны', rewardRole: 'Лимитированное ивентовое фото!', rewardBadge: 'ЛИМИТ',
+                photoOf: (it) => `${it.ruName}: фото ${it.eventIndex}/${it.eventTotal}`,
+                caseWord: 'Кейс'
+            },
+            en: {
+                title: '⏳ Events', subtitle: 'Limited-time events. Photos dropped during the window stay in your collection forever!',
+                limited: 'LIMITED', active: 'ACTIVE', closed: 'CLOSED',
+                window: 'Window', collected: 'Collected', chances: 'Drop chances (per each unopened photo)',
+                perPhoto: 'per photo', openViewer: 'View photos 🖼️',
+                endsIn: 'Closes in', nextIn: 'Next cycle in', nextWindow: 'Next window', every: 'repeats every year',
+                d: 'd', h: 'h', m: 'min', locked: 'Photo locked', lockedHint: 'Drop it during the event',
+                clockWarn: '⚠️ System clock rollback detected — using the last recorded real time.',
+                allDone: '✅ All photos collected', rewardRole: 'Limited event photo!', rewardBadge: 'LIMITED',
+                photoOf: (it) => `${it.enName}: photo ${it.eventIndex}/${it.eventTotal}`,
+                caseWord: 'Case'
+            }
+        };
+        function eventsText(key) { return EVENTS_I18N[currentLang][key]; }
+
+        const EVENTS_MAXSEEN_KEY = 'epstein_collector_maxseen';
+        let eventsClockRollback = false;
+        function eventsTouchClock() {
+            const real = Date.now();
+            let stored = 0;
+            try { stored = parseInt(localStorage.getItem(EVENTS_MAXSEEN_KEY) || '0', 10) || 0; } catch (e) {}
+            const prev = Math.max(gameState.lastSeenTimestamp || 0, stored);
+            eventsClockRollback = real < prev - 60000;
+            const eff = Math.max(real, prev);
+            gameState.lastSeenTimestamp = eff;
+            try { localStorage.setItem(EVENTS_MAXSEEN_KEY, String(eff)); } catch (e) {}
+            return eff;
+        }
+        function eventsNow() { return eventsTouchClock(); }
+
+        function eventsWindowFor(ev, year) {
+            const start = new Date(year, ev.startM - 1, ev.startD, 0, 0, 0, 0);
+            const wraps = ev.endM < ev.startM;
+            const end = new Date(year + (wraps ? 1 : 0), ev.endM - 1, ev.endD, 23, 59, 59, 999);
+            return { start: start.getTime(), end: end.getTime() };
+        }
+        function eventsStatus(ev, nowTs) {
+            const y = new Date(nowTs).getFullYear();
+            let next = null;
+            for (let k = y - 1; k <= y + 1; k++) {
+                const w = eventsWindowFor(ev, k);
+                if (nowTs >= w.start && nowTs <= w.end) return { active: true, current: w, next: null };
+                if (w.start > nowTs && (!next || w.start < next.start)) next = w;
+            }
+            return { active: false, current: null, next };
+        }
+        function eventsIsActive(ev) { return eventsStatus(ev, eventsNow()).active; }
+        function eventPhotoList(ev) {
+            const out = [];
+            for (let i = 1; i <= ev.photoCount; i++) out.push({ id: `ev_${ev.id}_${i}`, index: i, src: `${ev.photoPrefix}${i}.jpg` });
+            return out;
+        }
+        function eventFound(ev) { return (gameState.eventPhotos && gameState.eventPhotos[ev.id]) || []; }
+        function eventUnopened(ev) { const f = eventFound(ev); return eventPhotoList(ev).filter(p => !f.includes(p.id)); }
+        function makeEventItem(ev, p) {
+            return { id: p.id, isEventPhoto: true, eventId: ev.id, eventIndex: p.index, eventTotal: ev.photoCount, photo: p.src,
+                ruName: ev.ruName, enName: ev.enName, rarity: 'eventPhoto', avatar: ev.icon, ruDesc: 'Лимитированное фото ивента.', enDesc: 'Limited event photo.' };
+        }
+        // Шанс ивентовых фото: за каждое неоткрытое фото; суммарная вероятность вытесняет только монеты
+        function getRandomReward(caseType) {
+            const base = getRandomRewardBase(caseType);
+            if (!base || !base.isCoin) return base;
+            const coinShare = EVENTS_COIN_SHARE[caseType];
+            if (!coinShare) return base;
+            const now = eventsNow();
+            const entries = [];
+            let total = 0;
+            EVENTS_DEF.forEach(ev => {
+                const per = ev.drops[caseType];
+                if (!per || !eventsStatus(ev, now).active) return;
+                eventUnopened(ev).forEach(p => { entries.push({ ev, p, w: per }); total += per; });
+            });
+            if (total <= 0) return base;
+            const q = Math.min(1, (total / 100) / coinShare);
+            if (Math.random() >= q) return base;
+            let r = Math.random() * total;
+            for (const e of entries) { r -= e.w; if (r <= 0) return makeEventItem(e.ev, e.p); }
+            const last = entries[entries.length - 1];
+            return makeEventItem(last.ev, last.p);
+        }
+        function eventsFillerPool(caseType) {
+            const now = eventsNow();
+            const pool = [];
+            EVENTS_DEF.forEach(ev => {
+                if (!ev.drops[caseType] || !eventsStatus(ev, now).active) return;
+                if (eventUnopened(ev).length === 0) return;
+                pool.push({ id: 'placeholder_event_' + ev.id, isEventPhoto: true, isPlaceholder: true, eventId: ev.id, eventIndex: 0, eventTotal: ev.photoCount,
+                    ruName: ev.ruName, enName: ev.enName, rarity: 'eventPhoto', avatar: ev.icon, ruDesc: 'Неизвестное фото ивента...', enDesc: 'Unknown event photo...' });
+            });
+            return pool;
+        }
+        function applyEventPhotoDrop(item) {
+            if (!gameState.eventPhotos) gameState.eventPhotos = {};
+            if (!gameState.eventPhotos[item.eventId]) gameState.eventPhotos[item.eventId] = [];
+            if (gameState.eventPhotos[item.eventId].includes(item.id)) return false;
+            gameState.eventPhotos[item.eventId].push(item.id);
+            return true;
+        }
+        function createEventRouletteCard(item) {
+            const div = document.createElement('div');
+            div.className = 'flex-shrink-0 w-28 h-32 rounded-xl border-2 border-fuchsia-400 bg-fuchsia-600/20 text-fuchsia-200 glow-superrare flex flex-col items-center justify-center p-2 text-center relative overflow-hidden bg-slate-900 shadow-md';
+            div.innerHTML = `<div class="absolute top-1 left-1 bg-fuchsia-600 text-white text-[7px] font-black px-1 rounded">${eventsText('limited')}</div>
+                <div class="text-3xl my-1">${item.avatar}</div>
+                <div class="text-[9px] font-bold line-clamp-1 leading-tight mt-1 text-slate-200">${currentLang === 'en' ? item.enName : item.ruName}</div>
+                <div class="text-[8px] uppercase tracking-wider font-black mt-1 opacity-80">${getRarityName('eventPhoto').split(' ')[1] || ''}</div>`;
+            return div;
+        }
+        function showEventRewardModal(item) {
+            const modal = document.getElementById('reward-modal');
+            const container = document.getElementById('reward-card-container');
+            const badge = document.getElementById('reward-badge');
+            const title = document.getElementById('reward-title');
+            const role = document.getElementById('reward-role');
+            const desc = document.getElementById('reward-desc');
+            const avatarBox = document.getElementById('reward-avatar-box');
+            const dupInfo = document.getElementById('duplicate-info');
+            const rarityInfo = RARITIES.eventPhoto;
+            badge.innerText = `${getRarityName('eventPhoto')}`;
+            badge.className = `px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-3 border ${rarityInfo.color}`;
+            container.className = `bg-slate-900 border-4 ${rarityInfo.color} w-full max-w-md rounded-3xl p-6 flex flex-col items-center text-center relative shadow-2xl ${rarityInfo.glow}`;
+            title.innerText = currentLang === 'en' ? item.enName : item.ruName;
+            role.innerText = eventsText('rewardRole');
+            desc.innerText = `${item.eventIndex}/${item.eventTotal}`;
+            avatarBox.innerHTML = `<img src="${item.photo}" alt="Event" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-7xl animate-bounce\\'>${item.avatar}</span>';">`;
+            dupInfo.classList.add('hidden');
+            const isNew = applyEventPhotoDrop(item);
+            playSound('legendary');
+            if (isNew) confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 } });
+            modal.classList.remove('hidden'); updateUI(); saveGame();
+        }
+
+        // ----- вкладка «Ивенты» -----
+        function eventsFmtDate(ts) { return new Date(ts).toLocaleDateString(currentLang === 'en' ? 'en-US' : 'ru-RU', { day: 'numeric', month: 'long' }); }
+        function eventsFmtDateY(ts) { return new Date(ts).toLocaleDateString(currentLang === 'en' ? 'en-US' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }); }
+        function eventsFmtDur(ms) {
+            const T = EVENTS_I18N[currentLang];
+            const mins = Math.max(0, Math.floor(ms / 60000));
+            const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+            if (d > 0) return `${d} ${T.d} ${h} ${T.h}`;
+            if (h > 0) return `${h} ${T.h} ${m} ${T.m}`;
+            return `${m} ${T.m}`;
+        }
+        function applyEventsLanguage() {
+            const T = EVENTS_I18N[currentLang];
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            set('nav-events-lbl', currentLang === 'en' ? 'Events' : 'Ивенты');
+            set('events-title', T.title); set('events-subtitle', T.subtitle);
+            set('event-viewer-limited', T.limited);
+            renderEventsTab();
+            if (!document.getElementById('event-viewer-modal').classList.contains('hidden')) renderEventViewer();
+        }
+        function renderEventsTab() {
+            const list = document.getElementById('events-list');
+            if (!list) return;
+            const T = EVENTS_I18N[currentLang];
+            const now = eventsNow();
+            const warn = document.getElementById('events-clock-warning');
+            if (warn) { if (eventsClockRollback) { warn.innerText = T.clockWarn; warn.classList.remove('hidden'); } else warn.classList.add('hidden'); }
+            let anyActive = false;
+            list.innerHTML = '';
+            EVENTS_DEF.forEach(ev => {
+                const st = eventsStatus(ev, now);
+                if (st.active) anyActive = true;
+                const found = eventFound(ev);
+                const w = st.active ? st.current : st.next;
+                const name = currentLang === 'en' ? ev.enName : ev.ruName;
+                const chanceRows = Object.keys(ev.drops).map(c => `<div class="flex justify-between items-center bg-slate-950/70 px-2 py-1 rounded-lg border border-slate-800"><span class="text-[11px] font-bold text-slate-200">${EVENTS_CASE_NAMES[c][currentLang]}</span><span class="font-mono text-[11px] text-fuchsia-300">${ev.drops[c]}% ${T.perPhoto}</span></div>`).join('');
+                const thumbs = eventPhotoList(ev).map((p, i) => {
+                    const got = found.includes(p.id);
+                    return `<button onclick="openEventViewer('${ev.id}', ${i})" class="w-9 h-9 rounded-lg border ${got ? 'border-fuchsia-400 bg-fuchsia-600/30' : 'border-slate-700 bg-slate-950'} flex items-center justify-center text-sm overflow-hidden">${got ? `<img src="${p.src}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerText='${ev.icon}'">` : '🔒'}</button>`;
+                }).join('');
+                const card = document.createElement('div');
+                card.className = `relative rounded-2xl p-4 border-2 ${st.active ? 'border-fuchsia-400 bg-gradient-to-br from-fuchsia-950/60 via-slate-900 to-cyan-950/40 shadow-[0_0_22px_rgba(217,70,239,0.45)]' : 'border-slate-700 bg-slate-900/80 opacity-90'} flex flex-col gap-3 overflow-hidden`;
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <div class="text-3xl">${ev.icon}</div>
+                            <div>
+                                <div class="text-base font-black text-white leading-tight">${name}</div>
+                                <div class="text-[10px] text-slate-400 font-bold">${T.every}</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-1">
+                            <span class="bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest shadow">⏳ ${T.limited}</span>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest border ${st.active ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400 animate-pulse' : 'bg-red-500/10 text-red-300 border-red-500/60'}">${st.active ? T.active : T.closed}</span>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-slate-300 bg-slate-950/60 rounded-xl px-3 py-2 border border-slate-800">
+                        <div><span class="text-slate-400 font-bold">${T.window}:</span> <span class="font-bold text-white">${eventsFmtDate(w.start)} – ${eventsFmtDate(w.end)}</span></div>
+                        <div class="mt-0.5">${st.active ? `<span class="text-emerald-300 font-bold">${T.endsIn}: ${eventsFmtDur(w.end - now)}</span>` : `<span class="text-amber-300 font-bold">${T.nextIn}: ${eventsFmtDur(w.start - now)}</span><div class="text-slate-400 text-[10px]">${T.nextWindow}: ${eventsFmtDateY(w.start)} – ${eventsFmtDateY(w.end)}</div>`}</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase font-black text-fuchsia-300 mb-1">${T.chances}</div>
+                        <div class="space-y-1">${chanceRows}</div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-bold ${found.length === ev.photoCount ? 'text-emerald-300' : 'text-slate-300'}">${found.length === ev.photoCount ? T.allDone : `${T.collected}: ${found.length}/${ev.photoCount}`}</div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">${thumbs}</div>
+                    <button onclick="openEventViewer('${ev.id}', 0)" class="w-full py-2.5 bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">${T.openViewer}</button>`;
+                list.appendChild(card);
+            });
+            const dot = document.getElementById('events-active-dot');
+            if (dot) { if (anyActive) dot.classList.remove('hidden'); else dot.classList.add('hidden'); }
+        }
+
+        let eventViewerState = { evId: null, idx: 0 };
+        function openEventViewer(evId, idx) {
+            playSound('click');
+            eventViewerState = { evId, idx: idx || 0 };
+            renderEventViewer();
+            document.getElementById('event-viewer-modal').classList.remove('hidden');
+        }
+        function closeEventViewer() { document.getElementById('event-viewer-modal').classList.add('hidden'); }
+        function eventViewerStep(d) {
+            const ev = EVENTS_DEF.find(e => e.id === eventViewerState.evId); if (!ev) return;
+            playSound('click');
+            eventViewerState.idx = (eventViewerState.idx + d + ev.photoCount) % ev.photoCount;
+            renderEventViewer();
+        }
+        function renderEventViewer() {
+            const ev = EVENTS_DEF.find(e => e.id === eventViewerState.evId); if (!ev) return;
+            const T = EVENTS_I18N[currentLang];
+            const p = eventPhotoList(ev)[eventViewerState.idx];
+            const got = eventFound(ev).includes(p.id);
+            document.getElementById('event-viewer-title').innerText = `${ev.icon} ${currentLang === 'en' ? ev.enName : ev.ruName}`;
+            document.getElementById('event-viewer-counter').innerText = `${eventViewerState.idx + 1}/${ev.photoCount}`;
+            document.getElementById('event-viewer-img-box').innerHTML = got
+                ? `<img src="${p.src}" alt="${ev.id} ${p.index}" class="w-full h-full object-contain" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-7xl\\'>${ev.icon}</span>';">`
+                : `<div class="text-center"><div class="text-6xl mb-2">🔒</div><div class="text-sm font-black text-slate-300">${T.locked}</div><div class="text-[11px] text-slate-500">${T.lockedHint}</div></div>`;
+        }
+        setInterval(() => { try { eventsTouchClock(); const tab = document.getElementById('tab-events'); if (tab && !tab.classList.contains('hidden')) renderEventsTab(); else { const dot = document.getElementById('events-active-dot'); if (dot) { const a = EVENTS_DEF.some(ev => eventsStatus(ev, gameState.lastSeenTimestamp).active); dot.classList.toggle('hidden', !a); } } } catch (e) {} }, 30000);
+
         // Инициализация при загрузке
-        window.onload = function() { loadGame(); };
+        window.onload = function() { loadGame(); try { applyEventsLanguage(); } catch (e) {} };
     </script>
 </body>
 </html>
