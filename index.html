@@ -310,6 +310,27 @@
         /* Мини-счётчик гостей для узких экранов (телефон) */
         #header-guests-mini { display: none; align-items: center; gap: 4px; background: rgba(15,23,42,0.85); border: 1px solid rgba(52,211,153,0.5); color: #6ee7b7; border-radius: 12px; padding: 4px 9px; font-size: 11px; font-weight: 900; white-space: nowrap; }
         @media (max-width: 420px) { #header-guests-mini { display: flex; } }
+        /* --- эффект 50 повторок --- */
+        @property --dup-a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+        .dup50-card { position: relative; overflow: hidden; animation: dup50Pulse 2.6s ease-in-out infinite; }
+        .dup50-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 3;
+            background: conic-gradient(from var(--dup-a), #22d3ee, #e879f9, #facc15, #22d3ee);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+            animation: dup50Spin 3.2s linear infinite; }
+        .dup50-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+            background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.22) 50%, transparent 62%); background-size: 250% 100%;
+            animation: dup50Sweep 3.6s ease-in-out infinite; }
+        .dup50-badge { display: inline-block; margin-top: 4px; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #fdf4ff;
+            background: linear-gradient(90deg, #c026d3, #0891b2); padding: 2px 8px; border-radius: 999px; position: relative; z-index: 4; animation: dup50Glitch 4s steps(1) infinite; }
+        .dup50-prog { width: 100%; margin-top: 6px; position: relative; z-index: 4; }
+        .dup50-bar { height: 5px; border-radius: 999px; background: rgba(15,23,42,.9); border: 1px solid rgba(148,163,184,.25); overflow: hidden; }
+        .dup50-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #22d3ee, #e879f9); }
+        .dup50-prog > span { display: block; margin-top: 2px; font-size: 9px; font-weight: 700; color: #94a3b8; }
+        @keyframes dup50Spin { to { --dup-a: 360deg; } }
+        @keyframes dup50Sweep { 0%, 15% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+        @keyframes dup50Pulse { 0%, 100% { box-shadow: 0 0 10px rgba(232,121,249,.45); } 50% { box-shadow: 0 0 24px rgba(34,211,238,.65); } }
+        @keyframes dup50Glitch { 0%, 92%, 100% { transform: none; text-shadow: none; } 93% { transform: translateX(-1px); text-shadow: 2px 0 #22d3ee, -2px 0 #e879f9; } 96% { transform: translateX(1px); text-shadow: -2px 0 #22d3ee, 2px 0 #e879f9; } }
+        @media (prefers-reduced-motion: reduce) { .dup50-card, .dup50-card::before, .dup50-card::after, .dup50-badge { animation: none !important; } }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -807,14 +828,9 @@
                 <p id="lbl-archives-subtitle" class="text-slate-400 text-xs sm:text-sm mt-1">Изучай карту острова и собирай секретные материалы.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto items-stretch">
-                <div class="card-bg-pattern border-2 border-emerald-500/50 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full">
-                    <div class="bg-emerald-500/20 text-emerald-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-emerald-500/30">Раздел 1</div>
-                    <div class="text-6xl my-3">🗺️</div>
-                    <h3 class="text-lg font-black mb-1 text-emerald-400">Карта Острова</h3>
-                    <p class="text-xs text-slate-300 mb-4 flex-grow">Исследуй Литл-Сент-Джеймс, собирай части острова и получай награды.</p>
-                    <button onclick="openIslandMapModal()" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950 mt-auto">Открыть Карту</button>
-                </div>
+            <div class="space-y-3">
+                <h3 id="arch-blk1-title" class="max-w-6xl mx-auto text-sm sm:text-base font-black uppercase tracking-widest text-fuchsia-300 border-b border-fuchsia-500/30 pb-2">📸 Тайные Фото</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 max-w-6xl gap-6 mx-auto items-stretch">
                 <div class="card-bg-pattern border-2 border-purple-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full">
                     <div class="bg-purple-500/20 text-purple-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-purple-500/30">Раздел 2</div>
                     <div class="text-6xl my-3">📸</div>
@@ -837,7 +853,20 @@
                     <p class="text-xs text-slate-300 mb-4 flex-grow">Собери 10 секретных снимков 3-й части. Требуется собрать все фото из 1-го и 2-го разделов.</p>
                     <button onclick="openSecretPhotos3Modal()" id="btn-open-secret-photos-3" class="w-full py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-white mt-auto">Открыть Фотоархив 3</button>
                 </div>
+                <div id="secret-photos-4-card" class="card-bg-pattern border-2 border-slate-600/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full grayscale opacity-60" aria-disabled="true">
+                    <div id="photos4-soon-badge" class="absolute top-3 right-3 rotate-6 bg-slate-200 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded shadow uppercase">Скоро</div>
+                    <div id="photos4-section-badge" class="bg-slate-500/20 text-slate-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-slate-500/30">Раздел 10</div>
+                    <div class="text-6xl my-3">🔦</div>
+                    <h3 id="photos4-title" class="text-lg font-black mb-1 text-slate-300">Тайные Фото 4</h3>
+                    <p id="photos4-desc" class="text-xs text-slate-400 mb-4 flex-grow">Новые фотоматериалы по делу Эпштейна выйдут в декабре/январе.</p>
+                    <button id="btn-open-secret-photos-4" onclick="openSecretPhotos4Teaser()" aria-disabled="true" class="w-full py-3 bg-slate-700 text-slate-400 rounded-xl font-black text-xs uppercase tracking-wider mt-auto cursor-not-allowed">Скоро 🔒</button>
+                </div>
+                </div>
+            </div>
 
+            <div class="space-y-3">
+                <h3 id="arch-blk2-title" class="max-w-6xl mx-auto text-sm sm:text-base font-black uppercase tracking-widest text-fuchsia-300 border-b border-fuchsia-500/30 pb-2">🎥 Тайные Видео и Документы</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 max-w-6xl gap-6 mx-auto items-stretch">
                 <div class="card-bg-pattern border-2 border-rose-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full">
                     <div class="bg-rose-500/20 text-rose-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-rose-500/30">Раздел 5</div>
                     <div class="text-6xl my-3">🎥</div>
@@ -845,7 +874,6 @@
                     <p class="text-xs text-slate-300 mb-4 flex-grow">Собери 10 секретных видеозаписей. Выпадают из Архива Острова и Частного Боинга.</p>
                     <button onclick="openSecretVideosModal()" class="w-full py-3 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-white mt-auto">Открыть Видеоархив</button>
                 </div>
-
                 <div id="secret-videos-2-card" class="card-bg-pattern border-2 border-slate-600/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full grayscale opacity-60" aria-disabled="true">
                     <div id="videos2-soon-badge" class="absolute top-3 right-3 rotate-6 bg-slate-200 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded shadow uppercase">Скоро</div>
                     <div id="videos2-section-badge" class="bg-slate-500/20 text-slate-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-slate-500/30">Раздел 6</div>
@@ -854,7 +882,6 @@
                     <p id="videos2-desc" class="text-xs text-slate-400 mb-4 flex-grow">Новые видеоматериалы по делу Эпштейна выйдут в декабре/январе.</p>
                     <button id="btn-open-secret-videos-2" onclick="openSecretVideos2Teaser()" aria-disabled="true" class="w-full py-3 bg-slate-700 text-slate-400 rounded-xl font-black text-xs uppercase tracking-wider mt-auto cursor-not-allowed">Скоро 🔒</button>
                 </div>
-
                 <div id="secret-doc-card" class="card-bg-pattern border-2 border-amber-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full opacity-50">
                     <div id="doc-card-badge" class="bg-amber-500/20 text-amber-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-amber-500/30">Раздел 7</div>
                     <div class="text-6xl my-3">📄</div>
@@ -863,7 +890,6 @@
                     <div id="doc-card-status" class="text-[10px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2 py-1 mb-3"></div>
                     <button id="btn-open-secret-doc" onclick="openSecretDocModal()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950 mt-auto">Открыть Документ</button>
                 </div>
-
                 <div id="secret-doc2-card" class="card-bg-pattern border-2 border-red-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full opacity-50">
                     <div id="doc2-card-badge" class="bg-red-500/20 text-red-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-red-500/30">Раздел 8</div>
                     <div class="text-6xl my-3">🗂️</div>
@@ -872,14 +898,27 @@
                     <div id="doc2-card-status" class="text-[10px] font-bold text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-2 py-1 mb-3"></div>
                     <button id="btn-open-secret-doc2" onclick="openSecretDoc2Modal()" class="w-full py-3 bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-white mt-auto">Открыть Документ 2</button>
                 </div>
+                </div>
+            </div>
 
+            <div class="space-y-3">
+                <h3 id="arch-blk3-title" class="max-w-6xl mx-auto text-sm sm:text-base font-black uppercase tracking-widest text-fuchsia-300 border-b border-fuchsia-500/30 pb-2">📰 Архивные Факты и Карта Острова</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 max-w-3xl gap-6 mx-auto items-stretch">
                 <div id="archive-facts-card" class="card-bg-pattern border-2 border-cyan-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full opacity-50">
                     <div id="facts-card-badge" class="bg-cyan-500/20 text-cyan-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-cyan-500/30">Раздел 9</div>
                     <div class="text-6xl my-3">📰</div>
                     <h3 id="facts-card-title" class="text-lg font-black mb-1 text-cyan-400">Архивные Факты</h3>
-                    <p id="facts-card-desc" class="text-xs text-slate-300 mb-3 flex-grow">5 досье-заметок с датами и фото-каруселью. Выпадают из «Архива Острова» и «Частного Боинга».</p>
+                    <p id="facts-card-desc" class="text-xs text-slate-300 mb-3 flex-grow">8 досье-заметок с датами и фото-каруселью. Выпадают из «Архива Острова» и «Частного Боинга».</p>
                     <div id="facts-card-status" class="text-[10px] font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 rounded-lg px-2 py-1 mb-3"></div>
                     <button id="btn-open-archive-facts" onclick="openArchiveFactsModal()" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950 mt-auto">Открыть Досье</button>
+                </div>
+                <div class="card-bg-pattern border-2 border-emerald-500/50 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full">
+                    <div class="bg-emerald-500/20 text-emerald-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-emerald-500/30">Раздел 1</div>
+                    <div class="text-6xl my-3">🗺️</div>
+                    <h3 class="text-lg font-black mb-1 text-emerald-400">Карта Острова</h3>
+                    <p id="island-card-desc" class="text-xs text-slate-300 mb-4 flex-grow">Исследуй Литл-Сент-Джеймс, собирай части острова и получай награды.</p>
+                    <button onclick="openIslandMapModal()" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950 mt-auto">Открыть Карту</button>
+                </div>
                 </div>
             </div>
         </section>
@@ -1018,6 +1057,10 @@
             <div class="w-full text-center bg-slate-950 border border-pink-500/40 rounded-2xl p-4 mt-4">
                 <p class="text-sm font-bold text-slate-300">Прогресс: <span id="secret-photos-3-count">0 / 10</span></p>
                 <p class="text-xs text-slate-400 mt-1">Награда за все 10 фото: 50,000 🪙 + 20 ✈️ + 2 случайных гостя!</p>
+            </div>
+            <div id="photos3-video-reward" class="hidden w-full text-center bg-slate-950 border border-amber-400/40 rounded-2xl p-3 mt-3">
+                <p id="photos3-video-desc" class="text-xs text-amber-200"></p>
+                <button id="btn-photos3-video" onclick="claimPhotos3Video()" class="mt-2 w-full py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950"></button>
             </div>
         </div>
     </div>
@@ -1216,8 +1259,9 @@
             <p id="facts-modal-desc" class="text-xs text-slate-400 mb-4 text-center">Открывай факты в кейсах «Архив Острова» и «Частный Боинг». Листай фото кнопками ◀ ▶.</p>
             <div id="archive-facts-list" class="w-full space-y-4"></div>
             <div class="w-full text-center bg-slate-950 border border-cyan-500/40 rounded-2xl p-3 mt-4">
-                <p id="facts-progress-text" class="text-sm font-bold text-slate-300">Фактов: 0 / 5</p>
-                <p id="facts-reward-desc" class="text-xs text-slate-400 mt-1">Награда за все 5 фактов: 50,000 🪙 + 20 ✈️</p>
+                <p id="facts-progress-text" class="text-sm font-bold text-slate-300">Фактов: 0 / 8</p>
+                <p id="facts-reward-desc" class="text-xs text-slate-400 mt-1">Награда за все 8 фактов: 50,000 🪙 + 20 ✈️ + тайное видео</p>
+                <button id="btn-facts-video" onclick="claimFactsVideo()" class="hidden mt-3 w-full py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950"></button>
             </div>
         </div>
     </div>
@@ -1783,27 +1827,27 @@
 
         RARITIES.archiveFact = { ruName: '📰 Архивный факт', enName: '📰 Archive Fact', color: 'border-cyan-400 bg-cyan-600/20 text-cyan-200', glow: 'glow-fact' };
         Object.assign(TRANSLATIONS.ru, {
-            factsCardTitle: 'Архивные Факты', factsCardDesc: '5 досье-заметок с датами и фото-каруселью. Выпадают из «Архива Острова» и «Частного Боинга».',
+            factsCardTitle: 'Архивные Факты', factsCardDesc: '8 досье-заметок с датами и фото-каруселью. Выпадают из «Архива Острова» и «Частного Боинга».',
             factsBtn: 'Открыть Досье', factsNeed: '🔒 Нужно: 25 гостей, всего', factsProgress: 'Фактов:',
             factsLockedToast: '🔒 Раздел откроется при 25 гостях в коллекции и всех 10 тайных фото (часть 1).',
             factsModalTitle: '📰 Архивные Факты', factsModalDesc: 'Открывай факты в кейсах «Архив Острова» и «Частный Боинг». Листай фото кнопками ◀ ▶.',
-            factsRewardDesc: 'Награда за все 5 фактов: 50,000 🪙 + 20 ✈️', factsRewardDone: 'Награда получена ✅ (+50,000 🪙, +20 ✈️)',
-            factsRewardAlert: 'ПОЗДРАВЛЯЕМ! Все 5 архивных фактов открыты! Награда: +50,000 🪙 и +20 ✈️!',
+            factsRewardDesc: 'Награда за все 8 фактов: 50,000 🪙 + 20 ✈️ + тайное видео', factsRewardDone: 'Награда получена ✅ (+50,000 🪙, +20 ✈️)',
+            factsRewardAlert: 'ПОЗДРАВЛЯЕМ! Все 8 архивных фактов открыты! Награда: +50,000 🪙, +20 ✈️ и тайное видео!',
             factName: 'Архивный факт', factOpened: 'Факт добавлен в досье:',
             factRateNote: '📰 Архивный факт выпадает только при 25 гостях в коллекции и всех 10 тайных фото (часть 1); уже открытые не выпадают.'
         });
         Object.assign(TRANSLATIONS.en, {
-            factsCardTitle: 'Archive Facts', factsCardDesc: '5 dossier notes with dates and a photo carousel. Drop from Island Archives and Private Boeing.',
+            factsCardTitle: 'Archive Facts', factsCardDesc: '8 dossier notes with dates and a photo carousel. Drop from Island Archives and Private Boeing.',
             factsBtn: 'Open Dossier', factsNeed: '🔒 Required: 25 guests, now', factsProgress: 'Facts:',
             factsLockedToast: '🔒 Unlocks at 25 guests in your collection and all 10 secret photos (part 1).',
             factsModalTitle: '📰 Archive Facts', factsModalDesc: 'Open facts in Island Archives and Private Boeing cases. Flip photos with the ◀ ▶ buttons.',
-            factsRewardDesc: 'Reward for all 5 facts: 50,000 🪙 + 20 ✈️', factsRewardDone: 'Reward claimed ✅ (+50,000 🪙, +20 ✈️)',
-            factsRewardAlert: 'CONGRATULATIONS! All 5 archive facts are open! Reward: +50,000 🪙 and +20 ✈️!',
+            factsRewardDesc: 'Reward for all 8 facts: 50,000 🪙 + 20 ✈️ + a secret video', factsRewardDone: 'Reward claimed ✅ (+50,000 🪙, +20 ✈️)',
+            factsRewardAlert: 'CONGRATULATIONS! All 8 archive facts are open! Reward: +50,000 🪙, +20 ✈️ and a secret video!',
             factName: 'Archive Fact', factOpened: 'Fact added to the dossier:',
             factRateNote: '📰 Archive Fact drops only with 25 guests in your collection and all 10 secret photos (part 1); already opened ones do not drop.'
         });
 
-        // === АРХИВНЫЕ ФАКТЫ (5 досье-заметок с фото-каруселью) ===
+        // === АРХИВНЫЕ ФАКТЫ (8 досье-заметок с фото-каруселью) ===
         const ARCHIVE_FACTS_MIN_GUESTS = 25;
         const FACT_CHANCE = { legendary: 0.9, boeing: 2.0 };
         const FACT_REWARD_COINS = 50000;
@@ -1844,6 +1888,27 @@
                 ruTitle: `События 10 августа 2019 в камере MCC New York`, enTitle: `Events of August 10, 2019 in a Cell at MCC New York`,
                 ruDesc: `Утром 10 августа 2019 года, около 6:30, Джеффри Эпштейна обнаружили без признаков жизни в одиночной камере специального блока федерального изолятора MCC New York — через два дня после подписания нового завещания и спустя несколько недель после июльского инцидента в камере. Накануне, 9 августа, его сокамерника перевели, а нового так и не назначили, хотя по правилам после снятия с особого контроля он должен был оставаться под постоянным присмотром. Проверка показала целую цепь нарушений: плановые обходы после 22:40 и вечерние проверки численности не проводились, двое дежурных надзирателей уснули на посту и впоследствии подделали журналы обходов, а часть камер наблюдения в зоне блока не сохранила рабочую видеозапись. К моменту обнаружения тело уже остыло, а при выносе и оформлении сцены были допущены отступления от стандартных протоколов фиксации. Несмотря на официальное заключение следствия и судмедэкспертизы о повешении, приглашённые эксперты — включая патологоанатома Майкла Бадена — оспаривали выводы по характеру повреждений, из-за чего вокруг обстоятельств гибели Эпштейна в изоляторе до сих пор сохраняется множество вопросов и споров.`,
                 enDesc: `On the morning of August 10, 2019, at about 6:30, Jeffrey Epstein was found unresponsive in a single cell in the special housing unit of the federal jail MCC New York — two days after signing a new will and several weeks after the July incident in his cell. The day before, on August 9, his cellmate had been transferred and no new one was assigned, even though under the rules he was supposed to remain under constant watch after being taken off special observation. The review revealed a whole chain of violations: scheduled rounds after 10:40 PM and evening headcounts were not carried out, two guards on duty fell asleep at their posts and later falsified the round logs, and some cameras in the unit's area did not preserve working footage. By the time he was found the body had already gone cold, and departures from standard documentation protocols occurred during the removal and processing of the scene. Despite the official conclusion of the investigation and the medical examiner that it was a hanging, invited experts — including pathologist Michael Baden — disputed the findings based on the nature of the injuries, which is why many questions and disputes still surround the circumstances of Epstein's death in the jail.`
+            },
+            {
+                id: 'f6', num: 6, photos: 6,
+                ruDate: '1992–2004 гг.', enDate: '1992–2004',
+                ruTitle: `Связи Дональда Трампа и Джеффри Эпштейна и конец их дружбы`, enTitle: `Donald Trump and Jeffrey Epstein's Ties and the End of Their Friendship`,
+                ruDesc: `В 1990-х и начале 2000-х Дональд Трамп и Джеффри Эпштейн жили по соседству в Палм-Бич — между их резиденциями было меньше трёх километров, и они регулярно пересекались на закрытых вечерах в Мар-а-Лаго и Нью-Йорке, а в январе 1997 года Трамп даже фигурировал в полётном журнале одного из рейсов боинга Эпштейна из Флориды в Нью-Джерси. Однако мало кто знает, что их пути окончательно разошлись ещё в ноябре 2004 года — не из-за скандалов, а из-за жёсткой конкуренции на аукционе за прибрежное поместье Maison de l’Amitié в Палм-Бич. Трамп перебил ставку Эпштейна и выкупил особняк за 41,35 миллиона долларов, после чего их общение полностью прекратилось.`,
+                enDesc: `In the 1990s and early 2000s, Donald Trump and Jeffrey Epstein lived as neighbors in Palm Beach — their residences were less than three kilometers apart — and they regularly crossed paths at private parties at Mar-a-Lago and in New York, and in January 1997 Trump even appeared in the flight log of one of Epstein's Boeing flights from Florida to New Jersey. However, few people know that their paths parted for good back in November 2004 — not because of scandals, but because of fierce competition at an auction for the oceanfront estate Maison de l’Amitié in Palm Beach. Trump outbid Epstein and bought the mansion for $41.35 million, after which their contact stopped completely.`
+            },
+            {
+                id: 'f7', num: 7, photos: 5,
+                ruDate: '1973–1975 гг.', enDate: '1973–1975',
+                ruTitle: `Учитель математики и физики в Dalton School до больших финансов`, enTitle: `Math and Physics Teacher at Dalton School Before Big Finance`,
+                ruDesc: `До того как оказаться в мире крупных сделок и закрытых связей, молодой Джеффри Эпштейн в середине 1970-х преподавал математику и физику в престижной нью-йоркской школе Dalton School, не имея при этом законченного высшего образования. Он проработал там недолго — около двух лет, после чего оставил преподавание и довольно быстро перебрался в сферу финансов и инвестиций. Этот ранний эпизод часто всплывает в биографиях как резкий контраст: от обычного школьного класса в Нью-Йорке до кругов, где крутились совсем другие деньги и люди.`,
+                enDesc: `Before entering the world of big deals and closed circles, young Jeffrey Epstein taught mathematics and physics in the mid-1970s at the prestigious Dalton School in New York, without having a completed higher education. He worked there only briefly — about two years — after which he left teaching and fairly quickly moved into finance and investing. This early episode often surfaces in biographies as a sharp contrast: from an ordinary school classroom in New York to circles where very different money and people moved.`
+            },
+            {
+                id: 'f8', num: 8, photos: 5,
+                ruDate: '2010–2019 гг.', enDate: '2010–2019',
+                ruTitle: `Карина Шуляк: последняя спутница из Беларуси, странный брак и завещание`, enTitle: `Karyna Shuliak: The Last Companion from Belarus, a Strange Marriage and a Will`,
+                ruDesc: `Уроженка пригорода Минска Карина Шуляк, учившаяся на стоматолога в Беларуси, приехала в США на рубеже 2009–2010 годов и вскоре сблизилась с Джеффри Эпштейном — уже после его первого дела во Флориде, когда многие старые знакомые отдалились. В документах и переписке она выглядела одной из самых близких к нему людей в последние годы: Эпштейн оплачивал её дальнейшее обучение, помогал её семье, брал в поездки и в 2013 году даже поучаствовал в организации фиктивного с точки зрения иммиграционных правил брака ради её статуса в США. Именно ей он звонил из тюрьмы в августе 2019 года (сказав охране, что звонит матери), а в документах незадолго до смерти она значилась главной бенефициаркой крупных сумм и активов — хотя реальные выплаты затянулись из-за траста и исков, а сама она ушла в тень.`,
+                enDesc: `A native of a suburb of Minsk, Karyna Shuliak, who studied dentistry in Belarus, arrived in the US around the turn of 2009–2010 and soon grew close to Jeffrey Epstein — after his first Florida case, when many old acquaintances had drifted away. In documents and correspondence she appeared to be one of the people closest to him in his final years: Epstein paid for her further education, helped her family, took her on trips and in 2013 even helped arrange a marriage that was fictitious by immigration-rule standards for the sake of her US status. She was the one he called from jail in August 2019 (telling the guards he was calling his mother), and in documents shortly before his death she was listed as the main beneficiary of large sums and assets — although actual payouts dragged on because of the trust and lawsuits, and she herself faded from view.`
             }
         ];
 
@@ -2032,6 +2097,11 @@
                 easterEggsSeen: [],
                 foundSecretVideos2: [],
                 secretVideos2RewardClaimed: false,
+                photos3VideoReady: false,
+                photos3VideoClaimed: false,
+                factsVideoReady: false,
+                factsVideoClaimed: false,
+                dupEffectUnlocked: {},
                 foundDocFragments: [],
                 secretDocRewardClaimed: false,
                 videoBg2Unlocked: false,
@@ -2530,6 +2600,7 @@
             document.getElementById('secret-photos-3-modal').classList.add('hidden');
         }
         function renderSecretPhotos3() {
+            try { photos3VideoCheck(); } catch (_e) {}
             const grid = document.getElementById('secret-photos-3-grid');
             if(!grid) return;
             grid.innerHTML = '';
@@ -2561,20 +2632,24 @@
 
         function openSecretVideosModal() {
             playSound('click');
+            try { bgDuckSet('videos', 0.2); } catch (_e) {}
             renderSecretVideos();
             document.getElementById('secret-videos-modal').classList.remove('hidden');
         }
         function closeSecretVideosModal() {
+            try { bgDuckClear('videos'); } catch (_e) {}
             document.getElementById('secret-videos-modal').classList.add('hidden');
         }
         function openVideoViewer(videoSrc) {
             playSound('click');
+            try { bgDuckSet('viewer', 0.2); } catch (_e) {}
             const player = document.getElementById('full-video-player');
             player.src = videoSrc;
             document.getElementById('video-viewer-modal').classList.remove('hidden');
             player.play().catch(e => console.log(e));
         }
         function closeVideoViewer() {
+            try { bgDuckClear('viewer'); } catch (_e) {}
             const player = document.getElementById('full-video-player');
             player.pause();
             player.src = '';
@@ -2657,6 +2732,11 @@
             if (gameState.videoBgUnlocked === undefined) gameState.videoBgUnlocked = false;
             if (!Array.isArray(gameState.foundSecretVideos2)) gameState.foundSecretVideos2 = [];
             if (gameState.secretVideos2RewardClaimed === undefined) gameState.secretVideos2RewardClaimed = false;
+            if (gameState.photos3VideoReady === undefined) gameState.photos3VideoReady = false;
+            if (gameState.photos3VideoClaimed === undefined) gameState.photos3VideoClaimed = false;
+            if (gameState.factsVideoReady === undefined) gameState.factsVideoReady = false;
+            if (gameState.factsVideoClaimed === undefined) gameState.factsVideoClaimed = false;
+            if (!gameState.dupEffectUnlocked || typeof gameState.dupEffectUnlocked !== 'object') gameState.dupEffectUnlocked = {};
             if (!Array.isArray(gameState.foundDocFragments)) gameState.foundDocFragments = [];
             if (gameState.secretDocRewardClaimed === undefined) gameState.secretDocRewardClaimed = false;
             if (gameState.videoBg2Unlocked === undefined) gameState.videoBg2Unlocked = false;
@@ -2707,6 +2787,7 @@
         function saveGame() {
             gameState.lang = currentLang;
             try { eventsTouchClock(); } catch (_e) {}
+            try { photos3VideoCheck(); dupCheckUnlocks(false); } catch (_e) {}
             localStorage.setItem(`epstein_collector_save_${currentSlotId}`, JSON.stringify(gameState));
             if (!savesManifest.slots[currentSlotId]) savesManifest.slots[currentSlotId] = { name: `Slot ${Object.keys(savesManifest.slots).length + 1}`, updatedAt: Date.now() };
             savesManifest.slots[currentSlotId].updatedAt = Date.now();
@@ -2934,7 +3015,7 @@
             try { const _e = document.getElementById('btn-detail-close'); if (_e) _e.innerText = t.closeDoc; } catch (_x) {}
             
             try { const _e = document.querySelector('#tab-archives h3.text-emerald-400'); if (_e) _e.innerText = t.navIslandTitle; } catch (_x) {}
-            try { const _e = document.querySelector('#tab-archives p.text-slate-300'); if (_e) _e.innerText = t.navIslandDesc; } catch (_x) {}
+            try { const _e = document.getElementById('island-card-desc'); if (_e) _e.innerText = t.navIslandDesc; } catch (_x) {}
             try { const _e = document.querySelector('#tab-archives button[onclick="openIslandMapModal()"]'); if (_e) _e.innerText = t.navIslandBtn; } catch (_x) {}
             try { const _e = document.querySelector('#tab-archives h3.text-purple-400'); if (_e) _e.innerText = t.navPhotosTitle; } catch (_x) {}
             try { const _e = document.querySelector('#tab-archives p.text-purple-500'); if (_e) _e.innerText = t.navPhotosDesc; } catch (_x) {}
@@ -3747,7 +3828,7 @@
             const available = ITEMS_DB.filter(i => i.rarity === rarity);
             let selectedItem = available[Math.floor(Math.random() * available.length)];
             
-            if (selectedItem.id === 'g12' && Math.random() < 0.2) {
+            if (selectedItem.id === 'g12' && Math.random() < 0.6) {
                 selectedItem = ITEMS_DB.find(i => i.id === 'g11') || selectedItem;
             }
             
@@ -4144,6 +4225,7 @@
             const grid = document.getElementById('collection-grid');
             if (!grid) return;
             grid.innerHTML = '';
+            try { dupCheckUnlocks(true); } catch (_e) {}
             const guests = ITEMS_DB.filter(i => !i.isCoin && !i.isEmpty && !i.isLolita);
             guests.forEach(item => {
                 if (currentFilter !== 'all' && item.rarity !== currentFilter) return;
@@ -4168,6 +4250,7 @@
                     <div class="text-xs font-black text-white line-clamp-1 mt-1">${isUnlocked ? getItemName(item) : '???'}</div>
                     <div class="text-[9px] font-bold text-purple-400 line-clamp-1">${isUnlocked ? getItemRole(item) : 'Locked'}</div>
                     <div class="text-[9px] text-slate-400 line-clamp-2 mt-1">${isUnlocked ? getItemDesc(item) : ''}</div>`;
+                try { dupDecorate(card, item); } catch (_e) {}
                 grid.appendChild(card);
             });
         }
@@ -4326,6 +4409,7 @@
                         </div>
                     </div>
                     <span class="text-[10px] font-mono text-slate-500">#${index + 1}</span>`;
+                try { if (dupIsGuest(item) && dupUnlocked(item.id)) div.classList.add('dup50-card'); } catch (_e) {}
                 list.appendChild(div);
             });
             modal.classList.remove('hidden');
@@ -5620,6 +5704,7 @@
             closeBtn.innerText = t.doc2VideoClose;
             closeBtn.classList.add('hidden');
             modal.classList.remove('hidden');
+            try { bgDuckSet('reward', 0); } catch (_e) {}
             v.onended = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); };
             v.onerror = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(t.doc2VideoMissing, 4500); };
             v.muted = false; v.volume = 1;
@@ -5641,6 +5726,7 @@
             const v = document.getElementById('doc2-reward-video');
             if (v) { v.onended = null; v.onerror = null; try { v.pause(); } catch (e) {} v.removeAttribute('src'); v.load(); }
             restoreDoc2VideoSounds();
+            try { bgDuckClear('reward'); } catch (_e) {}
             document.getElementById('doc2-video-modal').classList.add('hidden');
             playSound('click');
         }
@@ -5776,7 +5862,8 @@
             const title = document.getElementById('facts-modal-title'); if (title) title.innerText = t.factsModalTitle;
             const desc = document.getElementById('facts-modal-desc'); if (desc) desc.innerText = t.factsModalDesc;
             const prog = document.getElementById('facts-progress-text'); if (prog) prog.innerText = `${t.factsProgress} ${found.length} / ${ARCHIVE_FACTS.length}`;
-            const rw = document.getElementById('facts-reward-desc'); if (rw) rw.innerText = gameState.archiveFactsRewardClaimed ? t.factsRewardDone : t.factsRewardDesc;
+            const rw = document.getElementById('facts-reward-desc'); if (rw) rw.innerText = factsRewardText(t);
+            try { updateFactsVideoUI(); } catch (_e) {}
         }
 
         // Применить выпавший факт (без звуков). Возвращает true, если факт новый.
@@ -5795,11 +5882,20 @@
             if (!factId || gameState.foundArchiveFacts.includes(factId)) return false;
             if (!ARCHIVE_FACTS.some(f => f.id === factId)) return false;
             gameState.foundArchiveFacts.push(factId);
-            if (gameState.foundArchiveFacts.length >= ARCHIVE_FACTS.length && !gameState.archiveFactsRewardClaimed) {
-                gameState.archiveFactsRewardClaimed = true; // защита от повторной выдачи
-                gameState.balance += FACT_REWARD_COINS;
-                gameState.lolitaBalance = (gameState.lolitaBalance || 0) + FACT_REWARD_LOLITA;
-                setTimeout(() => { alert(TRANSLATIONS[currentLang].factsRewardAlert); updateUI(); saveGame(); }, 600);
+            if (gameState.foundArchiveFacts.length >= ARCHIVE_FACTS.length) {
+                // монеты и лолиты выдаются один раз за всю историю (флаг archiveFactsRewardClaimed); видео — отдельным флагом
+                const giveCoins = !gameState.archiveFactsRewardClaimed;
+                const giveVideo = !gameState.factsVideoReady;
+                if (giveCoins) {
+                    gameState.archiveFactsRewardClaimed = true; // защита от повторной выдачи
+                    gameState.factsCoinsWithVideo = true; // монеты выданы вместе с видео (не за старый набор)
+                    gameState.balance += FACT_REWARD_COINS;
+                    gameState.lolitaBalance = (gameState.lolitaBalance || 0) + FACT_REWARD_LOLITA;
+                }
+                if (giveVideo) gameState.factsVideoReady = true;
+                if (giveCoins || giveVideo) {
+                    setTimeout(() => { alert(giveCoins ? TRANSLATIONS[currentLang].factsRewardAlert : factsT().videoOnlyAlert); updateUI(); saveGame(); }, 600);
+                }
             }
             updateFactsUI();
             const m = document.getElementById('archive-facts-modal');
@@ -6092,7 +6188,243 @@
             updateDocUI();
             if (!document.getElementById('secret-doc-modal').classList.contains('hidden')) renderSecretDoc(false);
             applyDoc2PassiveLanguage();
+            try { applyArchivesGroupsLanguage(); } catch (_x) {}
         }
+
+
+        // =====================================================================
+        // Архивы: «Тайные Фото 4» (скоро), блоки, видео-награда за «Тайные Фото 3», эффект 50 повторок
+        // =====================================================================
+        const ARCH_I18N = {
+            ru: { blk1: '📸 Тайные Фото', blk2: '🎥 Тайные Видео и Документы', blk3: '📰 Архивные Факты и Карта Острова',
+                  p4Title: 'Тайные Фото 4', p4Desc: 'Новые фотоматериалы по делу Эпштейна выйдут в декабре/январе.', p4Btn: 'Скоро 🔒', p4Soon: 'Скоро',
+                  p4Toast: '🔒 Раздел «Тайные Фото 4» откроется в декабре/январе. Следи за обновлениями!',
+                  vReady: '🎁 Награда за «Тайные Фото 3»: тайное видео! Забери её в фотоархиве 3.',
+                  vDesc: 'Бонус за все 10 фото: тайное видео', vDescDone: 'Бонус получен ✅ (тайное видео)',
+                  vClaim: '🎁 Забрать видео-награду', vWatch: '▶ Смотреть видео-награду',
+                  vTitle: '🎁 Награда: тайное видео', vCaption: 'Награда за «Тайные Фото 3»', vMissing: 'Видео не найдено: положи файл videos/photos3_reward.mp4',
+                  dupWord: 'Повторки', dupOpen: '★ 50/50 · ОТКРЫТО', dupToast: (n) => `★ ${n}: 50/50 повторок — особый эффект открыт навсегда!` },
+            en: { blk1: '📸 Secret Photos', blk2: '🎥 Secret Videos & Documents', blk3: '📰 Archive Facts & Island Map',
+                  p4Title: 'Secret Photos 4', p4Desc: 'New Epstein case photo materials coming in December/January.', p4Btn: 'Soon 🔒', p4Soon: 'Soon',
+                  p4Toast: '🔒 "Secret Photos 4" will unlock in December/January. Stay tuned!',
+                  vReady: '🎁 "Secret Photos 3" reward: a secret video! Claim it in Photo Archive 3.',
+                  vDesc: 'Bonus for all 10 photos: a secret video', vDescDone: 'Bonus claimed ✅ (secret video)',
+                  vClaim: '🎁 Claim video reward', vWatch: '▶ Watch video reward',
+                  vTitle: '🎁 Reward: secret video', vCaption: 'Reward for "Secret Photos 3"', vMissing: 'Video not found: put the file at videos/photos3_reward.mp4',
+                  dupWord: 'Dupes', dupOpen: '★ 50/50 · UNLOCKED', dupToast: (n) => `★ ${n}: 50/50 dupes — special effect unlocked forever!` }
+        };
+        function archT() { return ARCH_I18N[currentLang] || ARCH_I18N.ru; }
+        function openSecretPhotos4Teaser() { playSound('click'); showToast(archT().p4Toast, 3200); }
+        function applyArchivesGroupsLanguage() {
+            const T = archT();
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            set('arch-blk1-title', T.blk1); set('arch-blk2-title', T.blk2); set('arch-blk3-title', T.blk3);
+            set('photos4-title', T.p4Title); set('photos4-desc', T.p4Desc); set('photos4-soon-badge', T.p4Soon);
+            set('btn-open-secret-photos-4', T.p4Btn);
+            set('photos4-section-badge', `${TRANSLATIONS[currentLang].sectionWord} 10`);
+            updatePhotos3VideoUI();
+            try { updateFactsVideoUI(); } catch (_e) {}
+        }
+
+        const PHOTOS3_VIDEO_SRC = 'videos/photos3_reward.mp4';
+        function photos3VideoCheck() {
+            if ((gameState.foundSecretPhotos3 || []).length >= 10 && !gameState.photos3VideoReady) {
+                gameState.photos3VideoReady = true;
+                try { showToast(archT().vReady, 4500); } catch (e) {}
+            }
+            updatePhotos3VideoUI();
+        }
+        function updatePhotos3VideoUI() {
+            const box = document.getElementById('photos3-video-reward'); if (!box) return;
+            const T = archT();
+            const ready = !!gameState.photos3VideoReady || (gameState.foundSecretPhotos3 || []).length >= 10;
+            box.classList.toggle('hidden', !ready);
+            const d = document.getElementById('photos3-video-desc'); if (d) d.innerText = gameState.photos3VideoClaimed ? T.vDescDone : T.vDesc;
+            const b = document.getElementById('btn-photos3-video'); if (b) b.innerText = gameState.photos3VideoClaimed ? T.vWatch : T.vClaim;
+        }
+        function claimPhotos3Video() {
+            playSound('click');
+            if ((gameState.foundSecretPhotos3 || []).length < 10) return;
+            if (!gameState.photos3VideoClaimed) { gameState.photos3VideoClaimed = true; gameState.photos3VideoReady = true; saveGame(); updatePhotos3VideoUI(); }
+            playPhotos3RewardVideo();
+        }
+        function playPhotos3RewardVideo() {
+            const T = archT();
+            const modal = document.getElementById('doc2-video-modal');
+            const v = document.getElementById('doc2-reward-video');
+            const closeBtn = document.getElementById('btn-doc2-video-close');
+            if (!modal || !v) return;
+            if (!doc2VideoSaved) {
+                doc2VideoSaved = { sound: soundEnabled, audios: Array.from(document.querySelectorAll('audio')).map(a => ({ a, muted: a.muted })), ctx: false };
+                soundEnabled = false;
+                doc2VideoSaved.audios.forEach(o => { o.a.muted = true; });
+                try { if (audioCtx && audioCtx.state === 'running') { audioCtx.suspend(); doc2VideoSaved.ctx = true; } } catch (e) {}
+            }
+            document.getElementById('doc2-video-title').innerText = T.vTitle;
+            document.getElementById('doc2-video-caption').innerText = T.vCaption;
+            closeBtn.innerText = TRANSLATIONS[currentLang].doc2VideoClose;
+            closeBtn.classList.add('hidden');
+            modal.classList.remove('hidden');
+            try { bgDuckSet('reward', 0); } catch (_e) {}
+            v.onended = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); };
+            v.onerror = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(T.vMissing, 4500); };
+            v.muted = false; v.volume = 1;
+            v.src = PHOTOS3_VIDEO_SRC;
+            v.currentTime = 0;
+            const pr = v.play();
+            if (pr && pr.catch) pr.catch(() => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(T.vMissing, 4500); });
+        }
+
+        // =====================================================================
+        // Видео-награда за все архивные факты
+        // =====================================================================
+        const FACTS_VIDEO_SRC = 'videos/facts_reward.mp4';
+        const FACTS_I18N = {
+            ru: { videoOnlyAlert: 'ПОЗДРАВЛЯЕМ! Все 8 архивных фактов открыты! Награда: тайное видео!',
+                  descVideoOnly: 'Награда за все 8 фактов: тайное видео (монеты и ✈️ уже получены)', descDone: 'Награда получена ✅ (+50,000 🪙, +20 ✈️, тайное видео)',
+                  descDoneOld: 'Награда получена ✅ (тайное видео; монеты и ✈️ получены ранее)',
+                  claim: '🎁 Забрать видео-награду', watch: '▶ Смотреть видео-награду', title: '🎁 Награда: тайное видео', caption: 'Награда за все архивные факты',
+                  missing: 'Видео не найдено: положи файл videos/facts_reward.mp4' },
+            en: { videoOnlyAlert: 'CONGRATULATIONS! All 8 archive facts are open! Reward: a secret video!',
+                  descVideoOnly: 'Reward for all 8 facts: a secret video (coins and ✈️ already received)', descDone: 'Reward claimed ✅ (+50,000 🪙, +20 ✈️, secret video)',
+                  descDoneOld: 'Reward claimed ✅ (secret video; coins and ✈️ received earlier)',
+                  claim: '🎁 Claim video reward', watch: '▶ Watch video reward', title: '🎁 Reward: secret video', caption: 'Reward for all archive facts',
+                  missing: 'Video not found: put the file at videos/facts_reward.mp4' }
+        };
+        function factsT() { return FACTS_I18N[currentLang] || FACTS_I18N.ru; }
+        function factsRewardText(t) {
+            const F = factsT();
+            const done = (gameState.foundArchiveFacts || []).length >= ARCHIVE_FACTS.length;
+            const oldCoins = !!gameState.archiveFactsRewardClaimed && !gameState.factsCoinsWithVideo; // монеты и ✈️ получены раньше (за прошлый набор)
+            if (done && gameState.factsVideoClaimed) return oldCoins ? F.descDoneOld : F.descDone;
+            if (oldCoins) return F.descVideoOnly;
+            return t.factsRewardDesc;
+        }
+        function updateFactsVideoUI() {
+            const b = document.getElementById('btn-facts-video'); if (!b) return;
+            const F = factsT();
+            const ready = !!gameState.factsVideoReady && (gameState.foundArchiveFacts || []).length >= ARCHIVE_FACTS.length;
+            b.classList.toggle('hidden', !ready);
+            b.innerText = gameState.factsVideoClaimed ? F.watch : F.claim;
+        }
+        function claimFactsVideo() {
+            playSound('click');
+            if (!gameState.factsVideoReady) return;
+            if (!gameState.factsVideoClaimed) { gameState.factsVideoClaimed = true; saveGame(); updateFactsVideoUI(); try { renderArchiveFacts(); } catch (e) {} }
+            playFactsRewardVideo();
+        }
+        function playFactsRewardVideo() {
+            const F = factsT();
+            const modal = document.getElementById('doc2-video-modal');
+            const v = document.getElementById('doc2-reward-video');
+            const closeBtn = document.getElementById('btn-doc2-video-close');
+            if (!modal || !v) return;
+            if (!doc2VideoSaved) {
+                doc2VideoSaved = { sound: soundEnabled, audios: Array.from(document.querySelectorAll('audio')).map(a => ({ a, muted: a.muted })), ctx: false };
+                soundEnabled = false;
+                doc2VideoSaved.audios.forEach(o => { o.a.muted = true; });
+                try { if (audioCtx && audioCtx.state === 'running') { audioCtx.suspend(); doc2VideoSaved.ctx = true; } } catch (e) {}
+            }
+            document.getElementById('doc2-video-title').innerText = F.title;
+            document.getElementById('doc2-video-caption').innerText = F.caption;
+            closeBtn.innerText = TRANSLATIONS[currentLang].doc2VideoClose;
+            closeBtn.classList.add('hidden');
+            modal.classList.remove('hidden');
+            bgDuckSet('reward', 0);
+            v.onended = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); };
+            v.onerror = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(F.missing, 4500); };
+            v.muted = false; v.volume = 1;
+            v.src = FACTS_VIDEO_SRC;
+            v.currentTime = 0;
+            const pr = v.play();
+            if (pr && pr.catch) pr.catch(() => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(F.missing, 4500); });
+        }
+
+        // =====================================================================
+        // Громкость фоновой музыки (треки 1/2) при просмотре видео: запоминаем исходную громкость и плавно возвращаем
+        // =====================================================================
+        const BG_TRACK_IDS = ['track1-audio', 'track2-audio'];
+        const bgDuckState = { baseVolume: null, keys: {}, raf: null };
+        function bgAudios() { return BG_TRACK_IDS.map(id => document.getElementById(id)).filter(Boolean); }
+        function bgDuckTarget() { const f = Object.keys(bgDuckState.keys).map(k => bgDuckState.keys[k]); return f.length ? Math.min.apply(null, f) : 1; }
+        function bgDuckAnimate(ms) {
+            ms = ms || 320;
+            if (bgDuckState.raf) cancelAnimationFrame(bgDuckState.raf);
+            if (!bgDuckState.baseVolume) return;
+            const aud = bgAudios();
+            const factor = bgDuckTarget();
+            const from = aud.map(a => a.volume);
+            const to = aud.map(a => { const b = bgDuckState.baseVolume.get(a); return (b === undefined ? 1 : b) * factor; });
+            const t0 = performance.now();
+            const step = (now) => {
+                const k = Math.min(1, (now - t0) / ms);
+                const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                aud.forEach((a, i) => { try { a.volume = Math.max(0, Math.min(1, from[i] + (to[i] - from[i]) * e)); } catch (_e) {} });
+                if (k < 1) bgDuckState.raf = requestAnimationFrame(step);
+                else { bgDuckState.raf = null; if (Object.keys(bgDuckState.keys).length === 0) bgDuckState.baseVolume = null; }
+            };
+            bgDuckState.raf = requestAnimationFrame(step);
+        }
+        function bgDuckSet(key, factor) {
+            if (!bgDuckState.baseVolume) { bgDuckState.baseVolume = new Map(); bgAudios().forEach(a => bgDuckState.baseVolume.set(a, a.volume)); }
+            bgDuckState.keys[key] = factor;
+            bgDuckAnimate(320);
+        }
+        function bgDuckClear(key) {
+            if (!(key in bgDuckState.keys)) return;
+            delete bgDuckState.keys[key];
+            bgDuckAnimate(320);
+        }
+
+        // ----- эффект 50 повторок (повторка = дубль: копий в инвентаре минус первая) -----
+        const DUP_TARGET = 50;
+        function dupIsGuest(item) { return !!(item && item.id && /^g\d+$/.test(item.id)); }
+        function dupCount(id) { return Math.max(0, ((gameState.inventory && gameState.inventory[id]) || 0) - 1); }
+        function dupUnlocked(id) { return !!(gameState.dupEffectUnlocked && gameState.dupEffectUnlocked[id]); }
+        function dupCheckUnlocks(silent) {
+            if (!gameState.dupEffectUnlocked) gameState.dupEffectUnlocked = {};
+            ITEMS_DB.forEach(item => {
+                if (!dupIsGuest(item) || dupUnlocked(item.id)) return;
+                if (dupCount(item.id) >= DUP_TARGET) {
+                    gameState.dupEffectUnlocked[item.id] = true;
+                    if (!silent) { try { showToast(archT().dupToast(currentLang === 'en' ? item.enName : item.ruName), 4200); } catch (e) {} }
+                }
+            });
+        }
+        function dupProgressHtml(item) {
+            const T = archT();
+            if (dupUnlocked(item.id)) return `<span class="dup50-badge">${T.dupOpen}</span>`;
+            const n = Math.min(DUP_TARGET, dupCount(item.id));
+            return `<div class="dup50-prog"><div class="dup50-bar"><i style="width:${(n / DUP_TARGET) * 100}%"></i></div><span>${T.dupWord} ${n}/${DUP_TARGET}</span></div>`;
+        }
+        function dupDecorate(card, item) {
+            if (!dupIsGuest(item) || (gameState.inventory[item.id] || 0) <= 0) return;
+            if (dupUnlocked(item.id)) card.classList.add('dup50-card');
+        }
+        function dupClearModal(container) {
+            if (!container) return;
+            container.classList.remove('dup50-card');
+            container.querySelectorAll('.dup50-prog, .dup50-badge').forEach(e => e.remove());
+        }
+        function dupDecorateModal(container, item, anchor) {
+            dupClearModal(container);
+            if (!container || !dupIsGuest(item) || (gameState.inventory[item.id] || 0) <= 0) return;
+            if (dupUnlocked(item.id)) container.classList.add('dup50-card');
+            const html = dupProgressHtml(item);
+            if (anchor) anchor.insertAdjacentHTML('afterend', html); else container.insertAdjacentHTML('beforeend', html);
+        }
+        const _origShowRewardModal = showRewardModal;
+        showRewardModal = function (item, isNewGuest) {
+            dupClearModal(document.getElementById('reward-card-container'));
+            _origShowRewardModal.apply(this, arguments);
+            try { dupDecorateModal(document.getElementById('reward-card-container'), item, document.getElementById('duplicate-info')); } catch (e) {}
+        };
+        const _origOpenDetailModal = openDetailModal;
+        openDetailModal = function (item) {
+            dupClearModal(document.getElementById('detail-card-container'));
+            _origOpenDetailModal.apply(this, arguments);
+            try { dupDecorateModal(document.getElementById('detail-card-container'), item, document.getElementById('detail-count')); } catch (e) {}
+        };
 
 
         // =====================================================================
