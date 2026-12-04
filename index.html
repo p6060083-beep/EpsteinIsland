@@ -1849,7 +1849,7 @@
 
         // === АРХИВНЫЕ ФАКТЫ (8 досье-заметок с фото-каруселью) ===
         const ARCHIVE_FACTS_MIN_GUESTS = 25;
-        const FACT_CHANCE = { legendary: 0.9, boeing: 2.0 };
+        const FACT_CHANCE = { legendary: 0.5, boeing: 1.0 };
         const FACT_REWARD_COINS = 50000;
         const FACT_REWARD_LOLITA = 20;
         const FACT_IMG_EXTS = ['jpg', 'png', 'jpeg', 'webp'];
@@ -1983,7 +1983,7 @@
             { id: 'd5', ruWord: 'ДЕЛО ЗАКРЫТО', enWord: 'CASE CLOSED' }
         ];
         const DOC_MIN_GUESTS = 15;
-        const DOC_CHANCE = { legendary: 2.0, boeing: 3.5 };
+        const DOC_CHANCE = { legendary: 1.0, boeing: 1.8 };
         const DOC_REWARD_COINS = 30000;
         const DOC_REWARD_LOLITA = 15;
         // === ТАЙНЫЙ ДОКУМЕНТ 2 (10 фрагментов, открывается после полного сбора документа 1) ===
@@ -1999,7 +1999,7 @@
             { id: 'e9', ruWord: 'УНИЧТОЖЕНЫ', enWord: 'DESTROYED' },
             { id: 'e10', ruWord: 'ДЕЛО ЗАСЕКРЕЧЕНО', enWord: 'CASE CLASSIFIED' }
         ];
-        const DOC2_CHANCE = { legendary: 1.0, boeing: 2.5 };
+        const DOC2_CHANCE = { legendary: 0.5, boeing: 1.3 };
 
         const ITEMS_DB = [
             { id: 'empty_slot', isEmpty: true, ruName: 'Ничего', enName: 'Nothing', rarity: 'empty', avatar: '💨', ruDesc: 'В этот раз чемодан оказался абсолютно пустым!', enDesc: 'This briefcase turned out to be completely empty!' },
@@ -4477,7 +4477,7 @@
                 addRow('text-yellow-400', 'legendary', '0.116%');
             } else if (caseType === 'legendary') {
                 addRow('text-slate-400', 'empty', '11.000%');
-                addRow('text-orange-400', 'coin', '~63.31%');
+                addRow('text-orange-400', 'coin', '~65.21%');
                 addRow('text-sky-400', 'lolita', '15.861%');
                 addRow('text-purple-400', 'superrare', '5.850%');
                 addRow('text-pink-400', 'epic', '2.320%');
@@ -4488,12 +4488,12 @@
                 addRow('text-indigo-500', 'secretPhoto2', '0.552%'); 
                 addRow('text-pink-500', 'secretPhoto3', '0.510%'); 
                 addRow('text-rose-400', 'secretVideo', '0.080%'); 
-                addRow('text-amber-400', 'docFragment', '2.000%');
-                addRow('text-red-400', 'docFragment2', '1.000%');
-                addRow('text-cyan-400', 'archiveFact', '0.900%');
+                addRow('text-amber-400', 'docFragment', '1.000%');
+                addRow('text-red-400', 'docFragment2', '0.500%');
+                addRow('text-cyan-400', 'archiveFact', '0.500%');
             } else if (caseType === 'boeing') {
                 addRow('text-slate-400', 'empty', '9.000%');
-                addRow('text-orange-400', 'coin', '~56.88%');
+                addRow('text-orange-400', 'coin', '~60.78%');
                 addRow('text-blue-400', 'rare', '9.360%');
                 addRow('text-purple-400', 'superrare', '11.700%');
                 addRow('text-pink-400', 'epic', '6.188%');
@@ -4504,9 +4504,9 @@
                 addRow('text-indigo-500', 'secretPhoto2', '1.049%'); 
                 addRow('text-pink-500', 'secretPhoto3', '1.000%'); 
                 addRow('text-rose-400', 'secretVideo', '0.720%'); 
-                addRow('text-amber-400', 'docFragment', '3.500%');
-                addRow('text-red-400', 'docFragment2', '2.500%');
-                addRow('text-cyan-400', 'archiveFact', '2.000%');
+                addRow('text-amber-400', 'docFragment', '1.800%');
+                addRow('text-red-400', 'docFragment2', '1.300%');
+                addRow('text-cyan-400', 'archiveFact', '1.000%');
             }
             
             if (caseType === 'legendary' || caseType === 'boeing') html += `<div class="text-[10px] text-amber-300/80 p-2">${t.docRateNote}</div><div class="text-[10px] text-cyan-300/80 px-2 pb-2">${t.factRateNote}</div>`;
@@ -6440,7 +6440,7 @@
         ];
         const EVENTS_CASE_NAMES = { legendary: { ru: 'Архив Острова', en: 'Island Archives' }, boeing: { ru: 'Частный Боинг', en: 'Private Boeing' } };
         // приблизительная доля монет в кейсе: ивентовые фото вытесняют только монеты, остальные шансы не меняются
-        const EVENTS_COIN_SHARE = { legendary: 0.6331, boeing: 0.5688 };
+        const EVENTS_COIN_SHARE = { legendary: 0.6521, boeing: 0.6078 };
         const EVENTS_I18N = {
             ru: {
                 title: '⏳ Ивенты', subtitle: 'Лимитированные события. Выбитые во время окна фото остаются у вас навсегда!',
