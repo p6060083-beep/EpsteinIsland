@@ -333,6 +333,22 @@
         @media (prefers-reduced-motion: reduce) { .dup50-card, .dup50-card::before, .dup50-card::after, .dup50-badge { animation: none !important; } }
         /* --- фон из ивентового фото --- */
         body.event-bg { background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), var(--event-bg-url) !important; background-size: cover !important; background-position: center !important; background-attachment: fixed !important; background-repeat: no-repeat !important; }
+        /* --- зимний акцент (20 декабря – 10 января) --- */
+        #winter-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 45; }
+        html.winter-season #btn-open-basic, html.winter-season #btn-open-epic, html.winter-season #btn-open-legendary, html.winter-season #btn-open-boeing {
+            position: relative; overflow: hidden; border: 1px solid rgba(224,242,254,0.75);
+            box-shadow: 0 0 0 1px rgba(186,230,253,0.45), 0 0 12px rgba(125,211,252,0.55), inset 0 0 10px rgba(255,255,255,0.35); }
+        html.winter-season #btn-open-basic::after, html.winter-season #btn-open-epic::after, html.winter-season #btn-open-legendary::after, html.winter-season #btn-open-boeing::after {
+            content: '❄'; position: absolute; top: 1px; right: 6px; font-size: 10px; color: #e0f2fe; opacity: 0.85; pointer-events: none; }
+        html.winter-season #balance-display::before { content: '❄'; font-size: 0.55em; color: #bae6fd; margin-right: 4px; vertical-align: middle; text-shadow: 0 0 6px rgba(125,211,252,0.8); }
+        html.winter-season .nav-tab[class*="text-purple-300"] {
+            background: rgba(56,189,248,0.18) !important; border-color: rgba(125,211,252,0.75) !important; color: #bae6fd !important;
+            box-shadow: 0 0 10px rgba(125,211,252,0.45), inset 0 0 8px rgba(186,230,253,0.18); }
+        html.winter-season header { border-bottom-color: rgba(125,211,252,0.45); box-shadow: 0 6px 18px rgba(56,189,248,0.14); }
+        html.winter-season header::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+            background: linear-gradient(90deg, transparent, rgba(224,242,254,0.9), transparent); }
+        html.winter-season nav.sticky::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px; pointer-events: none;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.85) 20%, rgba(186,230,253,0.9) 50%, rgba(255,255,255,0.85) 80%, transparent); border-radius: 0 0 6px 6px; }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -6621,7 +6637,7 @@
         const EVENTS_DEF = [
             { id: 'winter', icon: '❄️', ruName: 'Зимний Архив', enName: 'Winter Archive',
               startM: 12, startD: 25, endM: 1, endD: 5, photoCount: 9, photoPrefix: 'images/winter_',
-              drops: { legendary: 0.09, boeing: 0.5 }, trackDrops: { legendary: 0.07, boeing: 0.1 } },
+              drops: { legendary: 0.05, boeing: 0.1 }, trackDrops: { legendary: 0.07, boeing: 0.1 } },
             { id: 'birthday', icon: '🎂', ruName: 'День Рождения', enName: 'Birthday',
               startM: 1, startD: 18, endM: 1, endD: 22, photoCount: 5, photoPrefix: 'images/birthday_',
               drops: { boeing: 1 } }
@@ -7007,6 +7023,62 @@
             }
         }
         setInterval(() => { try { eventsTouchClock(); const tab = document.getElementById('tab-events'); if (tab && !tab.classList.contains('hidden')) renderEventsTab(); else { const dot = document.getElementById('events-active-dot'); if (dot) { const a = EVENTS_DEF.some(ev => eventsStatus(ev, gameState.lastSeenTimestamp).active); dot.classList.toggle('hidden', !a); } } } catch (e) {} }, 30000);
+
+
+        // =====================================================================
+        // Зимний сезон: снег и морозный акцент (по дате устройства: 20 декабря – 10 января)
+        // =====================================================================
+        (function () {
+            function inSeason() { const d = new Date(); const m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 20) || (m === 0 && day <= 10); }
+            let canvas = null, ctx = null, flakes = [], raf = null, lastT = 0, W = 0, H = 0;
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            function build() {
+                if (!canvas) return;
+                W = window.innerWidth; H = window.innerHeight;
+                const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const mobile = W < 700;
+                const n = Math.min(mobile ? 45 : 80, Math.floor(W * H / 22000) + 20);
+                flakes = [];
+                for (let i = 0; i < n; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2, s: 18 + Math.random() * 32, d: Math.random() * Math.PI * 2, a: 0.45 + Math.random() * 0.45 });
+            }
+            function frame(ts) {
+                raf = requestAnimationFrame(frame);
+                if (ts - lastT < 40) return; // ~25 FPS: достаточно для снега и экономит батарею
+                const dt = Math.min(0.1, (ts - lastT) / 1000 || 0.04); lastT = ts;
+                ctx.clearRect(0, 0, W, H);
+                ctx.fillStyle = '#fff';
+                for (const f of flakes) {
+                    f.y += f.s * dt; f.d += dt * 0.8; f.x += Math.sin(f.d) * 14 * dt;
+                    if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+                    if (f.x > W + 4) f.x = -4; else if (f.x < -4) f.x = W + 4;
+                    ctx.globalAlpha = f.a;
+                    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+            function start() {
+                if (reduce) return;
+                if (!canvas) {
+                    canvas = document.createElement('canvas'); canvas.id = 'winter-snow'; canvas.setAttribute('aria-hidden', 'true');
+                    document.body.appendChild(canvas); ctx = canvas.getContext('2d');
+                    window.addEventListener('resize', build);
+                    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = null; } } else if (canvas && !raf) raf = requestAnimationFrame(frame); });
+                    build();
+                }
+                canvas.style.display = '';
+                if (!raf && !document.hidden) raf = requestAnimationFrame(frame);
+            }
+            function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } if (canvas) canvas.style.display = 'none'; }
+            function check() {
+                const on = inSeason();
+                document.documentElement.classList.toggle('winter-season', on);
+                if (on) start(); else stop();
+            }
+            check();
+            setInterval(check, 3600000);
+        })();
 
         // Инициализация при загрузке
         window.onload = function() { loadGame(); try { applyEventsLanguage(); } catch (e) {} };
