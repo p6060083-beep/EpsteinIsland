@@ -331,6 +331,8 @@
         @keyframes dup50Pulse { 0%, 100% { box-shadow: 0 0 10px rgba(232,121,249,.45); } 50% { box-shadow: 0 0 24px rgba(34,211,238,.65); } }
         @keyframes dup50Glitch { 0%, 92%, 100% { transform: none; text-shadow: none; } 93% { transform: translateX(-1px); text-shadow: 2px 0 #22d3ee, -2px 0 #e879f9; } 96% { transform: translateX(1px); text-shadow: -2px 0 #22d3ee, 2px 0 #e879f9; } }
         @media (prefers-reduced-motion: reduce) { .dup50-card, .dup50-card::before, .dup50-card::after, .dup50-badge { animation: none !important; } }
+        /* --- фон из ивентового фото --- */
+        body.event-bg { background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), var(--event-bg-url) !important; background-size: cover !important; background-position: center !important; background-attachment: fixed !important; background-repeat: no-repeat !important; }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -966,18 +968,24 @@
     </nav>
     <!-- Modals -->
     <div id="event-viewer-modal" class="fixed inset-0 z-[60] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border-4 border-fuchsia-500 w-full max-w-lg rounded-3xl p-5 flex flex-col items-center relative shadow-2xl">
-            <button onclick="closeEventViewer()" class="absolute top-3 right-3 text-slate-400 hover:text-white text-2xl font-bold p-2">✕</button>
+        <div class="bg-slate-900 border-4 border-fuchsia-500 w-full max-w-5xl rounded-3xl p-6 flex flex-col items-center relative shadow-2xl">
+            <button onclick="closeEventViewer()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl font-bold p-2 z-10">✕</button>
             <div class="flex items-center gap-2 mb-1">
                 <span class="bg-fuchsia-600 text-white text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest" id="event-viewer-limited">LIMITED</span>
-                <h3 id="event-viewer-title" class="text-lg font-black text-fuchsia-300 uppercase"></h3>
+                <h3 id="event-viewer-title" class="text-2xl font-black text-fuchsia-300 uppercase"></h3>
             </div>
-            <div id="event-viewer-img-box" class="w-full h-80 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-center overflow-hidden my-3"></div>
-            <div class="flex items-center justify-between w-full gap-3">
-                <button onclick="eventViewerStep(-1)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl font-black text-white btn-bounce">◀</button>
-                <div id="event-viewer-counter" class="font-pixel text-fuchsia-300 text-sm font-bold">1/1</div>
-                <button onclick="eventViewerStep(1)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl font-black text-white btn-bounce">▶</button>
+            <p id="event-viewer-desc" class="text-xs text-slate-400 mb-4 text-center"></p>
+            <div id="event-viewer-grid" class="w-full grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4 max-h-[55vh] overflow-y-auto p-2"></div>
+            <div class="w-full text-center bg-slate-950 border border-fuchsia-500/40 rounded-2xl p-4 mt-4">
+                <p class="text-sm font-bold text-slate-300"><span id="event-viewer-progress-label">Прогресс:</span> <span id="event-viewer-count">0 / 0</span></p>
+                <p id="event-viewer-track" class="text-xs text-fuchsia-300 mt-1 hidden"></p>
+                <p id="event-viewer-reward-desc" class="text-xs text-slate-400 mt-1"></p>
             </div>
+            <div id="event-viewer-reward" class="hidden w-full text-center bg-slate-950 border border-amber-400/40 rounded-2xl p-3 mt-3">
+                <p id="event-viewer-reward-text" class="text-xs text-amber-200"></p>
+                <button id="btn-event-reward" onclick="claimEventReward()" class="mt-2 w-full py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950"></button>
+            </div>
+            <div id="event-viewer-actions" class="w-full mt-3 flex flex-col gap-2"></div>
         </div>
     </div>
     <div id="island-map-modal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 hidden">
@@ -1141,6 +1149,14 @@
                     <div class="flex gap-2">
                         <button onclick="toggleTrack2()" id="track2-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white">▶️ Вкл</button>
                         <button onclick="toggleTrack2Loop()" id="track2-loop-btn" class="flex-1 bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white">🔁 Повтор: Вкл</button>
+                    </div>
+                </div>
+
+                <div id="track3-settings-box" class="bg-slate-950 p-4 rounded-2xl border border-fuchsia-500/40 flex flex-col gap-2 hidden">
+                    <span id="track3-label" class="text-xs font-bold text-slate-300">Трек 3 (Зимний Архив):</span>
+                    <div class="flex gap-2">
+                        <button onclick="toggleTrack3()" id="track3-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white">▶️ Вкл</button>
+                        <button onclick="toggleTrack3Loop()" id="track3-loop-btn" class="flex-1 bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white">🔁 Повтор: Вкл</button>
                     </div>
                 </div>
 
@@ -1427,6 +1443,7 @@
     <audio id="facts-music" src="audio/facts_music.mp3" loop preload="none"></audio>
     <audio id="track1-audio" src="audio/track1.mp3" loop></audio>
     <audio id="track2-audio" src="audio/track2.mp3" loop></audio>
+    <audio id="track3-audio" src="audio/winter_track_3.mp3" loop></audio>
     <script>
         // === СЕКРЕТНЫЕ ПРОМОКОДЫ (Base64) ===
         const PROMO_1 = atob('SmVFcHN0ZWluX0lzbGFuZC41My0xOQ=='); // JeEpstein_Island.53-19
@@ -2090,6 +2107,11 @@
                 track2Unlocked: false,
                 track2Playing: false,
                 track2Loop: true,
+                track3Unlocked: false,
+                track3Playing: false,
+                track3Loop: true,
+                eventBgPhoto: null,
+                eventRewards: {},
                 lolitaGoldPlane: false,
                 videoBgUnlocked: false,
                 courtWinStreak: 0,
@@ -2161,13 +2183,13 @@
             if (gameState.track1Unlocked) {
                 box.classList.remove('hidden');
                 if (gameState.track1Playing) {
-                    btn.innerText = '⏸️ Выкл';
+                    btn.innerText = currentLang === 'en' ? '⏸️ Off' : '⏸️ Выкл';
                     btn.className = 'flex-1 bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white';
                 } else {
-                    btn.innerText = '▶️ Вкл';
+                    btn.innerText = currentLang === 'en' ? '▶️ On' : '▶️ Вкл';
                     btn.className = 'flex-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white';
                 }
-                loopBtn.innerText = gameState.track1Loop ? '🔁 Повтор: Вкл' : '🔁 Повтор: Выкл';
+                loopBtn.innerText = currentLang === 'en' ? (gameState.track1Loop ? '🔁 Loop: On' : '🔁 Loop: Off') : (gameState.track1Loop ? '🔁 Повтор: Вкл' : '🔁 Повтор: Выкл');
                 loopBtn.className = gameState.track1Loop ? 'flex-1 bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white' : 'flex-1 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-slate-400';
             } else {
                 box.classList.add('hidden');
@@ -2181,6 +2203,7 @@
             if (audio) {
                 if (gameState.track1Playing) {
                     if (gameState.track2Playing) { gameState.track2Playing = false; document.getElementById('track2-audio').pause(); updateTrack2UI(); }
+                    if (gameState.track3Playing) { gameState.track3Playing = false; document.getElementById('track3-audio').pause(); updateTrack3UI(); }
                     audio.play().catch(e => console.log(e));
                 } else {
                     audio.pause();
@@ -2211,13 +2234,13 @@
             if (gameState.track2Unlocked) {
                 box.classList.remove('hidden');
                 if (gameState.track2Playing) {
-                    btn.innerText = '⏸️ Выкл';
+                    btn.innerText = currentLang === 'en' ? '⏸️ Off' : '⏸️ Выкл';
                     btn.className = 'flex-1 bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white';
                 } else {
-                    btn.innerText = '▶️ Вкл';
+                    btn.innerText = currentLang === 'en' ? '▶️ On' : '▶️ Вкл';
                     btn.className = 'flex-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white';
                 }
-                loopBtn.innerText = gameState.track2Loop ? '🔁 Повтор: Вкл' : '🔁 Повтор: Выкл';
+                loopBtn.innerText = currentLang === 'en' ? (gameState.track2Loop ? '🔁 Loop: On' : '🔁 Loop: Off') : (gameState.track2Loop ? '🔁 Повтор: Вкл' : '🔁 Повтор: Выкл');
                 loopBtn.className = gameState.track2Loop ? 'flex-1 bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white' : 'flex-1 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-slate-400';
                 
                 if (buyBtn) {
@@ -2242,6 +2265,7 @@
             if (audio) {
                 if (gameState.track2Playing) {
                     if (gameState.track1Playing) { gameState.track1Playing = false; document.getElementById('track1-audio').pause(); updateTrack1UI(); }
+                    if (gameState.track3Playing) { gameState.track3Playing = false; document.getElementById('track3-audio').pause(); updateTrack3UI(); }
                     audio.play().catch(e => console.log(e));
                 } else {
                     audio.pause();
@@ -2692,6 +2716,7 @@
 
         // --- СИСТЕМА СОХРАНЕНИЙ ---
         function loadGame() {
+            try { stopAllBgTracks(); } catch (_e) {}
             gameState = createDefaultState();
             const manifestRaw = localStorage.getItem('epstein_collector_manifest');
             if (manifestRaw) { try { savesManifest = JSON.parse(manifestRaw); } catch(e) {} }
@@ -2726,6 +2751,11 @@
             if (gameState.track2Unlocked === undefined) gameState.track2Unlocked = false;
             if (gameState.track2Playing === undefined) gameState.track2Playing = false;
             if (gameState.track2Loop === undefined) gameState.track2Loop = true;
+            if (gameState.track3Unlocked === undefined) gameState.track3Unlocked = false;
+            if (gameState.track3Playing === undefined) gameState.track3Playing = false;
+            if (gameState.track3Loop === undefined) gameState.track3Loop = true;
+            if (gameState.eventBgPhoto === undefined) gameState.eventBgPhoto = null;
+            if (!gameState.eventRewards || typeof gameState.eventRewards !== 'object') gameState.eventRewards = {};
             if (gameState.lolitaGoldPlane === undefined) gameState.lolitaGoldPlane = false;
             if (gameState.pressGameUnlocked === undefined) gameState.pressGameUnlocked = false;
             if (gameState.easterEggsSeen === undefined) gameState.easterEggsSeen = [];
@@ -2768,8 +2798,9 @@
             updateTrack1UI();
             updateTrack2UI();
             
-            if (gameState.hasGoldstein) {
-                document.getElementById('goldstein-statue').classList.remove('hidden');
+            {
+                const _statue = document.getElementById('goldstein-statue');
+                if (_statue) { if (gameState.hasGoldstein) _statue.classList.remove('hidden'); else _statue.classList.add('hidden'); }
             }
             
             const audioTrack1 = document.getElementById('track1-audio');
@@ -2782,12 +2813,18 @@
                 audioTrack2.loop = gameState.track2Loop;
                 if (gameState.track2Playing) audioTrack2.play().catch(e=>console.log(e));
             }
+            try { updateTrack3UI(); } catch (_e) {}
+            const audioTrack3 = document.getElementById('track3-audio');
+            if (audioTrack3) {
+                audioTrack3.loop = gameState.track3Loop;
+                if (gameState.track3Unlocked && gameState.track3Playing) audioTrack3.play().catch(e=>console.log(e));
+            }
         }
 
         function saveGame() {
             gameState.lang = currentLang;
             try { eventsTouchClock(); } catch (_e) {}
-            try { photos3VideoCheck(); dupCheckUnlocks(false); } catch (_e) {}
+            try { photos3VideoCheck(); dupCheckUnlocks(false); eventsRewardCheck(); } catch (_e) {}
             localStorage.setItem(`epstein_collector_save_${currentSlotId}`, JSON.stringify(gameState));
             if (!savesManifest.slots[currentSlotId]) savesManifest.slots[currentSlotId] = { name: `Slot ${Object.keys(savesManifest.slots).length + 1}`, updatedAt: Date.now() };
             savesManifest.slots[currentSlotId].updatedAt = Date.now();
@@ -2934,7 +2971,7 @@
             
             const standardBtn = document.getElementById('theme-btn-clicker-standard');
             const goldenBtn = document.getElementById('theme-btn-clicker-golden');
-            if(standardBtn) standardBtn.innerText = t.themeClickerName + " (Стандарт)";
+            if(standardBtn) standardBtn.innerText = t.themeClickerName + (currentLang === 'en' ? " (Standard)" : " (Стандарт)");
             
             try { const _e = document.getElementById('lbl-investigations-title'); if (_e) _e.innerText = t.investigationsTitle; } catch (_x) {}
             try { const _e = document.getElementById('lbl-investigations-subtitle'); if (_e) _e.innerText = t.investigationsSub; } catch (_x) {}
@@ -3299,10 +3336,11 @@
             document.body.className = "text-white flex flex-col justify-between min-h-screen relative";
             if (themeKey !== 'default') document.body.classList.add(`theme-${themeKey}`);
             if (gameState.mobileOptimized) document.body.classList.add('mobile-optimized');
+            try { applyEventBg(); } catch (_e) {}
             syncVideoBackgrounds();
             updateModalScrollLock();
         }
-        function selectTheme(themeKey) { playSound('click'); gameState.currentTheme = themeKey; applyTheme(themeKey); saveGame(); updateShopThemeButtons(); }
+        function selectTheme(themeKey) { playSound('click'); gameState.currentTheme = themeKey; gameState.eventBgPhoto = null; applyTheme(themeKey); saveGame(); updateShopThemeButtons(); }
         
         function buyTheme(themeKey, cost, lolitaCost = 0) {
             playSound('click');
@@ -3316,7 +3354,7 @@
             
             gameState.balance -= cost;
             gameState.lolitaBalance -= lolitaCost;
-            gameState.ownedThemes.push(themeKey); gameState.currentTheme = themeKey;
+            gameState.ownedThemes.push(themeKey); gameState.currentTheme = themeKey; gameState.eventBgPhoto = null;
             playSound('win'); applyTheme(themeKey); saveGame(); updateUI();
         }
         
@@ -4301,7 +4339,7 @@
                                     const randomChar = ITEMS_DB.filter(x => !x.isCoin && !x.isEmpty && !x.isLolita && x.rarity !== 'islandPart' && !x.isSecretPhoto && !x.isSecretVideo)[Math.floor(Math.random() * 30)];
                                     gameState.inventory[randomChar.id] = (gameState.inventory[randomChar.id] || 0) + 1;
                                 }
-                                setTimeout(() => alert('ПОЗДРАВЛЯЕМ! Вы собрали все 10 фото 3-й части! Награда: 50,000 🪙, 20 ✈️ и 2 случайных гостя!'), 500);
+                                setTimeout(() => alert(currentLang === 'en' ? 'CONGRATULATIONS! You collected all 10 photos of part 3! Reward: 50,000 🪙, 20 ✈️ and 2 random guests!' : 'ПОЗДРАВЛЯЕМ! Вы собрали все 10 фото 3-й части! Награда: 50,000 🪙, 20 ✈️ и 2 случайных гостя!'), 500);
                             }
                         }
                     } else if (item.id.startsWith('p2_')) {
@@ -4310,7 +4348,7 @@
                             if (gameState.foundSecretPhotos2.length === 10 && !gameState.secretPhotos2RewardClaimed) {
                                 gameState.secretPhotos2RewardClaimed = true;
                                 gameState.track1Unlocked = true; gameState.track1Playing = false; gameState.track1Loop = true;
-                                setTimeout(() => alert('ПОЗДРАВЛЯЕМ! Вы собрали все 10 фото 2-й части! Награда: Трек 1 разблокирован.'), 500);
+                                setTimeout(() => alert(currentLang === 'en' ? 'CONGRATULATIONS! You collected all 10 photos of part 2! Reward: Track 1 unlocked.' : 'ПОЗДРАВЛЯЕМ! Вы собрали все 10 фото 2-й части! Награда: Трек 1 разблокирован.'), 500);
                                 updateTrack1UI();
                             }
                         }
@@ -4322,7 +4360,7 @@
                                 gameState.balance += 35000;
                                 gameState.lolitaBalance += 10;
                                 gameState.promo2Used = false;
-                                setTimeout(() => alert('ПОЗДРАВЛЯЕМ! Вы собрали все 10 фото! Награда: +35,000 🪙, +10 ✈️. Промокод: GMaxell_25_61'), 500);
+                                setTimeout(() => alert(currentLang === 'en' ? 'CONGRATULATIONS! You collected all 10 photos! Reward: +35,000 🪙, +10 ✈️. Promo code: GMaxell_25_61' : 'ПОЗДРАВЛЯЕМ! Вы собрали все 10 фото! Награда: +35,000 🪙, +10 ✈️. Промокод: GMaxell_25_61'), 500);
                             }
                         }
                     }
@@ -4332,7 +4370,7 @@
                         if (gameState.foundSecretVideos.length === 10 && !gameState.secretVideos10RewardClaimed) {
                             gameState.secretVideos10RewardClaimed = true;
                             gameState.promo3Used = false;
-                            setTimeout(() => alert('ПОЗДРАВЛЯЕМ! Вы собрали все 10 видео! Забрали промокод и золотую статуэтку!'), 500);
+                            setTimeout(() => alert(currentLang === 'en' ? 'CONGRATULATIONS! You collected all 10 videos! You got the promo code and the golden statuette!' : 'ПОЗДРАВЛЯЕМ! Вы собрали все 10 видео! Забрали промокод и золотую статуэтку!'), 500);
                             gameState.hasGoldstein = true;
                             updateUI();
                         }
@@ -6189,6 +6227,7 @@
             if (!document.getElementById('secret-doc-modal').classList.contains('hidden')) renderSecretDoc(false);
             applyDoc2PassiveLanguage();
             try { applyArchivesGroupsLanguage(); } catch (_x) {}
+            try { enAutoTranslate(); } catch (_x) {}
         }
 
 
@@ -6343,7 +6382,7 @@
         // =====================================================================
         // Громкость фоновой музыки (треки 1/2) при просмотре видео: запоминаем исходную громкость и плавно возвращаем
         // =====================================================================
-        const BG_TRACK_IDS = ['track1-audio', 'track2-audio'];
+        const BG_TRACK_IDS = ['track1-audio', 'track2-audio', 'track3-audio'];
         const bgDuckState = { baseVolume: null, keys: {}, raf: null };
         function bgAudios() { return BG_TRACK_IDS.map(id => document.getElementById(id)).filter(Boolean); }
         function bgDuckTarget() { const f = Object.keys(bgDuckState.keys).map(k => bgDuckState.keys[k]); return f.length ? Math.min.apply(null, f) : 1; }
@@ -6428,12 +6467,161 @@
 
 
         // =====================================================================
+        // Фон из ивентовых фото, Трек 3, остановка музыки при смене слота, автоперевод остатков RU -> EN
+        // =====================================================================
+        const EVENT_BG_MAP = { winter: [4, 5, 6, 7, 9] };
+        function applyEventBg() {
+            const b = document.body;
+            b.classList.remove('event-bg');
+            b.style.removeProperty('--event-bg-url');
+            const id = gameState && gameState.eventBgPhoto;
+            if (!id) return;
+            const m = /^ev_(\w+)_(\d+)$/.exec(id);
+            if (!m) return;
+            const ev = EVENTS_DEF.find(e => e.id === m[1]);
+            if (!ev || !(EVENT_BG_MAP[ev.id] || []).includes(+m[2]) || !eventFound(ev).includes(id)) return;
+            if (/video/.test(gameState.currentTheme || '')) return;
+            b.style.setProperty('--event-bg-url', `url('${ev.photoPrefix}${m[2]}.jpg')`);
+            b.classList.add('event-bg');
+        }
+        function setEventBg(evId, idx) {
+            playSound('click');
+            const ev = EVENTS_DEF.find(e => e.id === evId); if (!ev) return;
+            const id = `ev_${evId}_${idx}`;
+            if (!(EVENT_BG_MAP[evId] || []).includes(idx) || !eventFound(ev).includes(id)) return;
+            gameState.eventBgPhoto = id;
+            applyEventBg(); saveGame(); renderEventViewer();
+        }
+        function resetEventBg() {
+            playSound('click');
+            gameState.eventBgPhoto = null;
+            applyEventBg(); saveGame(); renderEventViewer();
+        }
+
+        function updateTrack3UI() {
+            const box = document.getElementById('track3-settings-box');
+            const btn = document.getElementById('track3-btn');
+            const loopBtn = document.getElementById('track3-loop-btn');
+            const label = document.getElementById('track3-label');
+            if (!box || !btn || !loopBtn) return;
+            const en = currentLang === 'en';
+            if (label) label.innerText = en ? 'Track 3 (Winter Archive):' : 'Трек 3 (Зимний Архив):';
+            if (gameState.track3Unlocked) {
+                box.classList.remove('hidden');
+                if (gameState.track3Playing) {
+                    btn.innerText = en ? '⏸️ Off' : '⏸️ Выкл';
+                    btn.className = 'flex-1 bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white';
+                } else {
+                    btn.innerText = en ? '▶️ On' : '▶️ Вкл';
+                    btn.className = 'flex-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white';
+                }
+                loopBtn.innerText = en ? (gameState.track3Loop ? '🔁 Loop: On' : '🔁 Loop: Off') : (gameState.track3Loop ? '🔁 Повтор: Вкл' : '🔁 Повтор: Выкл');
+                loopBtn.className = gameState.track3Loop ? 'flex-1 bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white' : 'flex-1 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-slate-400';
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+        function toggleTrack3() {
+            playSound('click');
+            if (!gameState.track3Unlocked) return;
+            gameState.track3Playing = !gameState.track3Playing;
+            const audio = document.getElementById('track3-audio');
+            if (audio) {
+                if (gameState.track3Playing) {
+                    if (gameState.track1Playing) { gameState.track1Playing = false; document.getElementById('track1-audio').pause(); updateTrack1UI(); }
+                    if (gameState.track2Playing) { gameState.track2Playing = false; document.getElementById('track2-audio').pause(); updateTrack2UI(); }
+                    audio.play().catch(e => console.log(e));
+                } else { audio.pause(); }
+            }
+            updateTrack3UI(); saveGame();
+        }
+        function toggleTrack3Loop() {
+            playSound('click');
+            gameState.track3Loop = !gameState.track3Loop;
+            const audio = document.getElementById('track3-audio');
+            if (audio) audio.loop = gameState.track3Loop;
+            updateTrack3UI(); saveGame();
+        }
+
+        // остановка и сброс всей фоновой музыки (при загрузке/смене слота): дальше трек запускается по состоянию загруженного слота
+        function stopAllBgTracks() {
+            BG_TRACK_IDS.forEach(id => {
+                const a = document.getElementById(id);
+                if (a) { try { a.pause(); a.currentTime = 0; } catch (_e) {} }
+            });
+            try { if (bgDuckState.raf) cancelAnimationFrame(bgDuckState.raf); bgDuckState.raf = null; bgDuckState.baseVolume = null; bgDuckState.keys = {}; } catch (_e) {}
+            BG_TRACK_IDS.forEach(id => { const a = document.getElementById(id); if (a) { try { a.volume = 1; } catch (_e) {} } });
+        }
+
+        // ----- автоперевод оставшихся русских текстов интерфейса при EN -----
+        const EN_TR_EXACT = {
+            '🎨 Игровые фото-фоны': '🎨 In-game Photo Backgrounds', 'Применить': 'Apply', '🎬 Видео-фоны': '🎬 Video Backgrounds',
+            '⛏️ Фоны для Фарма': '⛏️ Farm Backgrounds', 'Фон для Фарма (Стандарт)': 'Farm Background (Standard)',
+            'Смените вид острова по которому тапать.': 'Change the look of the island you tap on.',
+            'Фон для Фарма (Золотой)': 'Farm Background (Golden)', 'Роскошный золотой остров для фарма.': 'A luxurious golden island for farming.',
+            '✈️ Дополнения к мини-играм': '✈️ Mini-game Add-ons', 'Золотой Самолет (Лолита)': 'Golden Plane (Lolita)',
+            'Эксклюзивный золотой скин для самолета в игре «Лолита Экспресс».': 'An exclusive golden plane skin for the "Lolita Express" game.',
+            '🎵 Треки': '🎵 Tracks', 'Трек 2 (Фон)': 'Track 2 (BGM)', 'Второй секретный трек для игры.': 'Second secret track for the game.',
+            'Один авиабилет на частный рейс.': 'One ticket for a private flight.', 'Выгодный VIP-пакет!': 'A great-value VIP pack!',
+            'Максимальный набор!': 'The ultimate bundle!', 'Активировать': 'Activate',
+            'Казино ⚖️🎰': 'Casino ⚖️🎰', 'Аркада ✈️': 'Arcade ✈️', 'Стелс 🕵️\u200d♂️': 'Stealth 🕵️\u200d♂️',
+            'Трек 1 (Фон):': 'Track 1 (BGM):', 'Трек 2 (Фон):': 'Track 2 (BGM):', 'Трек 3 (Зимний Архив):': 'Track 3 (Winter Archive):',
+            '▶️ Вкл': '▶️ On', '⏸️ Выкл': '⏸️ Off', '🔁 Повтор: Вкл': '🔁 Loop: On', '🔁 Повтор: Выкл': '🔁 Loop: Off',
+            'Одет ✅': 'Equipped ✅', 'Надеть': 'Equip', 'Куплено ✅': 'Owned ✅'
+        };
+        const EN_TR_RULES = [
+            [/^Мини-игра (\d+)$/, 'Mini-game $1'],
+            [/^Купить \((.+)\)$/, 'Buy ($1)'],
+            [/^(\d+)× Лолита Э\.$/, '$1× Lolita E.'],
+            [/^За (\d+) ✈️ Лолит\.$/, 'For $1 ✈️ Lolita.'],
+            [/ \(Стандарт\)$/, ' (Standard)']
+        ];
+        const enTrOrig = new WeakMap();
+        function enTrString(s) {
+            const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+            const core = m[2];
+            if (Object.prototype.hasOwnProperty.call(EN_TR_EXACT, core)) return m[1] + EN_TR_EXACT[core] + m[3];
+            for (const r of EN_TR_RULES) { if (r[0].test(core)) return m[1] + core.replace(r[0], r[1]) + m[3]; }
+            return s;
+        }
+        function enTrWalk(root) {
+            const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                acceptNode: (n) => { const pn = n.parentNode && n.parentNode.nodeName; return (pn === 'SCRIPT' || pn === 'STYLE') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
+            });
+            const nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
+            nodes.forEach(enTrNode);
+        }
+        function enTrNode(n) {
+            if (n.nodeType !== 3) return;
+            if (currentLang === 'en') {
+                if (!/[А-Яа-яЁё]/.test(n.nodeValue)) return;
+                const out = enTrString(n.nodeValue);
+                if (out !== n.nodeValue) { if (!enTrOrig.has(n)) enTrOrig.set(n, n.nodeValue); n.nodeValue = out; }
+            } else if (enTrOrig.has(n)) { n.nodeValue = enTrOrig.get(n); enTrOrig.delete(n); }
+        }
+        function enAutoTranslate() { enTrWalk(document.body); }
+        (function () {
+            let pending = false; const queue = new Set();
+            const flush = () => { pending = false; const items = Array.from(queue); queue.clear(); items.forEach(x => { if (x.nodeType === 3) enTrNode(x); else if (x.nodeType === 1) enTrWalk(x); }); };
+            const obs = new MutationObserver(muts => {
+                if (currentLang !== 'en') return;
+                muts.forEach(m => {
+                    if (m.type === 'characterData') { if (/[А-Яа-яЁё]/.test(m.target.nodeValue)) queue.add(m.target); }
+                    else m.addedNodes.forEach(a => { if (a.nodeType === 1 || (a.nodeType === 3 && /[А-Яа-яЁё]/.test(a.nodeValue))) queue.add(a); });
+                });
+                if (queue.size && !pending) { pending = true; requestAnimationFrame(flush); }
+            });
+            document.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { subtree: true, childList: true, characterData: true }));
+        })();
+
+
+        // =====================================================================
         // ИВЕНТЫ (лимитированные события): окна по реальному времени, защита от отката часов
         // =====================================================================
         const EVENTS_DEF = [
             { id: 'winter', icon: '❄️', ruName: 'Зимний Архив', enName: 'Winter Archive',
-              startM: 12, startD: 25, endM: 1, endD: 5, photoCount: 8, photoPrefix: 'images/winter_',
-              drops: { legendary: 0.09, boeing: 0.5 } },
+              startM: 12, startD: 25, endM: 1, endD: 5, photoCount: 9, photoPrefix: 'images/winter_',
+              drops: { legendary: 0.09, boeing: 0.5 }, trackDrops: { legendary: 0.07, boeing: 0.1 } },
             { id: 'birthday', icon: '🎂', ruName: 'День Рождения', enName: 'Birthday',
               startM: 1, startD: 18, endM: 1, endD: 22, photoCount: 5, photoPrefix: 'images/birthday_',
               drops: { boeing: 1 } }
@@ -6449,9 +6637,16 @@
                 perPhoto: 'за каждое фото', openViewer: 'Смотреть фото 🖼️',
                 endsIn: 'До закрытия', nextIn: 'До следующего цикла', nextWindow: 'Следующее окно', every: 'повторяется каждый год',
                 d: 'д.', h: 'ч.', m: 'мин.', locked: 'Фото закрыто', lockedHint: 'Выбейте его во время ивента',
+                track3: 'Трек 3', trackOwned: 'получен ✅', trackNot: 'ещё не выбит', trackReward: 'Лимитированный трек! Включить можно в ⚙️ Настройках.',
+                progress: 'Прогресс:', unknown: '???', photoWord: 'Фото', viewerHint: 'Нажми на открытое фото, чтобы рассмотреть его.',
+                rewardWinter: 'Награда за все 9 фото + Трек 3: тайное видео!', rewardNone: 'Собери все фото ивента, пока открыто окно.',
+                trackLine: 'Трек 3', rClaim: '🎁 Забрать видео-награду', rWatch: '▶ Смотреть видео-награду', rDone: 'Награда получена ✅ (тайное видео)',
+                rReady: '🎁 Зимний Архив собран полностью! Забери тайное видео в окне ивента.', rTitle: '🎁 Награда: тайное видео', rCaption: 'Награда за полный сбор «Зимнего Архива»',
+                rMissing: 'Видео не найдено: положи файл videos/winter_reward.mp4',
+                setBg: 'Поставить на фон', resetBg: 'Сбросить фон', bgActive: 'Это фото сейчас на фоне игры',
                 clockWarn: '⚠️ Обнаружен откат системных часов — используется последнее зафиксированное реальное время.',
                 allDone: '✅ Все фото собраны', rewardRole: 'Лимитированное ивентовое фото!', rewardBadge: 'ЛИМИТ',
-                photoOf: (it) => `${it.ruName}: фото ${it.eventIndex}/${it.eventTotal}`,
+                photoOf: (it) => it.isEventTrack ? `${it.ruName}: Трек 3` : `${it.ruName}: фото ${it.eventIndex}/${it.eventTotal}`,
                 caseWord: 'Кейс'
             },
             en: {
@@ -6461,9 +6656,16 @@
                 perPhoto: 'per photo', openViewer: 'View photos 🖼️',
                 endsIn: 'Closes in', nextIn: 'Next cycle in', nextWindow: 'Next window', every: 'repeats every year',
                 d: 'd', h: 'h', m: 'min', locked: 'Photo locked', lockedHint: 'Drop it during the event',
+                track3: 'Track 3', trackOwned: 'unlocked ✅', trackNot: 'not found yet', trackReward: 'Limited track! Enable it in ⚙️ Settings.',
+                progress: 'Progress:', unknown: '???', photoWord: 'Photo', viewerHint: 'Tap an unlocked photo to view it.',
+                rewardWinter: 'Reward for all 9 photos + Track 3: a secret video!', rewardNone: 'Collect all event photos while the window is open.',
+                trackLine: 'Track 3', rClaim: '🎁 Claim video reward', rWatch: '▶ Watch video reward', rDone: 'Reward claimed ✅ (secret video)',
+                rReady: '🎁 Winter Archive fully collected! Claim your secret video in the event window.', rTitle: '🎁 Reward: secret video', rCaption: 'Reward for completing the "Winter Archive"',
+                rMissing: 'Video not found: put the file at videos/winter_reward.mp4',
+                setBg: 'Set as background', resetBg: 'Reset background', bgActive: 'This photo is the current game background',
                 clockWarn: '⚠️ System clock rollback detected — using the last recorded real time.',
                 allDone: '✅ All photos collected', rewardRole: 'Limited event photo!', rewardBadge: 'LIMITED',
-                photoOf: (it) => `${it.enName}: photo ${it.eventIndex}/${it.eventTotal}`,
+                photoOf: (it) => it.isEventTrack ? `${it.enName}: Track 3` : `${it.enName}: photo ${it.eventIndex}/${it.eventTotal}`,
                 caseWord: 'Case'
             }
         };
@@ -6525,14 +6727,20 @@
                 const per = ev.drops[caseType];
                 if (!per || !eventsStatus(ev, now).active) return;
                 eventUnopened(ev).forEach(p => { entries.push({ ev, p, w: per }); total += per; });
+                const tper = ev.trackDrops && ev.trackDrops[caseType];
+                if (tper && !gameState.track3Unlocked) { entries.push({ ev, track: true, w: tper }); total += tper; }
             });
             if (total <= 0) return base;
             const q = Math.min(1, (total / 100) / coinShare);
             if (Math.random() >= q) return base;
             let r = Math.random() * total;
-            for (const e of entries) { r -= e.w; if (r <= 0) return makeEventItem(e.ev, e.p); }
-            const last = entries[entries.length - 1];
-            return makeEventItem(last.ev, last.p);
+            const toItem = (e) => e.track ? makeEventTrackItem(e.ev) : makeEventItem(e.ev, e.p);
+            for (const e of entries) { r -= e.w; if (r <= 0) return toItem(e); }
+            return toItem(entries[entries.length - 1]);
+        }
+        function makeEventTrackItem(ev) {
+            return { id: 'ev_' + ev.id + '_track3', isEventPhoto: true, isEventTrack: true, eventId: ev.id, eventIndex: 0, eventTotal: ev.photoCount,
+                ruName: ev.ruName, enName: ev.enName, rarity: 'eventPhoto', avatar: '🎵', ruDesc: 'Лимитированный трек ивента.', enDesc: 'Limited event track.' };
         }
         function eventsFillerPool(caseType) {
             const now = eventsNow();
@@ -6546,6 +6754,12 @@
             return pool;
         }
         function applyEventPhotoDrop(item) {
+            if (item.isEventTrack) {
+                if (gameState.track3Unlocked) return false;
+                gameState.track3Unlocked = true; gameState.track3Playing = false; gameState.track3Loop = true;
+                try { updateTrack3UI(); } catch (_e) {}
+                return true;
+            }
             if (!gameState.eventPhotos) gameState.eventPhotos = {};
             if (!gameState.eventPhotos[item.eventId]) gameState.eventPhotos[item.eventId] = [];
             if (gameState.eventPhotos[item.eventId].includes(item.id)) return false;
@@ -6576,8 +6790,9 @@
             container.className = `bg-slate-900 border-4 ${rarityInfo.color} w-full max-w-md rounded-3xl p-6 flex flex-col items-center text-center relative shadow-2xl ${rarityInfo.glow}`;
             title.innerText = currentLang === 'en' ? item.enName : item.ruName;
             role.innerText = eventsText('rewardRole');
-            desc.innerText = `${item.eventIndex}/${item.eventTotal}`;
-            avatarBox.innerHTML = `<img src="${item.photo}" alt="Event" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-7xl animate-bounce\\'>${item.avatar}</span>';">`;
+            desc.innerText = item.isEventTrack ? (currentLang === 'en' ? 'Track 3' : 'Трек 3') : `${item.eventIndex}/${item.eventTotal}`;
+            if (item.isEventTrack) role.innerText = eventsText('trackReward');
+            avatarBox.innerHTML = item.isEventTrack ? `<span class="text-7xl animate-bounce">🎵</span>` : `<img src="${item.photo}" alt="Event" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-7xl animate-bounce\\'>${item.avatar}</span>';">`;
             dupInfo.classList.add('hidden');
             const isNew = applyEventPhotoDrop(item);
             playSound('legendary');
@@ -6600,6 +6815,7 @@
             const T = EVENTS_I18N[currentLang];
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
             set('nav-events-lbl', currentLang === 'en' ? 'Events' : 'Ивенты');
+            try { updateTrack3UI(); } catch (_e) {}
             set('events-title', T.title); set('events-subtitle', T.subtitle);
             set('event-viewer-limited', T.limited);
             renderEventsTab();
@@ -6620,7 +6836,7 @@
                 const found = eventFound(ev);
                 const w = st.active ? st.current : st.next;
                 const name = currentLang === 'en' ? ev.enName : ev.ruName;
-                const chanceRows = Object.keys(ev.drops).map(c => `<div class="flex justify-between items-center bg-slate-950/70 px-2 py-1 rounded-lg border border-slate-800"><span class="text-[11px] font-bold text-slate-200">${EVENTS_CASE_NAMES[c][currentLang]}</span><span class="font-mono text-[11px] text-fuchsia-300">${ev.drops[c]}% ${T.perPhoto}</span></div>`).join('');
+                const chanceRows = Object.keys(ev.drops).map(c => `<div class="flex flex-wrap justify-between items-center gap-x-2 bg-slate-950/70 px-2 py-1 rounded-lg border border-slate-800"><span class="text-[11px] font-bold text-slate-200">${EVENTS_CASE_NAMES[c][currentLang]}</span><span class="font-mono text-[11px] text-fuchsia-300">${ev.drops[c]}% ${T.perPhoto}${ev.trackDrops && ev.trackDrops[c] ? ` · 🎵 ${T.track3}: ${ev.trackDrops[c]}%` : ''}</span></div>`).join('');
                 const thumbs = eventPhotoList(ev).map((p, i) => {
                     const got = found.includes(p.id);
                     return `<button onclick="openEventViewer('${ev.id}', ${i})" class="w-9 h-9 rounded-lg border ${got ? 'border-fuchsia-400 bg-fuchsia-600/30' : 'border-slate-700 bg-slate-950'} flex items-center justify-center text-sm overflow-hidden">${got ? `<img src="${p.src}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerText='${ev.icon}'">` : '🔒'}</button>`;
@@ -6652,6 +6868,7 @@
                     <div class="flex items-center justify-between">
                         <div class="text-xs font-bold ${found.length === ev.photoCount ? 'text-emerald-300' : 'text-slate-300'}">${found.length === ev.photoCount ? T.allDone : `${T.collected}: ${found.length}/${ev.photoCount}`}</div>
                     </div>
+                    ${ev.trackDrops ? `<div class="text-[11px] font-bold ${gameState.track3Unlocked ? 'text-emerald-300' : 'text-slate-400'}">🎵 ${T.track3}: ${gameState.track3Unlocked ? T.trackOwned : T.trackNot}</div>` : ''}
                     <div class="flex flex-wrap gap-1.5">${thumbs}</div>
                     <button onclick="openEventViewer('${ev.id}', 0)" class="w-full py-2.5 bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">${T.openViewer}</button>`;
                 list.appendChild(card);
@@ -6668,22 +6885,126 @@
             document.getElementById('event-viewer-modal').classList.remove('hidden');
         }
         function closeEventViewer() { document.getElementById('event-viewer-modal').classList.add('hidden'); }
-        function eventViewerStep(d) {
-            const ev = EVENTS_DEF.find(e => e.id === eventViewerState.evId); if (!ev) return;
+        function eventViewerStep(d) { /* карусель заменена сеткой */ }
+        function eventViewerOpenPhoto(evId, photoId) {
+            const ev = EVENTS_DEF.find(e => e.id === evId); if (!ev) return;
+            const found = eventFound(ev);
+            if (!found.includes(photoId)) return;
             playSound('click');
-            eventViewerState.idx = (eventViewerState.idx + d + ev.photoCount) % ev.photoCount;
-            renderEventViewer();
+            const list = eventPhotoList(ev).filter(p => found.includes(p.id));
+            const idx = Math.max(0, list.findIndex(p => p.id === photoId));
+            openGalleryViewer(list.map(p => p.src), idx);
+        }
+        function eventRewardDef(ev) { return ev.id === 'winter' ? { src: 'videos/winter_reward.mp4' } : null; }
+        function eventRewardComplete(ev) { return eventFound(ev).length >= ev.photoCount && (!ev.trackDrops || !!gameState.track3Unlocked); }
+        function eventRewardState(ev) {
+            if (!gameState.eventRewards) gameState.eventRewards = {};
+            if (!gameState.eventRewards[ev.id]) gameState.eventRewards[ev.id] = { ready: false, claimed: false };
+            return gameState.eventRewards[ev.id];
+        }
+        function eventsRewardCheck() {
+            EVENTS_DEF.forEach(ev => {
+                if (!eventRewardDef(ev)) return;
+                const r = eventRewardState(ev);
+                if (!r.ready && eventRewardComplete(ev)) {
+                    r.ready = true;
+                    try { showToast(EVENTS_I18N[currentLang].rReady, 4500); } catch (e) {}
+                }
+            });
+        }
+        function claimEventReward() {
+            playSound('click');
+            const ev = EVENTS_DEF.find(e => e.id === eventViewerState.evId); if (!ev || !eventRewardDef(ev)) return;
+            const r = eventRewardState(ev);
+            if (!r.ready) return;
+            if (!r.claimed) { r.claimed = true; saveGame(); renderEventViewer(); }
+            playEventRewardVideo(ev);
+        }
+        function playEventRewardVideo(ev) {
+            const T = EVENTS_I18N[currentLang];
+            const modal = document.getElementById('doc2-video-modal');
+            const v = document.getElementById('doc2-reward-video');
+            const closeBtn = document.getElementById('btn-doc2-video-close');
+            if (!modal || !v) return;
+            if (!doc2VideoSaved) {
+                doc2VideoSaved = { sound: soundEnabled, audios: Array.from(document.querySelectorAll('audio')).map(a => ({ a, muted: a.muted })), ctx: false };
+                soundEnabled = false;
+                doc2VideoSaved.audios.forEach(o => { o.a.muted = true; });
+                try { if (audioCtx && audioCtx.state === 'running') { audioCtx.suspend(); doc2VideoSaved.ctx = true; } } catch (e) {}
+            }
+            document.getElementById('doc2-video-title').innerText = T.rTitle;
+            document.getElementById('doc2-video-caption').innerText = T.rCaption;
+            closeBtn.innerText = TRANSLATIONS[currentLang].doc2VideoClose;
+            closeBtn.classList.add('hidden');
+            modal.classList.remove('hidden');
+            try { bgDuckSet('reward', 0); } catch (_e) {}
+            v.onended = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); };
+            v.onerror = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(T.rMissing, 4500); };
+            v.muted = false; v.volume = 1;
+            v.src = eventRewardDef(ev).src;
+            v.currentTime = 0;
+            const pr = v.play();
+            if (pr && pr.catch) pr.catch(() => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(T.rMissing, 4500); });
         }
         function renderEventViewer() {
             const ev = EVENTS_DEF.find(e => e.id === eventViewerState.evId); if (!ev) return;
             const T = EVENTS_I18N[currentLang];
-            const p = eventPhotoList(ev)[eventViewerState.idx];
-            const got = eventFound(ev).includes(p.id);
-            document.getElementById('event-viewer-title').innerText = `${ev.icon} ${currentLang === 'en' ? ev.enName : ev.ruName}`;
-            document.getElementById('event-viewer-counter').innerText = `${eventViewerState.idx + 1}/${ev.photoCount}`;
-            document.getElementById('event-viewer-img-box').innerHTML = got
-                ? `<img src="${p.src}" alt="${ev.id} ${p.index}" class="w-full h-full object-contain" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-7xl\\'>${ev.icon}</span>';">`
-                : `<div class="text-center"><div class="text-6xl mb-2">🔒</div><div class="text-sm font-black text-slate-300">${T.locked}</div><div class="text-[11px] text-slate-500">${T.lockedHint}</div></div>`;
+            const found = eventFound(ev);
+            const bgList = EVENT_BG_MAP[ev.id] || [];
+            const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            setT('event-viewer-title', `${ev.icon} ${currentLang === 'en' ? ev.enName : ev.ruName}`);
+            setT('event-viewer-limited', T.limited);
+            setT('event-viewer-desc', T.viewerHint);
+            setT('event-viewer-progress-label', T.progress);
+            setT('event-viewer-count', `${found.length} / ${ev.photoCount}`);
+            const grid = document.getElementById('event-viewer-grid');
+            if (grid) {
+                grid.innerHTML = '';
+                eventPhotoList(ev).forEach(p => {
+                    const got = found.includes(p.id);
+                    const card = document.createElement('div');
+                    card.className = `relative rounded-2xl overflow-hidden border-2 flex flex-col items-center justify-center aspect-square transition ${got ? 'border-fuchsia-500 bg-slate-900 cursor-pointer hover:scale-105' : 'border-slate-800 bg-slate-950/80'}`;
+                    if (got) {
+                        card.onclick = () => eventViewerOpenPhoto(ev.id, p.id);
+                        const canBg = bgList.includes(p.index);
+                        const isCur = gameState.eventBgPhoto === p.id;
+                        card.innerHTML = `
+                            <img src="${p.src}" class="w-full h-full object-cover absolute inset-0 opacity-80" onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('afterbegin','<span class=\\'text-4xl\\'>${ev.icon}</span>')">
+                            <div class="absolute top-1 left-1 bg-fuchsia-600 text-white text-[9px] font-black px-1.5 rounded z-10">${p.index}</div>
+                            <div class="absolute bottom-0 w-full bg-black/60 p-1 text-center text-[10px] font-bold text-white z-10">${T.photoWord} ${p.index}${canBg ? `<button onclick="event.stopPropagation(); ${isCur ? 'resetEventBg()' : `setEventBg('${ev.id}', ${p.index})`}" class="mt-1 w-full py-1 rounded-lg text-[9px] font-black uppercase ${isCur ? 'bg-emerald-600 text-white' : 'bg-fuchsia-600 hover:bg-fuchsia-500 text-white'}">${isCur ? '✅ ' + T.resetBg : '🖼️ ' + T.setBg}</button>` : ''}</div>`;
+                    } else {
+                        card.innerHTML = `
+                            <div class="absolute top-1 left-1 bg-slate-700 text-slate-300 text-[9px] font-black px-1.5 rounded">${p.index}</div>
+                            <div class="text-4xl text-slate-700 filter grayscale opacity-50">🔒</div>
+                            <div class="text-[10px] font-bold text-slate-600 mt-2">${T.unknown}</div>`;
+                    }
+                    grid.appendChild(card);
+                });
+            }
+            // трек и награда
+            const tr = document.getElementById('event-viewer-track');
+            if (tr) { if (ev.trackDrops) { tr.classList.remove('hidden'); tr.innerText = `🎵 ${T.trackLine}: ${gameState.track3Unlocked ? T.trackOwned : T.trackNot}`; } else tr.classList.add('hidden'); }
+            const def = eventRewardDef(ev);
+            const rd = document.getElementById('event-viewer-reward-desc');
+            const rbox = document.getElementById('event-viewer-reward');
+            const rbtn = document.getElementById('btn-event-reward');
+            const rtext = document.getElementById('event-viewer-reward-text');
+            if (def) {
+                const r = eventRewardState(ev);
+                if (rd) rd.innerText = T.rewardWinter;
+                const ready = r.ready || eventRewardComplete(ev);
+                if (rbox) rbox.classList.toggle('hidden', !ready);
+                if (rtext) rtext.innerText = r.claimed ? T.rDone : T.rewardWinter;
+                if (rbtn) rbtn.innerText = r.claimed ? T.rWatch : T.rClaim;
+            } else {
+                if (rd) rd.innerText = T.rewardNone;
+                if (rbox) rbox.classList.add('hidden');
+            }
+            const act = document.getElementById('event-viewer-actions');
+            if (act) {
+                const hasBg = gameState.eventBgPhoto && gameState.eventBgPhoto.indexOf('ev_' + ev.id + '_') === 0;
+                act.innerHTML = hasBg ? `<button onclick="resetEventBg()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs uppercase rounded-xl border border-slate-600 btn-bounce">♻️ ${T.resetBg}</button>` : '';
+            }
         }
         setInterval(() => { try { eventsTouchClock(); const tab = document.getElementById('tab-events'); if (tab && !tab.classList.contains('hidden')) renderEventsTab(); else { const dot = document.getElementById('events-active-dot'); if (dot) { const a = EVENTS_DEF.some(ev => eventsStatus(ev, gameState.lastSeenTimestamp).active); dot.classList.toggle('hidden', !a); } } } catch (e) {} }, 30000);
 
