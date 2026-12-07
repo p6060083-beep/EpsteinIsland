@@ -261,8 +261,9 @@
         body.mobile-optimized .btn-bounce { transition: none; }
 
         /* Золотые карточки Эпштейна и Максвелл (легендарные) */
-        .holo-card.holo-gold { background: linear-gradient(135deg, #a16207, #facc15 50%, #a16207); }
-        .holo-card.holo-gold::after { background: linear-gradient(135deg, #5c3a05 0%, #8a5a06 40%, #b8860b 75%, #8a5a06 100%); }
+        .holo-card.holo-gold { background: linear-gradient(135deg, #ca8a04, #fde047 50%, #ca8a04); border-color: #fde047; }
+        .holo-card.holo-gold::after { background: linear-gradient(135deg, #7a4a05 0%, #b8780a 40%, #e0a910 75%, #b8780a 100%); }
+        .holo-card.holo-gold.detail-plus::after { background: linear-gradient(135deg, #865207 0%, #c4820d 40%, #eab814 75%, #c4820d 100%); }
         .holo-card.holo-gold .bg-slate-950 { background-color: rgba(69, 40, 3, 0.55); border-color: rgba(250, 204, 21, 0.55); }
         .holo-card.holo-gold .text-purple-400 { color: #fef3c7; }
         .holo-card.holo-gold .text-slate-300, .holo-card.holo-gold .text-slate-400 { color: #fde68a; }
@@ -4011,8 +4012,9 @@
                 div.style.boxShadow = 'inset 0 0 14px rgba(45,212,191,0.28), 0 0 9px rgba(45,212,191,0.32)';
             }
             if (item.isCoin) {
-                div.style.background = 'radial-gradient(circle at 50% 30%, rgba(251,191,36,0.30), transparent 62%), linear-gradient(160deg, #4d2c14, #2c1a10 62%, #1c1209)';
-                div.style.boxShadow = 'inset 0 0 14px rgba(251,146,60,0.28), 0 0 9px rgba(251,146,60,0.28)';
+                div.style.background = 'radial-gradient(circle at 50% 30%, rgba(251,191,36,0.15), transparent 62%), linear-gradient(160deg, #3b2616, #271913 62%, #1b130e)';
+                div.style.boxShadow = 'inset 0 0 10px rgba(251,146,60,0.13), 0 0 5px rgba(251,146,60,0.14)';
+                div.style.borderColor = 'rgba(234,138,60,0.65)';
             }
 
             const isGuest = !item.isCoin && !item.isEmpty && !item.isLolita && !item.isIslandPart && !item.isSecretPhoto && !item.isSecretVideo;
@@ -4062,7 +4064,9 @@
             const containerWidth = track.parentElement.offsetWidth;
             const winningCardOffset = (winningIndex * cardWidth) + (cardWidth / 2);
             const centerOffset = containerWidth / 2;
-            const targetX = -(winningCardOffset - centerOffset);
+            // визуальный разброс остановки внутри выпавшей карточки (±34px при ширине 112px) — на выбор предмета не влияет
+            const stopJitter = (Math.random() * 68) - 34;
+            const targetX = -(winningCardOffset - centerOffset) + stopJitter;
 
             let tickCount = 0;
             const tickInterval = setInterval(() => { playSound('tick'); tickCount++; if (tickCount > 26) clearInterval(tickInterval); }, 170);
@@ -6552,6 +6556,20 @@
 
 
         // диагональные полосы: тайные фото/видео и архивные факты (оттенок под цвет раздела)
+        const GUEST_SLOT_RGB = { rare: '96,165,250', superrare: '168,85,247', epic: '236,72,153', mythic: '239,68,68', legendary: '250,204,21' };
+        // единый стиль «слоёного» фона гостя: boost > 1 делает его ярче (используется в досье)
+        function guestCardStyle(rarity, boost) {
+            const b = boost || 1, a = (x) => Math.min(1, +(x * b).toFixed(3));
+            if (rarity === 'legendary') {
+                return { background: `radial-gradient(circle at 50% 30%, rgba(255,214,10,${a(0.42)}), transparent 62%), linear-gradient(160deg, rgba(250,204,21,${a(0.40)}), rgba(217,119,6,${a(0.20)}) 65%), #2a1c06`,
+                         borderColor: `rgba(253,224,71,${Math.min(1, 0.95 * b)})`,
+                         boxShadow: `inset 0 0 16px rgba(253,224,71,${a(0.36)}), 0 0 16px rgba(250,204,21,${a(0.6)})` };
+            }
+            const rgb = GUEST_SLOT_RGB[rarity]; if (!rgb) return null;
+            return { background: `radial-gradient(circle at 50% 30%, rgba(${rgb},${a(0.20)}), transparent 62%), linear-gradient(160deg, rgba(${rgb},${a(0.20)}), rgba(${rgb},${a(0.06)}) 65%), #0f172a`,
+                     borderColor: `rgba(${rgb},${Math.min(1, 0.8 * b)})`,
+                     boxShadow: `inset 0 0 12px rgba(${rgb},${a(0.16)}), 0 0 8px rgba(${rgb},${a(0.2)})` };
+        }
         const STRIPE_COLORS = { purple: '168,85,247', indigo: '99,102,241', pink: '236,72,153', rose: '244,63,94', cyan: '34,211,238', blue: '96,165,250', red: '239,68,68', emerald: '16,185,129' };
         function stripesHtml(rgb, a) {
             return `<div class="guest-stripes" style="background: repeating-linear-gradient(45deg, rgba(${rgb},${a || 0.11}) 0 5px, transparent 5px 11px);"></div>`;
@@ -6571,7 +6589,11 @@
         createRouletteCardElement = function (item) {
             const el = _origCreateRouletteCardElement.apply(this, arguments);
             try {
-                if (item.isSecretPhoto) addStripes(el, '99,102,241', 0.12);
+                if (dupIsGuest(item)) {
+                    const st = guestCardStyle(item.rarity, 1);
+                    if (st) { el.style.background = st.background; el.style.borderColor = st.borderColor; el.style.boxShadow = st.boxShadow; }
+                }
+                else if (item.isSecretPhoto) addStripes(el, '99,102,241', 0.12);
                 else if (item.isSecretVideo) addStripes(el, '244,63,94', 0.12);
                 else if (item.isArchiveFact) addStripes(el, '34,211,238', 0.11);
             } catch (_e) {}
@@ -6584,7 +6606,7 @@
         };
 
         // карточка выпадения: джеффрики — янтарный стиль как в рулетке, Лолита Э. — бирюзовый
-        const COIN_CARD_BG = 'radial-gradient(circle at 50% 30%, rgba(251,191,36,0.30), transparent 62%), linear-gradient(160deg, #4d2c14, #2c1a10 62%, #1c1209)';
+        const COIN_CARD_BG = 'radial-gradient(circle at 50% 30%, rgba(251,191,36,0.15), transparent 62%), linear-gradient(160deg, #3b2616, #271913 62%, #1b130e)';
         const LOLITA_CARD_BG = 'radial-gradient(circle at 50% 30%, rgba(45,212,191,0.30), transparent 62%), linear-gradient(160deg, #0b4a4f, #08303a 62%, #061c24)';
         function styleRewardCurrencyCard(item) {
             const c = document.getElementById('reward-card-container');
@@ -6594,7 +6616,8 @@
             b.style.background = ''; b.style.borderColor = ''; b.style.color = '';
             if (item.isCoin) {
                 c.style.background = COIN_CARD_BG;
-                c.style.boxShadow = 'inset 0 0 18px rgba(251,146,60,0.28), 0 0 22px rgba(251,146,60,0.4)';
+                c.style.boxShadow = 'inset 0 0 14px rgba(251,146,60,0.14), 0 0 12px rgba(251,146,60,0.2)';
+                c.style.borderColor = 'rgba(234,138,60,0.7)';
             } else if (item.isLolita) {
                 c.style.background = LOLITA_CARD_BG; c.style.borderColor = '#2dd4bf';
                 c.style.boxShadow = 'inset 0 0 18px rgba(45,212,191,0.28), 0 0 22px rgba(45,212,191,0.42)';
@@ -6652,7 +6675,15 @@
         const _origOpenDetailModal = openDetailModal;
         openDetailModal = function (item) {
             dupClearModal(document.getElementById('detail-card-container'));
+            try { const _c = document.getElementById('detail-card-container'); _c.style.background = ''; _c.style.borderColor = ''; _c.style.boxShadow = ''; _c.classList.remove('detail-plus'); } catch (e) {}
             _origOpenDetailModal.apply(this, arguments);
+            try {
+                const _c = document.getElementById('detail-card-container');
+                if (dupIsGuest(item)) {
+                    if (item.rarity === 'legendary') _c.classList.add('detail-plus');
+                    else { const st = guestCardStyle(item.rarity, 1.4); if (st) { _c.style.background = st.background; _c.style.borderColor = st.borderColor; _c.style.boxShadow = st.boxShadow; } }
+                }
+            } catch (e) {}
             try { dupDecorateModal(document.getElementById('detail-card-container'), item, document.getElementById('detail-count')); } catch (e) {}
         };
 
