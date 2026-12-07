@@ -349,6 +349,21 @@
             background: linear-gradient(90deg, transparent, rgba(224,242,254,0.9), transparent); }
         html.winter-season nav.sticky::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px; pointer-events: none;
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.85) 20%, rgba(186,230,253,0.9) 50%, rgba(255,255,255,0.85) 80%, transparent); border-radius: 0 0 6px 6px; }
+        /* --- диагональные полосы на карточках гостей --- */
+        .has-stripes { position: relative; isolation: isolate; }
+        .guest-stripes { position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; }
+        /* --- Эпштейн: позолоченный эффект на 25 повторках --- */
+        .dup50-card.dup-gold { animation: dupGoldPulse 2.4s ease-in-out infinite; }
+        .dup50-card.dup-gold::before { background: conic-gradient(from var(--dup-a), #fde68a, #f59e0b, #fff7d6, #b45309, #fde68a); }
+        .dup50-card.dup-gold::after { background: linear-gradient(115deg, transparent 38%, rgba(255,236,160,0.38) 50%, transparent 62%); background-size: 250% 100%; }
+        .dup50-card.dup-gold .dup50-badge { background: linear-gradient(90deg, #b45309, #f59e0b, #fde68a); color: #3b1d03; }
+        .dup50-card.dup-gold .dup50-bar > i { background: linear-gradient(90deg, #f59e0b, #fde68a); }
+        @keyframes dupGoldPulse { 0%, 100% { box-shadow: 0 0 10px rgba(245,158,11,0.5); } 50% { box-shadow: 0 0 24px rgba(253,224,71,0.75), inset 0 0 10px rgba(253,224,71,0.18); } }
+        @media (prefers-reduced-motion: reduce) { .dup50-card.dup-gold { animation: none !important; } .secret-new { animation: none !important; } }
+        /* --- подсветка нового тайного фото/видео --- */
+        .secret-new { border-color: #67e8f9 !important; animation: secretNewPulse 1.8s ease-in-out infinite; }
+        .secret-new::before { content: attr(data-new-label); position: absolute; top: 4px; left: 4px; z-index: 12; background: linear-gradient(90deg, #06b6d4, #8b5cf6); color: #fff; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 999px; letter-spacing: 0.06em; pointer-events: none; }
+        @keyframes secretNewPulse { 0%, 100% { box-shadow: 0 0 6px rgba(103,232,249,0.4); } 50% { box-shadow: 0 0 16px rgba(103,232,249,0.85); } }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -1052,6 +1067,7 @@
                 <p class="text-sm font-bold text-slate-300">Прогресс: <span id="secret-photos-count">0 / 10</span></p>
                 <p class="text-xs text-slate-400 mt-1">Награда за все 10 фото: 35,000 🪙 + 10 ✈️ + Секретный промокод</p>
             </div>
+            <button id="btn-sv-bonus-photos" onclick="playSecretVideosBonus()" class="hidden w-full mt-3 py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950">🎬 Смотреть бонусное видео</button>
         </div>
     </div>
 
@@ -1107,6 +1123,7 @@
                 <p class="text-sm font-bold text-slate-300">Прогресс: <span id="secret-videos-count">0 / 10</span></p>
                 <p class="text-xs text-slate-400 mt-1">Награда за все 10 видео: Секретный промокод и Золотая статуэтка!</p>
             </div>
+            <button id="btn-sv-bonus-videos" onclick="playSecretVideosBonus()" class="hidden w-full mt-3 py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950">🎬 Смотреть бонусное видео</button>
         </div>
     </div>
 
@@ -2771,6 +2788,12 @@
             if (gameState.track3Playing === undefined) gameState.track3Playing = false;
             if (gameState.track3Loop === undefined) gameState.track3Loop = true;
             if (gameState.eventBgPhoto === undefined) gameState.eventBgPhoto = null;
+            // «новые» тайные фото/видео: у старых сохранений уже собранное считается просмотренным
+            if (!Array.isArray(gameState.seenSecretPhotos)) gameState.seenSecretPhotos = (gameState.foundSecretPhotos || []).slice();
+            if (!Array.isArray(gameState.seenSecretPhotos2)) gameState.seenSecretPhotos2 = (gameState.foundSecretPhotos2 || []).slice();
+            if (!Array.isArray(gameState.seenSecretPhotos3)) gameState.seenSecretPhotos3 = (gameState.foundSecretPhotos3 || []).slice();
+            if (!Array.isArray(gameState.seenSecretVideos)) gameState.seenSecretVideos = (gameState.foundSecretVideos || []).slice();
+            if (gameState.secretVideosBonusNotified === undefined) gameState.secretVideosBonusNotified = (gameState.foundSecretVideos || []).length >= 10;
             if (!gameState.eventRewards || typeof gameState.eventRewards !== 'object') gameState.eventRewards = {};
             if (gameState.lolitaGoldPlane === undefined) gameState.lolitaGoldPlane = false;
             if (gameState.pressGameUnlocked === undefined) gameState.pressGameUnlocked = false;
@@ -2840,7 +2863,7 @@
         function saveGame() {
             gameState.lang = currentLang;
             try { eventsTouchClock(); } catch (_e) {}
-            try { photos3VideoCheck(); dupCheckUnlocks(false); eventsRewardCheck(); } catch (_e) {}
+            try { photos3VideoCheck(); dupCheckUnlocks(false); eventsRewardCheck(); secretVideosBonusCheck(); } catch (_e) {}
             localStorage.setItem(`epstein_collector_save_${currentSlotId}`, JSON.stringify(gameState));
             if (!savesManifest.slots[currentSlotId]) savesManifest.slots[currentSlotId] = { name: `Slot ${Object.keys(savesManifest.slots).length + 1}`, updatedAt: Date.now() };
             savesManifest.slots[currentSlotId].updatedAt = Date.now();
@@ -3982,6 +4005,15 @@
             else if (item.rarity === 'secretVideo') glowClass = 'glow-legendary';
             div.className = `flex-shrink-0 w-28 h-32 rounded-xl border-2 ${rarityInfo.color} ${glowClass} flex flex-col items-center justify-center p-2 text-center relative overflow-hidden bg-slate-900 shadow-md`;
             if (item.isIslandPart) div.classList.add('holo-card');
+            if (item.isLolita) {
+                div.style.background = 'radial-gradient(circle at 50% 30%, rgba(45,212,191,0.30), transparent 62%), linear-gradient(160deg, #0b4a4f, #08303a 62%, #061c24)';
+                div.style.borderColor = '#2dd4bf';
+                div.style.boxShadow = 'inset 0 0 14px rgba(45,212,191,0.28), 0 0 9px rgba(45,212,191,0.32)';
+            }
+            if (item.isCoin) {
+                div.style.background = 'radial-gradient(circle at 50% 30%, rgba(251,191,36,0.30), transparent 62%), linear-gradient(160deg, #4d2c14, #2c1a10 62%, #1c1209)';
+                div.style.boxShadow = 'inset 0 0 14px rgba(251,146,60,0.28), 0 0 9px rgba(251,146,60,0.28)';
+            }
 
             const isGuest = !item.isCoin && !item.isEmpty && !item.isLolita && !item.isIslandPart && !item.isSecretPhoto && !item.isSecretVideo;
             const isUnlocked = isGuest && (gameState.inventory[item.id] || 0) > 0;
@@ -3996,7 +4028,7 @@
             
             div.innerHTML = `${checkmarkHtml}
                 <div class="text-3xl my-1">${item.isSecretPhoto ? (item.avatar || '📸') : (item.isSecretVideo ? '🎥' : item.avatar)}</div>
-                ${labelText ? `<div class="text-[9px] font-bold line-clamp-1 leading-tight mt-1 ${item.isCoin ? 'text-orange-300' : (item.isLolita ? 'text-sky-300' : 'text-slate-200')}">${labelText}</div>` : ''}
+                ${labelText ? `<div class="text-[9px] font-bold line-clamp-1 leading-tight mt-1 ${item.isCoin ? 'text-orange-300' : (item.isLolita ? 'text-teal-300' : 'text-slate-200')}">${labelText}</div>` : ''}
                 <div class="text-[8px] uppercase tracking-wider font-black mt-1 opacity-80">${getRarityName(item.rarity).split(' ')[0]}</div>`;
             return div;
         }
@@ -4463,7 +4495,7 @@
                         </div>
                     </div>
                     <span class="text-[10px] font-mono text-slate-500">#${index + 1}</span>`;
-                try { if (dupIsGuest(item) && dupUnlocked(item.id)) div.classList.add('dup50-card'); } catch (_e) {}
+                try { if (dupIsGuest(item) && dupUnlocked(item.id)) { div.classList.add('dup50-card'); if (item.id === 'g12') div.classList.add('dup-gold'); } } catch (_e) {}
                 list.appendChild(div);
             });
             modal.classList.remove('hidden');
@@ -6279,6 +6311,7 @@
             set('photos4-section-badge', `${TRANSLATIONS[currentLang].sectionWord} 10`);
             updatePhotos3VideoUI();
             try { updateFactsVideoUI(); } catch (_e) {}
+            try { updateSecretVideosBonusUI(); } catch (_e) {}
         }
 
         const PHOTOS3_VIDEO_SRC = 'videos/photos3_reward.mp4';
@@ -6431,8 +6464,147 @@
             bgDuckAnimate(320);
         }
 
+        // =====================================================================
+        // Бонусное видео за все тайные видео + подсветка новых тайных фото/видео
+        // =====================================================================
+        const SV_BONUS_SRC = 'videos/secret_videos_bonus.mp4';
+        const SV_I18N = {
+            ru: { btn: '🎬 Смотреть бонусное видео', title: '🎁 Бонус: тайное видео', caption: 'Награда за все тайные видео', ready: '🎁 Собраны все тайные видео! Бонусное видео доступно в разделах «Тайные Фотографии» и «Тайные Видео».', missing: 'Видео не найдено: положи файл videos/secret_videos_bonus.mp4', newLabel: 'НОВОЕ' },
+            en: { btn: '🎬 Watch bonus video', title: '🎁 Bonus: secret video', caption: 'Reward for all secret videos', ready: '🎁 All secret videos collected! The bonus video is available in the "Secret Photos" and "Secret Videos" sections.', missing: 'Video not found: put the file at videos/secret_videos_bonus.mp4', newLabel: 'NEW' }
+        };
+        function svT() { return SV_I18N[currentLang] || SV_I18N.ru; }
+        function secretVideosBonusUnlocked() { return (gameState.foundSecretVideos || []).length >= 10; }
+        function secretVideosBonusCheck() {
+            if (secretVideosBonusUnlocked() && !gameState.secretVideosBonusNotified) {
+                gameState.secretVideosBonusNotified = true;
+                try { showToast(svT().ready, 4500); } catch (e) {}
+            }
+            updateSecretVideosBonusUI();
+        }
+        function updateSecretVideosBonusUI() {
+            const on = secretVideosBonusUnlocked();
+            ['btn-sv-bonus-photos', 'btn-sv-bonus-videos'].forEach(id => {
+                const b = document.getElementById(id); if (!b) return;
+                b.classList.toggle('hidden', !on);
+                b.innerText = svT().btn;
+            });
+        }
+        function playSecretVideosBonus() {
+            playSound('click');
+            if (!secretVideosBonusUnlocked()) return;
+            const T = svT();
+            const modal = document.getElementById('doc2-video-modal');
+            const v = document.getElementById('doc2-reward-video');
+            const closeBtn = document.getElementById('btn-doc2-video-close');
+            if (!modal || !v) return;
+            if (!doc2VideoSaved) {
+                doc2VideoSaved = { sound: soundEnabled, audios: Array.from(document.querySelectorAll('audio')).map(a => ({ a, muted: a.muted })), ctx: false };
+                soundEnabled = false;
+                doc2VideoSaved.audios.forEach(o => { o.a.muted = true; });
+                try { if (audioCtx && audioCtx.state === 'running') { audioCtx.suspend(); doc2VideoSaved.ctx = true; } } catch (e) {}
+            }
+            document.getElementById('doc2-video-title').innerText = T.title;
+            document.getElementById('doc2-video-caption').innerText = T.caption;
+            closeBtn.innerText = TRANSLATIONS[currentLang].doc2VideoClose;
+            closeBtn.classList.add('hidden');
+            modal.classList.remove('hidden');
+            try { bgDuckSet('reward', 0); } catch (_e) {}
+            v.onended = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); };
+            v.onerror = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(T.missing, 4500); };
+            v.muted = false; v.volume = 1;
+            v.src = SV_BONUS_SRC;
+            v.currentTime = 0;
+            const pr = v.play();
+            if (pr && pr.catch) pr.catch(() => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(T.missing, 4500); });
+        }
+
+        // подсветка: «новое» = найдено, но ещё не показано при заходе в раздел; сброс при открытии раздела
+        function secretHighlight(gridId, list, foundKey, seenKey) {
+            const grid = document.getElementById(gridId); if (!grid) return;
+            const found = gameState[foundKey] || [], seen = gameState[seenKey] || [];
+            const fresh = found.filter(id => !seen.includes(id));
+            if (!fresh.length) return;
+            const kids = grid.children;
+            list.forEach((it, i) => {
+                if (fresh.includes(it.id) && kids[i]) { kids[i].classList.add('secret-new'); kids[i].setAttribute('data-new-label', svT().newLabel); }
+            });
+        }
+        function secretMarkSeen(foundKey, seenKey) {
+            const found = (gameState[foundKey] || []).slice();
+            const seen = gameState[seenKey] || [];
+            if (found.length === seen.length && found.every(id => seen.includes(id))) return;
+            gameState[seenKey] = found;
+            saveGame();
+        }
+        function _wrapSecret(renderName, openName, modalId, gridId, listFn, foundKey, seenKey) {
+            const origRender = window[renderName], origOpen = window[openName];
+            window[renderName] = function () { origRender.apply(this, arguments); secretHighlight(gridId, listFn(), foundKey, seenKey); try { secretStripes(gridId, listFn(), foundKey); } catch (_e) {} };
+            window[openName] = function () {
+                origOpen.apply(this, arguments);
+                const m = document.getElementById(modalId);
+                if (m && !m.classList.contains('hidden')) { updateSecretVideosBonusUI(); secretMarkSeen(foundKey, seenKey); }
+            };
+        }
+        _wrapSecret('renderSecretPhotos', 'openSecretPhotosModal', 'secret-photos-modal', 'secret-photos-grid', () => SECRET_PHOTOS, 'foundSecretPhotos', 'seenSecretPhotos');
+        _wrapSecret('renderSecretPhotos2', 'openSecretPhotos2Modal', 'secret-photos-2-modal', 'secret-photos-2-grid', () => SECRET_PHOTOS_2, 'foundSecretPhotos2', 'seenSecretPhotos2');
+        _wrapSecret('renderSecretPhotos3', 'openSecretPhotos3Modal', 'secret-photos-3-modal', 'secret-photos-3-grid', () => SECRET_PHOTOS_3, 'foundSecretPhotos3', 'seenSecretPhotos3');
+        _wrapSecret('renderSecretVideos', 'openSecretVideosModal', 'secret-videos-modal', 'secret-videos-grid', () => SECRET_VIDEOS, 'foundSecretVideos', 'seenSecretVideos');
+
+
+        // диагональные полосы: тайные фото/видео и архивные факты (оттенок под цвет раздела)
+        const STRIPE_COLORS = { purple: '168,85,247', indigo: '99,102,241', pink: '236,72,153', rose: '244,63,94', cyan: '34,211,238', blue: '96,165,250', red: '239,68,68', emerald: '16,185,129' };
+        function stripesHtml(rgb, a) {
+            return `<div class="guest-stripes" style="background: repeating-linear-gradient(45deg, rgba(${rgb},${a || 0.11}) 0 5px, transparent 5px 11px);"></div>`;
+        }
+        function addStripes(el, rgb, a) { el.classList.add('has-stripes'); el.insertAdjacentHTML('afterbegin', stripesHtml(rgb, a)); }
+        function secretStripes(gridId, list, foundKey) {
+            const grid = document.getElementById(gridId); if (!grid) return;
+            const found = gameState[foundKey] || [];
+            list.forEach((it, i) => {
+                const el = grid.children[i];
+                if (!el || !found.includes(it.id) || el.querySelector('.guest-stripes')) return;
+                const m = /border-(\w+)-500/.exec(el.className);
+                addStripes(el, STRIPE_COLORS[m && m[1]] || '168,85,247', 0.11);
+            });
+        }
+        const _origCreateRouletteCardElement = createRouletteCardElement;
+        createRouletteCardElement = function (item) {
+            const el = _origCreateRouletteCardElement.apply(this, arguments);
+            try {
+                if (item.isSecretPhoto) addStripes(el, '99,102,241', 0.12);
+                else if (item.isSecretVideo) addStripes(el, '244,63,94', 0.12);
+                else if (item.isArchiveFact) addStripes(el, '34,211,238', 0.11);
+            } catch (_e) {}
+            return el;
+        };
+        const _origRenderArchiveFacts = renderArchiveFacts;
+        renderArchiveFacts = function () {
+            _origRenderArchiveFacts.apply(this, arguments);
+            try { document.querySelectorAll('#archive-facts-list .fact-card:not(.fact-locked)').forEach(c => { if (!c.querySelector('.guest-stripes')) addStripes(c, '34,211,238', 0.09); }); } catch (_e) {}
+        };
+
+        // карточка выпадения: джеффрики — янтарный стиль как в рулетке, Лолита Э. — бирюзовый
+        const COIN_CARD_BG = 'radial-gradient(circle at 50% 30%, rgba(251,191,36,0.30), transparent 62%), linear-gradient(160deg, #4d2c14, #2c1a10 62%, #1c1209)';
+        const LOLITA_CARD_BG = 'radial-gradient(circle at 50% 30%, rgba(45,212,191,0.30), transparent 62%), linear-gradient(160deg, #0b4a4f, #08303a 62%, #061c24)';
+        function styleRewardCurrencyCard(item) {
+            const c = document.getElementById('reward-card-container');
+            const b = document.getElementById('reward-badge');
+            if (!c || !b) return;
+            c.style.background = ''; c.style.boxShadow = ''; c.style.borderColor = '';
+            b.style.background = ''; b.style.borderColor = ''; b.style.color = '';
+            if (item.isCoin) {
+                c.style.background = COIN_CARD_BG;
+                c.style.boxShadow = 'inset 0 0 18px rgba(251,146,60,0.28), 0 0 22px rgba(251,146,60,0.4)';
+            } else if (item.isLolita) {
+                c.style.background = LOLITA_CARD_BG; c.style.borderColor = '#2dd4bf';
+                c.style.boxShadow = 'inset 0 0 18px rgba(45,212,191,0.28), 0 0 22px rgba(45,212,191,0.42)';
+                b.style.background = 'rgba(20,184,166,0.2)'; b.style.borderColor = '#2dd4bf'; b.style.color = '#5eead4';
+            }
+        }
+
         // ----- эффект 50 повторок (повторка = дубль: копий в инвентаре минус первая) -----
         const DUP_TARGET = 50;
+        function dupTarget(id) { return id === 'g12' ? 25 : DUP_TARGET; }
         function dupIsGuest(item) { return !!(item && item.id && /^g\d+$/.test(item.id)); }
         function dupCount(id) { return Math.max(0, ((gameState.inventory && gameState.inventory[id]) || 0) - 1); }
         function dupUnlocked(id) { return !!(gameState.dupEffectUnlocked && gameState.dupEffectUnlocked[id]); }
@@ -6440,38 +6612,41 @@
             if (!gameState.dupEffectUnlocked) gameState.dupEffectUnlocked = {};
             ITEMS_DB.forEach(item => {
                 if (!dupIsGuest(item) || dupUnlocked(item.id)) return;
-                if (dupCount(item.id) >= DUP_TARGET) {
+                if (dupCount(item.id) >= dupTarget(item.id)) {
                     gameState.dupEffectUnlocked[item.id] = true;
-                    if (!silent) { try { showToast(archT().dupToast(currentLang === 'en' ? item.enName : item.ruName), 4200); } catch (e) {} }
+                    if (!silent) { try { showToast(archT().dupToast(currentLang === 'en' ? item.enName : item.ruName).replace('50/50', dupTarget(item.id) + '/' + dupTarget(item.id)), 4200); } catch (e) {} }
                 }
             });
         }
         function dupProgressHtml(item) {
             const T = archT();
-            if (dupUnlocked(item.id)) return `<span class="dup50-badge">${T.dupOpen}</span>`;
-            const n = Math.min(DUP_TARGET, dupCount(item.id));
-            return `<div class="dup50-prog"><div class="dup50-bar"><i style="width:${(n / DUP_TARGET) * 100}%"></i></div><span>${T.dupWord} ${n}/${DUP_TARGET}</span></div>`;
+            const tg = dupTarget(item.id);
+            if (dupUnlocked(item.id)) return `<span class="dup50-badge">${T.dupOpen.replace('50/50', tg + '/' + tg)}</span>`;
+            const n = Math.min(tg, dupCount(item.id));
+            return `<div class="dup50-prog"><div class="dup50-bar"><i style="width:${(n / tg) * 100}%"></i></div><span>${T.dupWord} ${n}/${tg}</span></div>`;
         }
         function dupDecorate(card, item) {
             if (!dupIsGuest(item) || (gameState.inventory[item.id] || 0) <= 0) return;
-            if (dupUnlocked(item.id)) card.classList.add('dup50-card');
+            if (dupUnlocked(item.id)) { card.classList.add('dup50-card'); if (item.id === 'g12') card.classList.add('dup-gold'); }
         }
         function dupClearModal(container) {
             if (!container) return;
-            container.classList.remove('dup50-card');
+            container.classList.remove('dup50-card', 'dup-gold');
             container.querySelectorAll('.dup50-prog, .dup50-badge').forEach(e => e.remove());
         }
         function dupDecorateModal(container, item, anchor) {
             dupClearModal(container);
             if (!container || !dupIsGuest(item) || (gameState.inventory[item.id] || 0) <= 0) return;
-            if (dupUnlocked(item.id)) container.classList.add('dup50-card');
+            if (dupUnlocked(item.id)) { container.classList.add('dup50-card'); if (item.id === 'g12') container.classList.add('dup-gold'); }
             const html = dupProgressHtml(item);
             if (anchor) anchor.insertAdjacentHTML('afterend', html); else container.insertAdjacentHTML('beforeend', html);
         }
         const _origShowRewardModal = showRewardModal;
         showRewardModal = function (item, isNewGuest) {
             dupClearModal(document.getElementById('reward-card-container'));
+            try { styleRewardCurrencyCard({}); } catch (e) {}
             _origShowRewardModal.apply(this, arguments);
+            try { styleRewardCurrencyCard(item); } catch (e) {}
             try { dupDecorateModal(document.getElementById('reward-card-container'), item, document.getElementById('duplicate-info')); } catch (e) {}
         };
         const _origOpenDetailModal = openDetailModal;
@@ -6485,7 +6660,7 @@
         // =====================================================================
         // Фон из ивентовых фото, Трек 3, остановка музыки при смене слота, автоперевод остатков RU -> EN
         // =====================================================================
-        const EVENT_BG_MAP = { winter: [4, 5, 6, 7, 9] };
+        const EVENT_BG_MAP = { winter: [4, 5, 6, 7, 9, 10] };
         function applyEventBg() {
             const b = document.body;
             b.classList.remove('event-bg');
@@ -6636,7 +6811,7 @@
         // =====================================================================
         const EVENTS_DEF = [
             { id: 'winter', icon: '❄️', ruName: 'Зимний Архив', enName: 'Winter Archive',
-              startM: 12, startD: 25, endM: 1, endD: 5, photoCount: 9, photoPrefix: 'images/winter_',
+              startM: 12, startD: 25, endM: 1, endD: 5, photoCount: 10, photoPrefix: 'images/winter_',
               drops: { legendary: 0.05, boeing: 0.1 }, trackDrops: { legendary: 0.07, boeing: 0.1 } },
             { id: 'birthday', icon: '🎂', ruName: 'День Рождения', enName: 'Birthday',
               startM: 1, startD: 18, endM: 1, endD: 22, photoCount: 5, photoPrefix: 'images/birthday_',
@@ -6655,7 +6830,7 @@
                 d: 'д.', h: 'ч.', m: 'мин.', locked: 'Фото закрыто', lockedHint: 'Выбейте его во время ивента',
                 track3: 'Трек 3', trackOwned: 'получен ✅', trackNot: 'ещё не выбит', trackReward: 'Лимитированный трек! Включить можно в ⚙️ Настройках.',
                 progress: 'Прогресс:', unknown: '???', photoWord: 'Фото', viewerHint: 'Нажми на открытое фото, чтобы рассмотреть его.',
-                rewardWinter: 'Награда за все 9 фото + Трек 3: тайное видео!', rewardNone: 'Собери все фото ивента, пока открыто окно.',
+                rewardWinter: 'Награда за все 10 фото + Трек 3: тайное видео!', rewardNone: 'Собери все фото ивента, пока открыто окно.',
                 trackLine: 'Трек 3', rClaim: '🎁 Забрать видео-награду', rWatch: '▶ Смотреть видео-награду', rDone: 'Награда получена ✅ (тайное видео)',
                 rReady: '🎁 Зимний Архив собран полностью! Забери тайное видео в окне ивента.', rTitle: '🎁 Награда: тайное видео', rCaption: 'Награда за полный сбор «Зимнего Архива»',
                 rMissing: 'Видео не найдено: положи файл videos/winter_reward.mp4',
@@ -6674,7 +6849,7 @@
                 d: 'd', h: 'h', m: 'min', locked: 'Photo locked', lockedHint: 'Drop it during the event',
                 track3: 'Track 3', trackOwned: 'unlocked ✅', trackNot: 'not found yet', trackReward: 'Limited track! Enable it in ⚙️ Settings.',
                 progress: 'Progress:', unknown: '???', photoWord: 'Photo', viewerHint: 'Tap an unlocked photo to view it.',
-                rewardWinter: 'Reward for all 9 photos + Track 3: a secret video!', rewardNone: 'Collect all event photos while the window is open.',
+                rewardWinter: 'Reward for all 10 photos + Track 3: a secret video!', rewardNone: 'Collect all event photos while the window is open.',
                 trackLine: 'Track 3', rClaim: '🎁 Claim video reward', rWatch: '▶ Watch video reward', rDone: 'Reward claimed ✅ (secret video)',
                 rReady: '🎁 Winter Archive fully collected! Claim your secret video in the event window.', rTitle: '🎁 Reward: secret video', rCaption: 'Reward for completing the "Winter Archive"',
                 rMissing: 'Video not found: put the file at videos/winter_reward.mp4',
