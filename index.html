@@ -4341,6 +4341,7 @@
                     <div class="text-[9px] font-bold text-purple-400 line-clamp-1">${isUnlocked ? getItemRole(item) : 'Locked'}</div>
                     <div class="text-[9px] text-slate-400 line-clamp-2 mt-1">${isUnlocked ? getItemDesc(item) : ''}</div>`;
                 try { dupDecorate(card, item); } catch (_e) {}
+                card.dataset.gid = item.id;
                 grid.appendChild(card);
             });
         }
@@ -6624,6 +6625,74 @@
                 b.style.background = 'rgba(20,184,166,0.2)'; b.style.borderColor = '#2dd4bf'; b.style.color = '#5eead4';
             }
         }
+
+        // =====================================================================
+        // Новые гости: открываются с 20 декабря 2026 (по дате устройства); до этого — заглушки с обратным отсчётом
+        // =====================================================================
+        const NEW_GUESTS_RELEASE = new Date(2026, 11, 20, 0, 0, 0, 0).getTime();
+        const NEW_GUESTS = [
+            { id: 'g35', ruName: "Сара Келлен", enName: "Sarah Kellen", ruRole: "Личная ассистентка", enRole: "Personal Assistant", rarity: 'superrare', avatar: '🗓️',
+              ruDesc: "Личная ассистентка Эпштейна: вела графики, координировала перелёты и встречи в резиденциях.",
+              enDesc: "Epstein's personal assistant who managed schedules and coordinated flights and meetings at his residences.", photo: 'images/sarah_kellen.jpg' },
+            { id: 'g36', ruName: "Марк Эпштейн", enName: "Mark Epstein", ruRole: "Младший брат Эпштейна", enRole: "Epstein's Younger Brother", rarity: 'epic', avatar: '👔',
+              ruDesc: "Младший брат Эпштейна, оспаривает версию самоубийства старшего брата в тюрьме.",
+              enDesc: "Epstein's younger brother, who disputes the official suicide ruling in his older brother's prison death.", photo: 'images/mark_epstein.jpg' },
+            { id: 'g37', ruName: "Мирослав Лайчак", enName: "Miroslav Lajčák", ruRole: "Словацкий дипломат", enRole: "Slovak Diplomat", rarity: 'superrare', avatar: '🌐',
+              ruDesc: "Словацкий дипломат: были связи и встречи с Эпштейном.",
+              enDesc: "Slovak diplomat who had contacts and meetings with Epstein.", photo: 'images/miroslav_lajcak.jpg' }
+        ];
+        function newGuestsReleased() { return new Date().getTime() >= NEW_GUESTS_RELEASE; }
+        // после релиза гости добавляются в ITEMS_DB, поэтому попадают в пулы дропа по шансам своей редкости, в счётчики и коллекцию
+        function releaseNewGuests() {
+            if (!newGuestsReleased()) return false;
+            let added = false;
+            // позиции: Сара Келлен и Мирослав Лайчак — сразу после Вуди Аллена (g34), Марк Эпштейн — сразу после Ларри Визоски (g33)
+            const place = [['g35', 'g34'], ['g37', 'g35'], ['g36', 'g33']];
+            place.forEach(([id, afterId]) => {
+                if (ITEMS_DB.some(x => x.id === id)) return;
+                const g = NEW_GUESTS.find(x => x.id === id);
+                const at = ITEMS_DB.findIndex(x => x.id === afterId);
+                if (at >= 0) ITEMS_DB.splice(at + 1, 0, g); else ITEMS_DB.push(g);
+                added = true;
+            });
+            return added;
+        }
+        function newGuestCountdownText() {
+            const ms = Math.max(0, NEW_GUESTS_RELEASE - new Date().getTime());
+            const mins = Math.floor(ms / 60000), d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+            return currentLang === 'en' ? `⏳ Unlocks Dec 20 · in ${d}d ${h}h ${m}m` : `⏳ Откроется 20 декабря · через ${d} д. ${h} ч. ${m} мин.`;
+        }
+        function appendNewGuestPlaceholders() {
+            const grid = document.getElementById('collection-grid');
+            if (!grid || newGuestsReleased()) return;
+            NEW_GUESTS.forEach(g => {
+                if (currentFilter !== 'all' && g.rarity !== currentFilter) return;
+                const rarityInfo = RARITIES[g.rarity];
+                const card = document.createElement('div');
+                card.className = `card-bg-pattern border-2 ${rarityInfo.color} rounded-2xl p-3 flex flex-col items-center text-center relative overflow-hidden shadow-lg`;
+                card.style.opacity = '0.72'; card.style.filter = 'brightness(0.78) saturate(0.85)';
+                card.dataset.gid = g.id;
+                card.innerHTML = `
+                    <div class="absolute top-2 left-2 text-[8px] font-black uppercase px-2 py-0.5 rounded ${rarityInfo.color}">${getRarityName(g.rarity).split(' ')[0]}</div>
+                    <div class="w-full h-28 rounded-xl bg-slate-950 border border-slate-800 my-2 flex items-center justify-center relative overflow-hidden"><span class="text-4xl text-slate-600">🔒</span></div>
+                    <div class="text-xs font-black text-white line-clamp-1 mt-1">???</div>
+                    <div class="text-[9px] font-bold text-purple-400 line-clamp-1">${currentLang === 'en' ? 'Locked' : 'Закрыто'}</div>
+                    <div class="ng-countdown text-[9px] font-bold text-cyan-300 mt-1">${newGuestCountdownText()}</div>`;
+                const anchorId = { g35: 'g34', g37: 'g35', g36: 'g33' }[g.id];
+                const anchor = anchorId ? grid.querySelector(`[data-gid="${anchorId}"]`) : null;
+                if (anchor) anchor.insertAdjacentElement('afterend', card); else grid.appendChild(card);
+            });
+        }
+        const _origRenderCollection = renderCollection;
+        renderCollection = function () { _origRenderCollection.apply(this, arguments); try { appendNewGuestPlaceholders(); } catch (_e) {} };
+        releaseNewGuests();
+        setInterval(() => {
+            try {
+                if (releaseNewGuests()) { try { updateUI(); } catch (_e) {} renderCollection(); }
+                else if (!newGuestsReleased()) document.querySelectorAll('.ng-countdown').forEach(el => { el.innerText = newGuestCountdownText(); });
+            } catch (_e) {}
+        }, 60000);
+
 
         // ----- эффект 50 повторок (повторка = дубль: копий в инвентаре минус первая) -----
         const DUP_TARGET = 50;
