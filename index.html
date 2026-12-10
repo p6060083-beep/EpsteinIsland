@@ -3549,6 +3549,7 @@
 
         // --- COURT MINIGAME ---
         let currentCourtBet = 1000;
+        let courtRoundActive = false; // пока идёт раунд, ставка зафиксирована и не меняется
         let currentWheelRotation = 0;
         function openCourtModal() {
             playSound('click');
@@ -3559,17 +3560,25 @@
             }
             document.getElementById('court-modal').classList.remove('hidden');
             document.getElementById('court-custom-input').value = currentCourtBet;
-            document.getElementById('court-result-text').innerText = t.courtTitle;
-            document.getElementById('spin-court-btn').disabled = false;
+            if (!courtRoundActive) document.getElementById('court-result-text').innerText = t.courtTitle;
+            document.getElementById('spin-court-btn').disabled = courtRoundActive;
+            setCourtControlsLocked(courtRoundActive);
+        }
+        function setCourtControlsLocked(locked) {
+            const inp = document.getElementById('court-custom-input'); if (inp) inp.disabled = locked;
+            document.querySelectorAll('#court-modal button[onclick^="setCourtBet("]').forEach(b => { b.disabled = locked; b.style.opacity = locked ? '0.5' : ''; b.style.pointerEvents = locked ? 'none' : ''; });
         }
         function closeCourtModal() { document.getElementById('court-modal').classList.add('hidden'); }
-        function validateCourtBetInput() { const input = document.getElementById('court-custom-input'); let val = parseInt(input.value) || 1000; if (val < 1000) val = 1000; if (val > 1000000) val = 1000000; currentCourtBet = val; }
-        function setCourtBet(amount) { playSound('click'); currentCourtBet = Math.max(1000, amount); document.getElementById('court-custom-input').value = currentCourtBet; }
+        function validateCourtBetInput() { const input = document.getElementById('court-custom-input'); if (courtRoundActive) { input.value = currentCourtBet; return; } let val = parseInt(input.value) || 1000; if (val < 1000) val = 1000; if (val > 1000000) val = 1000000; currentCourtBet = val; }
+        function setCourtBet(amount) { if (courtRoundActive) return; playSound('click'); currentCourtBet = Math.max(1000, amount); document.getElementById('court-custom-input').value = currentCourtBet; }
         function spinCourtWheel() {
+            if (courtRoundActive) return;
             playSound('click'); validateCourtBetInput();
             if (currentCourtBet < 1000) { alert(currentLang === 'en' ? 'Minimum bet is 1,000 coins' : 'Минимальная ставка — 1,000 🪙'); return; }
             if (gameState.balance < currentCourtBet) { alert(TRANSLATIONS[currentLang].notEnough); return; }
-            gameState.balance -= currentCourtBet; updateUI(); saveGame();
+            const roundBet = currentCourtBet; // ставка раунда фиксируется в момент запуска
+            courtRoundActive = true; setCourtControlsLocked(true);
+            gameState.balance -= roundBet; updateUI(); saveGame();
             const btn = document.getElementById('spin-court-btn'); const resBox = document.getElementById('court-result-text'); const wheel = document.getElementById('court-wheel'); btn.disabled = true;
             resBox.innerText = currentLang === 'en' ? 'Spinning justice wheel...' : 'Правосудие вершится... Колесо вращается!';
             const rand = Math.random() * 100;
@@ -3587,14 +3596,16 @@
             wheel.style.transform = `rotate(${currentWheelRotation}deg)`;
             let soundTicks = 0;
             const soundInterval = setInterval(() => { playSound('tick'); soundTicks++; if (soundTicks > 18) clearInterval(soundInterval); }, 200);
-            setTimeout(() => { finalizeCourtTrial(outcomeType); }, 4000);
+            setTimeout(() => { finalizeCourtTrial(outcomeType, roundBet); }, 4000);
         }
-        function finalizeCourtTrial(outcomeType) {
+        function finalizeCourtTrial(outcomeType, roundBet) {
+            const bet = (typeof roundBet === 'number' && roundBet > 0) ? roundBet : currentCourtBet;
+            courtRoundActive = false; setCourtControlsLocked(false);
             const btn = document.getElementById('spin-court-btn'); btn.disabled = false; const resBox = document.getElementById('court-result-text');
-            if (outcomeType === 'sensational') { const winAmt = Math.floor(currentCourtBet * 2.0); gameState.balance += winAmt; gameState.courtWinCount = (gameState.courtWinCount || 0) + 1; playSound('win'); resBox.innerHTML = `<span class="text-sky-400 font-bold text-sm">🎉 «Сенсация (+2x)»! ${currentLang === 'en' ? 'Won' : 'Вы выиграли'} ${winAmt.toLocaleString()} 🪙!</span>`; }
-            else if (outcomeType === 'acquitted') { const winAmt = Math.floor(currentCourtBet * 1.4); gameState.balance += winAmt; gameState.courtWinCount = (gameState.courtWinCount || 0) + 1; playSound('win'); resBox.innerHTML = `<span class="text-sky-400 font-bold text-sm">⚖️ «Оправдан (+1.4x)»! ${currentLang === 'en' ? 'Won' : 'Вы выиграли'} ${winAmt.toLocaleString()} 🪙!</span>`; }
-            else if (outcomeType === 'bribe') { const lossAmt = Math.floor(currentCourtBet * 0.7); gameState.balance += (currentCourtBet - lossAmt); playSound('miss'); resBox.innerHTML = `<span class="text-red-500 font-bold text-sm">💸 «Взятка (-70%)»! ${currentLang === 'en' ? 'Lost 70% of bet' : 'Потеряно 70% ставки'} (${lossAmt.toLocaleString()} 🪙).</span>`; }
-            else { playSound('miss'); resBox.innerHTML = `<span class="text-red-600 font-bold text-sm">🚨 «Уголовный срок (-100%)»! ${currentLang === 'en' ? 'Lost entire bet' : 'Потеряна вся ставка'} (${currentCourtBet.toLocaleString()} 🪙).</span>`; }
+            if (outcomeType === 'sensational') { const winAmt = Math.floor(bet * 2.0); gameState.balance += winAmt; gameState.courtWinCount = (gameState.courtWinCount || 0) + 1; playSound('win'); resBox.innerHTML = `<span class="text-sky-400 font-bold text-sm">🎉 «Сенсация (+2x)»! ${currentLang === 'en' ? 'Won' : 'Вы выиграли'} ${winAmt.toLocaleString()} 🪙!</span>`; }
+            else if (outcomeType === 'acquitted') { const winAmt = Math.floor(bet * 1.4); gameState.balance += winAmt; gameState.courtWinCount = (gameState.courtWinCount || 0) + 1; playSound('win'); resBox.innerHTML = `<span class="text-sky-400 font-bold text-sm">⚖️ «Оправдан (+1.4x)»! ${currentLang === 'en' ? 'Won' : 'Вы выиграли'} ${winAmt.toLocaleString()} 🪙!</span>`; }
+            else if (outcomeType === 'bribe') { const lossAmt = Math.floor(bet * 0.7); gameState.balance += (bet - lossAmt); playSound('miss'); resBox.innerHTML = `<span class="text-red-500 font-bold text-sm">💸 «Взятка (-70%)»! ${currentLang === 'en' ? 'Lost 70% of bet' : 'Потеряно 70% ставки'} (${lossAmt.toLocaleString()} 🪙).</span>`; }
+            else { playSound('miss'); resBox.innerHTML = `<span class="text-red-600 font-bold text-sm">🚨 «Уголовный срок (-100%)»! ${currentLang === 'en' ? 'Lost entire bet' : 'Потеряна вся ставка'} (${bet.toLocaleString()} 🪙).</span>`; }
 
             if (outcomeType === 'sensational' || outcomeType === 'acquitted') {
                 gameState.courtWinStreak = (gameState.courtWinStreak || 0) + 1;
@@ -6745,7 +6756,10 @@
               enDesc: "Epstein's younger brother, who disputes the official suicide ruling in his older brother's prison death.", photo: 'images/mark_epstein.jpg' },
             { id: 'g37', ruName: "Мирослав Лайчак", enName: "Miroslav Lajčák", ruRole: "Словацкий дипломат", enRole: "Slovak Diplomat", rarity: 'superrare', avatar: '🌐',
               ruDesc: "Словацкий дипломат: были связи и встречи с Эпштейном.",
-              enDesc: "Slovak diplomat who had contacts and meetings with Epstein.", photo: 'images/miroslav_lajcak.jpg' }
+              enDesc: "Slovak diplomat who had contacts and meetings with Epstein.", photo: 'images/miroslav_lajcak.jpg' },
+            { id: 'g38', ruName: "Марвин Минский", enName: "Marvin Minsky", ruRole: "Пионер искусственного интеллекта", enRole: "AI Pioneer", rarity: 'epic', avatar: '🧠',
+              ruDesc: "Один из основателей исследований искусственного интеллекта, профессор MIT. Участвовал в научных встречах, которые финансировал Эпштейн; его имя фигурирует в материалах дела.",
+              enDesc: "A founding figure of artificial intelligence research and an MIT professor. He took part in science gatherings funded by Epstein; his name appears in case materials.", photo: 'images/marvin_minsky.jpg' }
         ];
         function newGuestsReleased() { return new Date().getTime() >= NEW_GUESTS_RELEASE; }
         // после релиза гости добавляются в ITEMS_DB, поэтому попадают в пулы дропа по шансам своей редкости, в счётчики и коллекцию
@@ -6753,7 +6767,7 @@
             if (!newGuestsReleased()) return false;
             let added = false;
             // позиции: Сара Келлен и Мирослав Лайчак — сразу после Вуди Аллена (g34), Марк Эпштейн — сразу после Ларри Визоски (g33)
-            const place = [['g35', 'g34'], ['g37', 'g35'], ['g36', 'g33']];
+            const place = [['g35', 'g34'], ['g37', 'g35'], ['g36', 'g33'], ['g38', 'g36']];
             place.forEach(([id, afterId]) => {
                 if (ITEMS_DB.some(x => x.id === id)) return;
                 const g = NEW_GUESTS.find(x => x.id === id);
@@ -6784,7 +6798,7 @@
                     <div class="text-xs font-black text-white line-clamp-1 mt-1">???</div>
                     <div class="text-[9px] font-bold text-purple-400 line-clamp-1">${currentLang === 'en' ? 'Locked' : 'Закрыто'}</div>
                     <div class="ng-countdown text-[9px] font-bold text-cyan-300 mt-1">${newGuestCountdownText()}</div>`;
-                const anchorId = { g35: 'g34', g37: 'g35', g36: 'g33' }[g.id];
+                const anchorId = { g35: 'g34', g37: 'g35', g36: 'g33', g38: 'g36' }[g.id];
                 const anchor = anchorId ? grid.querySelector(`[data-gid="${anchorId}"]`) : null;
                 if (anchor) anchor.insertAdjacentElement('afterend', card); else grid.appendChild(card);
             });
