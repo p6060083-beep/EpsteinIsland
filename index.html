@@ -2338,6 +2338,21 @@
             alert(currentLang === 'en' ? 'Track 2 purchased! Controls are in ⚙️ Settings.' : 'Трек 2 куплен! Управление находится в ⚙️ Настройках.');
         }
 
+        // состояние кнопки «Золотой Самолет (Лолита)» всегда считается по флагу текущего слота
+        function updateGoldPlaneButton() {
+            const btn = document.getElementById('btn-buy-gold-plane');
+            if (!btn) return;
+            if (gameState && gameState.lolitaGoldPlane) {
+                btn.innerText = currentLang === 'en' ? 'Equipped ✅' : 'Одет ✅';
+                btn.className = 'w-full py-2 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold text-xs uppercase rounded-xl border border-emerald-500/50';
+                btn.disabled = true;
+            } else {
+                btn.innerText = currentLang === 'en' ? 'Buy (10 ✈️)' : 'Купить (10 ✈️)';
+                btn.className = 'w-full py-2 bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-black text-xs uppercase rounded-xl btn-bounce';
+                btn.disabled = false;
+            }
+        }
+
         function buyGoldPlane() {
             playSound('click');
             const t = TRANSLATIONS[currentLang];
@@ -2352,12 +2367,7 @@
             gameState.lolitaGoldPlane = true;
             playSound('win');
             
-            const btn = document.getElementById('btn-buy-gold-plane');
-            if (btn) {
-                btn.innerText = currentLang === 'en' ? 'Equipped ✅' : 'Одет ✅';
-                btn.className = 'w-full py-2 bg-emerald-600 text-slate-950 font-black text-xs uppercase rounded-xl border border-emerald-400';
-                btn.disabled = true;
-            }
+            updateGoldPlaneButton();
             
             updateUI();
             saveGame();
@@ -2752,11 +2762,10 @@
         function loadGame() {
             try { stopAllBgTracks(); } catch (_e) {}
             gameState = createDefaultState();
-            const manifestRaw = localStorage.getItem('epstein_collector_manifest');
-            if (manifestRaw) { try { savesManifest = JSON.parse(manifestRaw); } catch(e) {} }
+            savesManifest = readManifestSafe(savesManifest);
             currentSlotId = savesManifest.currentSlot || 'slot_1';
-            const savedStateRaw = localStorage.getItem(`epstein_collector_save_${currentSlotId}`);
-            if (savedStateRaw) { try { gameState = { ...createDefaultState(), ...JSON.parse(savedStateRaw) }; } catch(e) {} }
+            const _loadedSlot = readSlotSafe(currentSlotId);
+            if (_loadedSlot) { gameState = { ...createDefaultState(), ..._loadedSlot }; }
             
             if (!gameState.ownedThemes) gameState.ownedThemes = ['default'];
             if (!gameState.currentTheme) gameState.currentTheme = 'default';
@@ -2853,6 +2862,7 @@
                 audioTrack2.loop = gameState.track2Loop;
                 if (gameState.track2Playing) audioTrack2.play().catch(e=>console.log(e));
             }
+            saveSystemReady = true;
             try { updateTrack3UI(); } catch (_e) {}
             const audioTrack3 = document.getElementById('track3-audio');
             if (audioTrack3) {
@@ -2865,11 +2875,11 @@
             gameState.lang = currentLang;
             try { eventsTouchClock(); } catch (_e) {}
             try { photos3VideoCheck(); dupCheckUnlocks(false); eventsRewardCheck(); secretVideosBonusCheck(); } catch (_e) {}
-            localStorage.setItem(`epstein_collector_save_${currentSlotId}`, JSON.stringify(gameState));
+            writeSlotSafe(currentSlotId, gameState);
             if (!savesManifest.slots[currentSlotId]) savesManifest.slots[currentSlotId] = { name: `Slot ${Object.keys(savesManifest.slots).length + 1}`, updatedAt: Date.now() };
             savesManifest.slots[currentSlotId].updatedAt = Date.now();
             savesManifest.currentSlot = currentSlotId;
-            localStorage.setItem('epstein_collector_manifest', JSON.stringify(savesManifest));
+            writeManifestSafe();
         }
 
         function openSavesModal() { playSound('click'); renderSavesSlots(); document.getElementById('saves-modal').classList.remove('hidden'); }
@@ -2941,7 +2951,7 @@
             renderSavesSlots(); 
         }
         
-        function deleteSaveSlot(slotKey) { playSound('click'); if (confirm(currentLang === 'en' ? 'Delete this save slot?' : 'Удалить этот слот сохранения?')) { localStorage.removeItem(`epstein_collector_save_${slotKey}`); delete savesManifest.slots[slotKey]; localStorage.setItem('epstein_collector_manifest', JSON.stringify(savesManifest)); renderSavesSlots(); } }
+        function deleteSaveSlot(slotKey) { playSound('click'); if (confirm(currentLang === 'en' ? 'Delete this save slot?' : 'Удалить этот слот сохранения?')) { localStorage.removeItem(`epstein_collector_save_${slotKey}`); localStorage.removeItem(`epstein_collector_save_${slotKey}__bak`); delete savesManifest.slots[slotKey]; localStorage.setItem('epstein_collector_manifest', JSON.stringify(savesManifest)); renderSavesSlots(); } }
 
         function applyLanguageUI() {
             const t = TRANSLATIONS[currentLang];
@@ -3616,7 +3626,7 @@
             playSound('click');
             const t = TRANSLATIONS[currentLang];
             if (confirm(t.resetConfirm)) {
-                gameState = createDefaultState(); saveGame(); applyTheme('default'); initQuests(); updateUI(); renderInvestigationsTab(); updateIslandMapUI(); closeSettingsModal();
+                try { localStorage.removeItem(`epstein_collector_save_${currentSlotId}__bak`); } catch (_e) {} gameState = createDefaultState(); saveGame(); applyTheme('default'); initQuests(); updateUI(); renderInvestigationsTab(); updateIslandMapUI(); closeSettingsModal();
             }
         }
         function switchTab(tabName) {
@@ -6317,6 +6327,7 @@
             updatePhotos3VideoUI();
             try { updateFactsVideoUI(); } catch (_e) {}
             try { updateSecretVideosBonusUI(); } catch (_e) {}
+            try { updateGoldPlaneButton(); } catch (_e) {}
         }
 
         const PHOTOS3_VIDEO_SRC = 'videos/photos3_reward.mp4';
@@ -6468,6 +6479,101 @@
             delete bgDuckState.keys[key];
             bgDuckAnimate(320);
         }
+
+        // =====================================================================
+        // Надёжное сохранение: резервная копия слота, проверка целостности, сохранение при сворачивании/закрытии
+        // =====================================================================
+        let saveSystemReady = false;
+        const SAVE_PREFIX = 'epstein_collector_save_';
+        const MANIFEST_KEY = 'epstein_collector_manifest';
+        function slotLooksValid(o) { return !!o && typeof o === 'object' && !Array.isArray(o) && typeof o.balance === 'number' && !!o.inventory && typeof o.inventory === 'object'; }
+        function slotScore(o) {
+            if (!slotLooksValid(o)) return -1;
+            let s = 0;
+            try { Object.keys(o.inventory).forEach(k => { s += Number(o.inventory[k]) || 0; }); } catch (e) {}
+            ['foundSecretPhotos', 'foundSecretPhotos2', 'foundSecretPhotos3', 'foundSecretVideos', 'foundArchiveFacts'].forEach(k => { if (Array.isArray(o[k])) s += o[k].length; });
+            return s;
+        }
+        function parseJsonSafe(raw) { if (!raw) return null; try { return JSON.parse(raw); } catch (e) { return null; } }
+        function readSlotSafe(slotId) {
+            const key = SAVE_PREFIX + slotId;
+            let mainRaw = null, bakRaw = null;
+            try { mainRaw = localStorage.getItem(key); bakRaw = localStorage.getItem(key + '__bak'); } catch (e) {}
+            const main = parseJsonSafe(mainRaw), bak = parseJsonSafe(bakRaw);
+            const mainOk = slotLooksValid(main), bakOk = slotLooksValid(bak);
+            // повреждённый (не пустой) основной ключ не затираем молча: откладываем копию в сторону
+            if (mainRaw && !mainOk) { try { localStorage.setItem(key + '__corrupt', mainRaw); } catch (e) {} }
+            if (mainOk && bakOk && slotScore(main) < slotScore(bak) * 0.5 && slotScore(bak) >= 20) {
+                try { showToast(currentLang === 'en' ? '⚠️ Save looked incomplete — restored from backup.' : '⚠️ Сохранение выглядело неполным — восстановлено из резервной копии.', 5000); } catch (e) {}
+                try { localStorage.setItem(key, bakRaw); } catch (e) {}
+                return bak;
+            }
+            if (mainOk) return main;
+            if (bakOk) {
+                try { localStorage.setItem(key, bakRaw); } catch (e) {}
+                try { showToast(currentLang === 'en' ? '⚠️ Save was damaged — restored from backup.' : '⚠️ Сохранение повреждено — восстановлено из резервной копии.', 5000); } catch (e) {}
+                return bak;
+            }
+            return null;
+        }
+        function writeSlotSafe(slotId, state) {
+            if (!saveSystemReady) return; // не перезаписываем слот до завершения загрузки (защита от затирания дефолтным состоянием)
+            const key = SAVE_PREFIX + slotId;
+            let json;
+            try { json = JSON.stringify(state); } catch (e) { return; }
+            // резервная копия: предыдущее валидное состояние, не чаще раза в 60 сек и только если прогресс не меньше уже сохранённой копии
+            try {
+                const prevRaw = localStorage.getItem(key);
+                const prev = parseJsonSafe(prevRaw);
+                if (slotLooksValid(prev)) {
+                    const last = Number(localStorage.getItem(key + '__bakAt') || 0);
+                    const bak = parseJsonSafe(localStorage.getItem(key + '__bak'));
+                    if (Date.now() - last > 60000 && slotScore(prev) >= slotScore(bak)) {
+                        localStorage.setItem(key + '__bak', prevRaw);
+                        localStorage.setItem(key + '__bakAt', String(Date.now()));
+                    }
+                }
+            } catch (e) {}
+            try { localStorage.setItem(key, json); } catch (e) { console.warn('Не удалось сохранить слот', e); }
+        }
+        function writeManifestSafe() {
+            try {
+                const json = JSON.stringify(savesManifest);
+                localStorage.setItem(MANIFEST_KEY, json);
+                localStorage.setItem(MANIFEST_KEY + '__bak', json);
+            } catch (e) { console.warn('Не удалось сохранить манифест', e); }
+        }
+        function readManifestSafe(current) {
+            const ok = (m) => m && typeof m === 'object' && m.slots && typeof m.slots === 'object' && Object.keys(m.slots).length > 0;
+            let m = null;
+            try { m = parseJsonSafe(localStorage.getItem(MANIFEST_KEY)); } catch (e) {}
+            if (ok(m)) return m;
+            let b = null;
+            try { b = parseJsonSafe(localStorage.getItem(MANIFEST_KEY + '__bak')); } catch (e) {}
+            if (ok(b)) return b;
+            // манифест потерян, но слоты на месте — собираем список заново
+            try {
+                const slots = {};
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.indexOf(SAVE_PREFIX) === 0 && !/__/.test(k)) {
+                        const id = k.slice(SAVE_PREFIX.length);
+                        slots[id] = { name: id === 'slot_1' ? 'Основное сохранение' : `Slot ${Object.keys(slots).length + 1}`, updatedAt: Date.now() };
+                    }
+                }
+                if (Object.keys(slots).length) return { currentSlot: slots['slot_1'] ? 'slot_1' : Object.keys(slots)[0], slots };
+            } catch (e) {}
+            return current;
+        }
+        // сохраняем при сворачивании/закрытии вкладки и периодически (на телефонах вкладки часто выгружаются)
+        function flushSave() { try { if (saveSystemReady && gameState) saveGame(); } catch (e) {} }
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+        window.addEventListener('pagehide', flushSave);
+        window.addEventListener('beforeunload', flushSave);
+        setInterval(flushSave, 30000);
+        // просим браузер не очищать данные сайта при нехватке памяти
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
 
         // =====================================================================
         // Бонусное видео за все тайные видео + подсветка новых тайных фото/видео
