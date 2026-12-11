@@ -365,6 +365,20 @@
         .secret-new { border-color: #67e8f9 !important; animation: secretNewPulse 1.8s ease-in-out infinite; }
         .secret-new::before { content: attr(data-new-label); position: absolute; top: 4px; left: 4px; z-index: 12; background: linear-gradient(90deg, #06b6d4, #8b5cf6); color: #fff; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 999px; letter-spacing: 0.06em; pointer-events: none; }
         @keyframes secretNewPulse { 0%, 100% { box-shadow: 0 0 6px rgba(103,232,249,0.4); } 50% { box-shadow: 0 0 16px rgba(103,232,249,0.85); } }
+        /* --- Тайный Документ 3 --- */
+        .doc3-roulette-card { border-color: #fb7185; background: radial-gradient(circle at 50% 28%, rgba(244,63,94,0.32), transparent 62%), linear-gradient(160deg, #3b0d1c, #1f0a14 65%, #12060c); box-shadow: inset 0 0 12px rgba(244,63,94,0.28), 0 0 14px rgba(244,63,94,0.55); animation: doc3Pulse 2.2s ease-in-out infinite; }
+        @keyframes doc3Pulse { 0%, 100% { box-shadow: inset 0 0 12px rgba(244,63,94,0.28), 0 0 10px rgba(244,63,94,0.4); } 50% { box-shadow: inset 0 0 16px rgba(251,113,133,0.38), 0 0 20px rgba(244,63,94,0.75); } }
+        @media (prefers-reduced-motion: reduce) { .doc3-roulette-card { animation: none; } }
+        /* --- окно шансов: внутренний скролл, компактные строки --- */
+        .drop-rates-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scroll-behavior: smooth; padding-right: 2px; }
+        #drop-rates-modal > div { max-height: calc(100vh - 1.5rem); max-height: calc(100dvh - 1.5rem); }
+        .drop-rates-scroll > * { padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; }
+        /* --- зимний вид (с 20 декабря): аватарки гостей и Тайный Документ 3 --- */
+        html.winter-season .av-card, html.winter-season #secret-doc3-card { position: relative; box-shadow: 0 0 12px rgba(125,211,252,0.45), inset 0 0 10px rgba(255,255,255,0.12); }
+        html.winter-season .av-card:not(.av-gold), html.winter-season #secret-doc3-card { border-color: rgba(186,230,253,0.8) !important; }
+        html.winter-season .av-card::after, html.winter-season #secret-doc3-card::after { content: '❄'; position: absolute; top: 4px; right: 8px; font-size: 13px; color: #e0f2fe; opacity: 0.9; text-shadow: 0 0 6px rgba(125,211,252,0.9); pointer-events: none; }
+        html.winter-season .av-card::before, html.winter-season #secret-doc3-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), rgba(186,230,253,0.9), transparent); pointer-events: none; border-radius: inherit; }
+        html.winter-season #avatars-title::after { content: ' ❄'; color: #bae6fd; text-shadow: 0 0 6px rgba(125,211,252,0.8); }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -796,6 +810,13 @@
                 </div>
             </div>
 
+            <!-- Аватарки гостей -->
+            <div id="guest-avatars-section" class="space-y-3">
+                <h3 id="avatars-title" class="text-base font-black text-fuchsia-300 uppercase tracking-wider flex items-center gap-2"><span>🖼️ АВАТАРКИ ГОСТЕЙ</span></h3>
+                <p id="avatars-req" class="hidden text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-3 rounded-xl"></p>
+                <div id="avatars-grid" class="space-y-5"></div>
+            </div>
+
             <!-- Обмен Валюты -->
             <div class="space-y-3 pt-4 border-t border-slate-800">
                 <h3 id="lbl-cat-exchange" class="text-base font-black text-sky-400 uppercase tracking-wider flex items-center gap-2"><span>✈️ Обмен Валюты (Лолита Экспресс)</span></h3>
@@ -899,7 +920,7 @@
             </div>
 
             <div class="space-y-3">
-                <h3 id="arch-blk2-title" class="max-w-6xl mx-auto text-sm sm:text-base font-black uppercase tracking-widest text-fuchsia-300 border-b border-fuchsia-500/30 pb-2">🎥 Тайные Видео и Документы</h3>
+                <h3 id="arch-blk2-title" class="max-w-6xl mx-auto text-sm sm:text-base font-black uppercase tracking-widest text-fuchsia-300 border-b border-fuchsia-500/30 pb-2">🎥 Тайные Видео, Архивные Факты и Карта Острова</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 max-w-6xl gap-6 mx-auto items-stretch">
                 <div class="card-bg-pattern border-2 border-rose-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full">
                     <div class="bg-rose-500/20 text-rose-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-rose-500/30">Раздел 5</div>
@@ -916,6 +937,27 @@
                     <p id="videos2-desc" class="text-xs text-slate-400 mb-4 flex-grow">Новые видеоматериалы по делу Эпштейна выйдут в декабре/январе.</p>
                     <button id="btn-open-secret-videos-2" onclick="openSecretVideos2Teaser()" aria-disabled="true" class="w-full py-3 bg-slate-700 text-slate-400 rounded-xl font-black text-xs uppercase tracking-wider mt-auto cursor-not-allowed">Скоро 🔒</button>
                 </div>
+                <div id="archive-facts-card" class="card-bg-pattern border-2 border-cyan-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full opacity-50">
+                    <div id="facts-card-badge" class="bg-cyan-500/20 text-cyan-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-cyan-500/30">Раздел 9</div>
+                    <div class="text-6xl my-3">📰</div>
+                    <h3 id="facts-card-title" class="text-lg font-black mb-1 text-cyan-400">Архивные Факты</h3>
+                    <p id="facts-card-desc" class="text-xs text-slate-300 mb-3 flex-grow">8 досье-заметок с датами и фото-каруселью. Выпадают из «Архива Острова» и «Частного Боинга».</p>
+                    <div id="facts-card-status" class="text-[10px] font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 rounded-lg px-2 py-1 mb-3"></div>
+                    <button id="btn-open-archive-facts" onclick="openArchiveFactsModal()" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950 mt-auto">Открыть Досье</button>
+                </div>
+                <div class="card-bg-pattern border-2 border-emerald-500/50 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full">
+                    <div class="bg-emerald-500/20 text-emerald-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-emerald-500/30">Раздел 1</div>
+                    <div class="text-6xl my-3">🗺️</div>
+                    <h3 class="text-lg font-black mb-1 text-emerald-400">Карта Острова</h3>
+                    <p id="island-card-desc" class="text-xs text-slate-300 mb-4 flex-grow">Исследуй Литл-Сент-Джеймс, собирай части острова и получай награды.</p>
+                    <button onclick="openIslandMapModal()" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950 mt-auto">Открыть Карту</button>
+                </div>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h3 id="arch-blk3-title" class="max-w-6xl mx-auto text-sm sm:text-base font-black uppercase tracking-widest text-fuchsia-300 border-b border-fuchsia-500/30 pb-2">📄 Тайные Документы</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-w-6xl gap-6 mx-auto items-stretch">
                 <div id="secret-doc-card" class="card-bg-pattern border-2 border-amber-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full opacity-50">
                     <div id="doc-card-badge" class="bg-amber-500/20 text-amber-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-amber-500/30">Раздел 7</div>
                     <div class="text-6xl my-3">📄</div>
@@ -932,26 +974,13 @@
                     <div id="doc2-card-status" class="text-[10px] font-bold text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-2 py-1 mb-3"></div>
                     <button id="btn-open-secret-doc2" onclick="openSecretDoc2Modal()" class="w-full py-3 bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-white mt-auto">Открыть Документ 2</button>
                 </div>
-                </div>
-            </div>
-
-            <div class="space-y-3">
-                <h3 id="arch-blk3-title" class="max-w-6xl mx-auto text-sm sm:text-base font-black uppercase tracking-widest text-fuchsia-300 border-b border-fuchsia-500/30 pb-2">📰 Архивные Факты и Карта Острова</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 max-w-3xl gap-6 mx-auto items-stretch">
-                <div id="archive-facts-card" class="card-bg-pattern border-2 border-cyan-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full opacity-50">
-                    <div id="facts-card-badge" class="bg-cyan-500/20 text-cyan-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-cyan-500/30">Раздел 9</div>
-                    <div class="text-6xl my-3">📰</div>
-                    <h3 id="facts-card-title" class="text-lg font-black mb-1 text-cyan-400">Архивные Факты</h3>
-                    <p id="facts-card-desc" class="text-xs text-slate-300 mb-3 flex-grow">8 досье-заметок с датами и фото-каруселью. Выпадают из «Архива Острова» и «Частного Боинга».</p>
-                    <div id="facts-card-status" class="text-[10px] font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 rounded-lg px-2 py-1 mb-3"></div>
-                    <button id="btn-open-archive-facts" onclick="openArchiveFactsModal()" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950 mt-auto">Открыть Досье</button>
-                </div>
-                <div class="card-bg-pattern border-2 border-emerald-500/50 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full">
-                    <div class="bg-emerald-500/20 text-emerald-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-emerald-500/30">Раздел 1</div>
-                    <div class="text-6xl my-3">🗺️</div>
-                    <h3 class="text-lg font-black mb-1 text-emerald-400">Карта Острова</h3>
-                    <p id="island-card-desc" class="text-xs text-slate-300 mb-4 flex-grow">Исследуй Литл-Сент-Джеймс, собирай части острова и получай награды.</p>
-                    <button onclick="openIslandMapModal()" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950 mt-auto">Открыть Карту</button>
+                <div id="secret-doc3-card" class="card-bg-pattern border-2 border-rose-600/70 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl h-full opacity-50">
+                    <div id="doc3-card-badge" class="bg-rose-500/20 text-rose-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-rose-500/30">Раздел 11</div>
+                    <div class="text-6xl my-3">📜</div>
+                    <h3 id="doc3-card-title" class="text-lg font-black mb-1 text-rose-300">Тайный Документ 3</h3>
+                    <p id="doc3-card-desc" class="text-xs text-slate-300 mb-3 flex-grow">Рассекреченное следственное досье. Нужно найти 20 фрагментов в «Архиве Острова» и «Частном Боинге».</p>
+                    <div id="doc3-card-status" class="text-[10px] font-bold text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-2 py-1 mb-3 whitespace-pre-line"></div>
+                    <button id="btn-open-secret-doc3" onclick="openSecretDoc3Modal()" class="w-full py-3 bg-gradient-to-r from-rose-700 to-fuchsia-800 hover:from-rose-600 hover:to-fuchsia-700 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-white mt-auto">Открыть Документ 3</button>
                 </div>
                 </div>
             </div>
@@ -1281,6 +1310,25 @@
         </div>
     </div>
 
+    <div id="secret-doc3-modal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-start sm:items-center justify-center p-3 hidden overflow-y-auto">
+        <div class="bg-slate-900 border-4 border-rose-600 w-full max-w-2xl rounded-3xl p-4 sm:p-6 flex flex-col items-center relative shadow-2xl my-auto">
+            <button onclick="closeSecretDoc3Modal()" class="absolute top-3 right-3 text-slate-400 hover:text-white text-2xl font-bold p-2 z-10">✕</button>
+            <h3 id="doc3-modal-title" class="text-xl sm:text-2xl font-black text-rose-300 mb-1 uppercase text-center pr-8">📜 Тайный Документ 3</h3>
+            <p id="doc3-modal-desc" class="text-xs text-slate-400 mb-3 text-center"></p>
+            <div id="doc3-fragment-chips" class="flex flex-wrap justify-center gap-1.5 mb-4"></div>
+            <div id="doc3-sheet-wrap" class="w-full"></div>
+            <div class="w-full text-center bg-slate-950 border border-rose-500/40 rounded-2xl p-3 mt-4">
+                <p id="doc3-progress-text" class="text-sm font-bold text-slate-300">Фрагментов: 0 / 20</p>
+                <p id="doc3-reward-desc" class="text-xs text-slate-400 mt-1"></p>
+                <button id="btn-doc3-claim" onclick="claimDoc3Reward()" class="hidden mt-3 w-full py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-lg text-slate-950">🎁 Забрать награду</button>
+                <div id="doc3-video-btns" class="hidden mt-3 grid grid-cols-2 gap-2">
+                    <button id="btn-doc3-video1" onclick="playDoc3Video(1)" class="py-3 bg-gradient-to-r from-amber-400 to-orange-500 rounded-xl font-black text-xs uppercase btn-bounce text-slate-950">▶ Видео 1</button>
+                    <button id="btn-doc3-video2" onclick="playDoc3Video(2)" class="py-3 bg-gradient-to-r from-amber-400 to-orange-500 rounded-xl font-black text-xs uppercase btn-bounce text-slate-950">▶ Видео 2</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="fact-viewer-modal" class="fixed inset-0 z-[65] bg-black/95 hidden" style="z-index:65;">
         <div id="fact-viewer-stage">
             <img id="fact-viewer-img" alt="" draggable="false">
@@ -1454,12 +1502,12 @@
         </div>
     </div>
 
-    <div id="drop-rates-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-lg flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border-2 border-blue-500/50 w-full max-w-sm rounded-3xl p-6 relative flex flex-col items-center shadow-2xl">
-            <button onclick="closeDropRatesModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl font-bold p-2">✕</button>
-            <h3 id="drop-rates-title" class="text-lg font-black uppercase text-blue-300 mb-4 text-center">Шансы выпадения</h3>
-            <div id="drop-rates-content" class="w-full space-y-2 text-sm"></div>
-            <button onclick="closeDropRatesModal()" class="mt-6 w-full py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold uppercase text-xs btn-bounce text-white border border-slate-700">Закрыть</button>
+    <div id="drop-rates-modal" onclick="if (event.target === this) closeDropRatesModal()" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-lg flex items-center justify-center p-3 hidden" style="padding-top: max(0.75rem, env(safe-area-inset-top)); padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+        <div class="bg-slate-900 border-2 border-blue-500/50 w-full max-w-sm rounded-3xl p-4 sm:p-6 relative flex flex-col items-center shadow-2xl" style="max-height: 100%;">
+            <button onclick="closeDropRatesModal()" class="absolute top-2 right-2 text-slate-300 hover:text-white text-2xl font-bold p-2 z-10 bg-slate-900/90 rounded-full leading-none">✕</button>
+            <h3 id="drop-rates-title" class="text-base sm:text-lg font-black uppercase text-blue-300 mb-3 text-center pr-8 shrink-0">Шансы выпадения</h3>
+            <div id="drop-rates-content" class="drop-rates-scroll w-full space-y-1.5 text-xs sm:text-sm flex-1 min-h-0"></div>
+            <button onclick="closeDropRatesModal()" class="mt-3 w-full py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold uppercase text-xs btn-bounce text-white border border-slate-700 shrink-0">Закрыть</button>
         </div>
     </div>
 
@@ -2146,6 +2194,12 @@
                 track3Loop: true,
                 eventBgPhoto: null,
                 eventRewards: {},
+                foundDocFragments3: [],
+                doc3Unlocked: false,
+                doc3Paid: false,
+                doc3GuestGate: false,
+                secretDoc3RewardClaimed: false,
+                guestAvatars: {},
                 lolitaGoldPlane: false,
                 videoBgUnlocked: false,
                 courtWinStreak: 0,
@@ -2805,6 +2859,12 @@
             if (!Array.isArray(gameState.seenSecretVideos)) gameState.seenSecretVideos = (gameState.foundSecretVideos || []).slice();
             if (gameState.secretVideosBonusNotified === undefined) gameState.secretVideosBonusNotified = (gameState.foundSecretVideos || []).length >= 10;
             if (!gameState.eventRewards || typeof gameState.eventRewards !== 'object') gameState.eventRewards = {};
+            if (!Array.isArray(gameState.foundDocFragments3)) gameState.foundDocFragments3 = [];
+            if (gameState.doc3Unlocked === undefined) gameState.doc3Unlocked = false;
+            if (gameState.doc3Paid === undefined) gameState.doc3Paid = false;
+            if (gameState.doc3GuestGate === undefined) gameState.doc3GuestGate = false;
+            if (gameState.secretDoc3RewardClaimed === undefined) gameState.secretDoc3RewardClaimed = false;
+            if (!gameState.guestAvatars || typeof gameState.guestAvatars !== 'object') gameState.guestAvatars = {};
             if (gameState.lolitaGoldPlane === undefined) gameState.lolitaGoldPlane = false;
             if (gameState.pressGameUnlocked === undefined) gameState.pressGameUnlocked = false;
             if (gameState.easterEggsSeen === undefined) gameState.easterEggsSeen = [];
@@ -2874,7 +2934,7 @@
         function saveGame() {
             gameState.lang = currentLang;
             try { eventsTouchClock(); } catch (_e) {}
-            try { photos3VideoCheck(); dupCheckUnlocks(false); eventsRewardCheck(); secretVideosBonusCheck(); } catch (_e) {}
+            try { photos3VideoCheck(); dupCheckUnlocks(false); eventsRewardCheck(); secretVideosBonusCheck(); doc3Check(); } catch (_e) {}
             writeSlotSafe(currentSlotId, gameState);
             if (!savesManifest.slots[currentSlotId]) savesManifest.slots[currentSlotId] = { name: `Slot ${Object.keys(savesManifest.slots).length + 1}`, updatedAt: Date.now() };
             savesManifest.slots[currentSlotId].updatedAt = Date.now();
@@ -3658,6 +3718,7 @@
             if (tabName === 'archives') { renderSecretPhotos(); renderSecretPhotos2(); renderSecretPhotos3(); renderSecretVideos(); updateDocUI(); }
             if (tabName === 'collection') renderCollection();
             if (tabName === 'events') renderEventsTab();
+            if (tabName === 'shop') { try { renderGuestAvatarsShop(); } catch (_e) {} }
         }
 
         const CASE_COSTS = { basic: 100, epic: 350, legendary: 800, boeing: 10 };
@@ -4097,7 +4158,7 @@
                 document.getElementById('close-modal-btn').classList.remove('hidden');
                 closeCaseModal();
                 const wonItem = rouletteItems[winningIndex];
-                const isNewGuest = !wonItem.isCoin && !wonItem.isEmpty && !wonItem.isLolita && !wonItem.isIslandPart && !wonItem.isSecretPhoto && !wonItem.isSecretVideo && !wonItem.isEventPhoto && !(gameState.inventory[wonItem.id] > 0);
+                const isNewGuest = !wonItem.isCoin && !wonItem.isEmpty && !wonItem.isLolita && !wonItem.isIslandPart && !wonItem.isSecretPhoto && !wonItem.isSecretVideo && !wonItem.isEventPhoto && !wonItem.isDoc3 && !(gameState.inventory[wonItem.id] > 0);
                 showRewardModal(wonItem, isNewGuest);
             }, 5200);
         }
@@ -4144,7 +4205,7 @@
                 const shouldShowPhoto = item.photo && (isAlreadyOwned || isNewGuest || item.isIslandPart);
                 
                 if (shouldShowPhoto) {
-                    avatarBox.innerHTML = `<img src="${item.photo}" alt="${getItemName(item)}" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-7xl animate-bounce\\'>${item.avatar}</span>';">`;
+                    avatarBox.innerHTML = `<img src="${guestPhotoSrc(item)}" alt="${getItemName(item)}" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-7xl animate-bounce\\'>${item.avatar}</span>';">`;
                 } else {
                     avatarBox.innerHTML = `<span class="text-7xl animate-bounce">${item.avatar}</span>`;
                 }
@@ -4313,7 +4374,7 @@
 
             const isUnlocked = (gameState.inventory[item.id] || 0) > 0;
             if (item.photo && isUnlocked) {
-                avatarBox.innerHTML = `<img src="${item.photo}" alt="${getItemName(item)}" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-7xl\\'>${item.avatar}</span>';">`;
+                avatarBox.innerHTML = `<img src="${guestPhotoSrc(item)}" alt="${getItemName(item)}" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-7xl\\'>${item.avatar}</span>';">`;
             } else {
                 avatarBox.innerHTML = `<span class="text-7xl">${item.avatar}</span>`;
             }
@@ -4349,7 +4410,7 @@
                 
                 let avatarHtml;
                 if (isUnlocked && item.photo) {
-                    avatarHtml = `<img src="${item.photo}" alt="${getItemName(item)}" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-5xl\\'>${item.avatar}</span>';">`;
+                    avatarHtml = `<img src="${guestPhotoSrc(item)}" alt="${getItemName(item)}" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-5xl\\'>${item.avatar}</span>';">`;
                 } else {
                     avatarHtml = isUnlocked ? `<span class="text-5xl">${item.avatar}</span>` : '<span class="text-4xl text-slate-700">🔒</span>';
                 }
@@ -4397,6 +4458,7 @@
                 else if (item.isDocFragment) { isNew = applyDocFragmentDrop(item); }
                 else if (item.isArchiveFact) { isNew = applyArchiveFactDrop(item); }
                 else if (item.isEventPhoto) { isNew = applyEventPhotoDrop(item); }
+                else if (item.isDoc3) { isNew = applyDoc3Drop(item); }
                 else if (item.isIslandPart) {
                     if (!gameState.islandParts.includes(item.id)) {
                         gameState.islandParts.push(item.id); isNew = true; updateQuestProgress('island_parts', 1);
@@ -4492,6 +4554,13 @@
                     const dDiv = document.createElement('div');
                     dDiv.className = 'bg-slate-950 p-2.5 rounded-xl border border-amber-500 glow-doc flex items-center justify-between text-left shadow relative overflow-hidden';
                     dDiv.innerHTML = `<div class="flex items-center gap-3"><span class="text-2xl">📄</span><div><div class="flex items-center gap-2"><span class="text-xs font-bold text-white">${item.docSet === 2 ? TRANSLATIONS[currentLang].docFragName2 : TRANSLATIONS[currentLang].docFragName}</span>${isNew ? `<span class="bg-amber-500/30 text-amber-200 border border-amber-400/50 text-[8px] font-black px-1.5 py-0.5 rounded animate-pulse">${TRANSLATIONS[currentLang].newGuestBadge}</span>` : ''}</div><div class="text-[9px] text-amber-400 font-bold">${getRarityName('docFragment')}</div></div></div><span class="text-[10px] font-mono text-slate-500">#${index + 1}</span>`;
+                    list.appendChild(dDiv);
+                    return;
+                }
+                if (item.isDoc3) {
+                    const dDiv = document.createElement('div');
+                    dDiv.className = 'bg-slate-950 p-2.5 rounded-xl border border-rose-500 flex items-center justify-between text-left shadow relative overflow-hidden';
+                    dDiv.innerHTML = `<div class="flex items-center gap-3"><span class="text-2xl">📜</span><div><div class="flex items-center gap-2"><span class="text-xs font-bold text-white">${doc3T().rewardTitle} #${item.num}</span>${isNew ? `<span class="bg-rose-500/30 text-rose-200 border border-rose-400/50 text-[8px] font-black px-1.5 py-0.5 rounded animate-pulse">${TRANSLATIONS[currentLang].newGuestBadge}</span>` : ''}</div><div class="text-[9px] text-rose-300 font-bold">${doc3T().dossier}</div></div></div><span class="text-[10px] font-mono text-slate-500">#${index + 1}</span>`;
                     list.appendChild(dDiv);
                     return;
                 }
@@ -6309,7 +6378,7 @@
         // Архивы: «Тайные Фото 4» (скоро), блоки, видео-награда за «Тайные Фото 3», эффект 50 повторок
         // =====================================================================
         const ARCH_I18N = {
-            ru: { blk1: '📸 Тайные Фото', blk2: '🎥 Тайные Видео и Документы', blk3: '📰 Архивные Факты и Карта Острова',
+            ru: { blk1: '📸 Тайные Фото', blk2: '🎥 Тайные Видео, Архивные Факты и Карта Острова', blk3: '📄 Тайные Документы',
                   p4Title: 'Тайные Фото 4', p4Desc: 'Новые фотоматериалы по делу Эпштейна выйдут в декабре/январе.', p4Btn: 'Скоро 🔒', p4Soon: 'Скоро',
                   p4Toast: '🔒 Раздел «Тайные Фото 4» откроется в декабре/январе. Следи за обновлениями!',
                   vReady: '🎁 Награда за «Тайные Фото 3»: тайное видео! Забери её в фотоархиве 3.',
@@ -6317,7 +6386,7 @@
                   vClaim: '🎁 Забрать видео-награду', vWatch: '▶ Смотреть видео-награду',
                   vTitle: '🎁 Награда: тайное видео', vCaption: 'Награда за «Тайные Фото 3»', vMissing: 'Видео не найдено: положи файл videos/photos3_reward.mp4',
                   dupWord: 'Повторки', dupOpen: '★ 50/50 · ОТКРЫТО', dupToast: (n) => `★ ${n}: 50/50 повторок — особый эффект открыт навсегда!` },
-            en: { blk1: '📸 Secret Photos', blk2: '🎥 Secret Videos & Documents', blk3: '📰 Archive Facts & Island Map',
+            en: { blk1: '📸 Secret Photos', blk2: '🎥 Secret Videos, Archive Facts & Island Map', blk3: '📄 Secret Documents',
                   p4Title: 'Secret Photos 4', p4Desc: 'New Epstein case photo materials coming in December/January.', p4Btn: 'Soon 🔒', p4Soon: 'Soon',
                   p4Toast: '🔒 "Secret Photos 4" will unlock in December/January. Stay tuned!',
                   vReady: '🎁 "Secret Photos 3" reward: a secret video! Claim it in Photo Archive 3.',
@@ -6339,6 +6408,7 @@
             try { updateFactsVideoUI(); } catch (_e) {}
             try { updateSecretVideosBonusUI(); } catch (_e) {}
             try { updateGoldPlaneButton(); } catch (_e) {}
+            try { applyDoc3Language(); renderGuestAvatarsShop(); } catch (_e) {}
         }
 
         const PHOTOS3_VIDEO_SRC = 'videos/photos3_reward.mp4';
@@ -7024,6 +7094,438 @@
             });
             document.addEventListener('DOMContentLoaded', () => obs.observe(document.body, { subtree: true, childList: true, characterData: true }));
         })();
+
+
+        // =====================================================================
+        // ТАЙНЫЙ ДОКУМЕНТ 3 (20 фрагментов)
+        // =====================================================================
+        const DOC3_FRAGMENTS = [
+            { id: 'h1', ruWord: 'ПАЛМ-БИЧ', enWord: 'PALM BEACH' }, { id: 'h2', ruWord: '358 EL BRILLO WAY', enWord: '358 EL BRILLO WAY' },
+            { id: 'h3', ruWord: 'ЛИТЛ-СЕНТ-ДЖЕЙМС', enWord: 'LITTLE ST. JAMES' }, { id: 'h4', ruWord: '9 EAST 71ST STREET', enWord: '9 EAST 71ST STREET' },
+            { id: 'h5', ruWord: 'СОГЛАШЕНИЕ О НЕПРЕСЛЕДОВАНИИ', enWord: 'NON-PROSECUTION AGREEMENT' }, { id: 'h6', ruWord: 'ИЮНЕ 2008 ГОДА', enWord: 'JUNE 2008' },
+            { id: 'h7', ruWord: 'N908JE', enWord: 'N908JE' }, { id: 'h8', ruWord: 'БОРТОВЫМ ЖУРНАЛАМ', enWord: 'THE FLIGHT LOGS' },
+            { id: 'h9', ruWord: 'ЛАРРИ ВИЗОСКИ', enWord: 'LARRY VISOSKI' }, { id: 'h10', ruWord: 'САРА КЕЛЛЕН', enWord: 'SARAH KELLEN' },
+            { id: 'h11', ruWord: 'БИЛЛ КЛИНТОН', enWord: 'BILL CLINTON' }, { id: 'h12', ruWord: 'ПРИНЦ ЭНДРЮ', enWord: 'PRINCE ANDREW' },
+            { id: 'h13', ruWord: 'ТЕТЕРБОРО', enWord: 'TETERBORO' }, { id: 'h14', ruWord: 'ЮЖНОГО ОКРУГА НЬЮ-ЙОРКА', enWord: 'THE SOUTHERN DISTRICT OF NEW YORK' },
+            { id: 'h15', ruWord: 'MCC', enWord: 'MCC' }, { id: 'h16', ruWord: '10 АВГУСТА 2019', enWord: 'AUGUST 10, 2019' },
+            { id: 'h17', ruWord: 'ГИЛЕЙН МАКСВЕЛЛ', enWord: 'GHISLAINE MAXWELL' }, { id: 'h18', ruWord: '29 ДЕКАБРЯ 2021', enWord: 'DECEMBER 29, 2021' },
+            { id: 'h19', ruWord: '20 ЛЕТ', enWord: '20 YEARS' }, { id: 'h20', ruWord: 'ВЫПЛАТЫ ПОСТРАДАВШИМ', enWord: 'VICTIM COMPENSATION' }
+        ];
+        const DOC3_CHANCE = { legendary: 0.45, boeing: 0.99 };
+        const DOC3_MIN_COINS = 100000, DOC3_MIN_LOLITA = 100, DOC3_REWARD_LOLITA = 50;
+        const DOC3_VIDEO_SRC = ['videos/doc3_reward_1.mp4', 'videos/doc3_reward_2.mp4'];
+        const DOC3_I18N = {
+            ru: {
+                cardTitle: 'Тайный Документ 3', cardDesc: 'Рассекреченное следственное досье. Нужно найти 20 фрагментов в «Архиве Острова» и «Частном Боинге».', btn: 'Открыть Документ 3', badge: 'Раздел',
+                reqTitle: '🔒 Требования:', reqGuests: 'Собрать всех гостей', reqMoney: '100,000 🪙', reqLolita: '100 ✈️ Лолит Э.', payLine: 'Разблокировка: 100,000 🪙 + 100 ✈️ (спишутся)', unlockBtn: 'Разблокировать (100,000 + 100)', unlocked: 'Разблокировано',
+                payNo: 'Недостаточно средств: нужно 100,000 🪙 и 100 ✈️ Лолит Э.', payConfirm: 'Разблокировать «Тайный Документ 3»? Спишется 100,000 🪙 и 100 ✈️ Лолит Э.', paidToast: '📜 Документ 3 разблокирован!',
+                progress: 'Фрагментов:', ready: '🎁 Награда готова — забери её в документе', lockedToast: '🔒 Документ 3 закрыт: выполни требования на карточке.',
+                modalTitle: '📜 Тайный Документ 3', modalDesc: 'Открывай 20 фрагментов в кейсах «Архив Острова» и «Частный Боинг» — чёрные блоки будут исчезать.',
+                header: 'РАССЕКРЕЧЕННОЕ СЛЕДСТВЕННОЕ ДОСЬЕ №3', sector: 'Дело № 0457-В · Обвинительный протокол (часть III)', stamp: 'ОСОБАЯ ВАЖНОСТЬ', sign: 'Утверждено прокурором · Печать № 1127',
+                rewardDesc: 'Награда за все 20 фрагментов: 2 тайных видео + 50 ✈️ Лолит Э.', rewardDone: 'Награда получена ✅ (+50 ✈️, 2 тайных видео)', claim: '🎁 Забрать награду', video: '▶ Видео',
+                videoTitle: '🎁 Награда: тайное видео', videoCaption: 'Награда за «Тайный Документ 3»', missing: 'Видео не найдено: положи файл', claimToast: '🎁 Получено: +50 ✈️ Лолит Э. и 2 тайных видео!',
+                rewardTitle: 'Досье №3', dossier: '📜 Секретное досье №3', role: 'Фрагмент рассекреченного досье', revealed: 'Снят гриф', guestsNeed: 'гостей',
+                names: ['Начало дела', 'Особняк Палм-Бич', 'Остров', 'Особняк Нью-Йорк', 'Соглашение 2007', 'Приговор 2008', 'Борт N908JE', 'Бортовые журналы', 'Пилот', 'Ассистентка', 'Поездка 2002', 'Принц Эндрю', 'Арест', 'Обвинение SDNY', 'Тюрьма MCC', '10 августа', 'Соучастница', 'Вердикт 2021', 'Приговор 2022', 'Компенсации'],
+                lines: [
+                    'В марте 2005 года полиция города {1} начала расследование после заявления родителей о сексуальном насилии над несовершеннолетней.',
+                    'Главным местом эпизодов следствие назвало особняк по адресу {2}, Флорида.',
+                    'Закрытая резиденция на острове {3} (Американские Виргинские острова) была куплена в 1998 году.',
+                    'Таунхаус {4} на Манхэттене фигурирует в материалах как ещё одно место эпизодов.',
+                    'В 2007 году было заключено {5}, позволившее избежать федерального обвинения.',
+                    'В {6} Эпштейн признал вину по делу во Флориде и получил 18 месяцев (отбыл около 13).',
+                    'Основной борт, известный как «Lolita Express», — Boeing 727 с бортовым номером {7}.',
+                    'Согласно {8}, на борту регулярно значились приглашённые лица.',
+                    'Пилотом основного борта многие годы был {9}.',
+                    'В журналах как ассистентка значится {10}, организовывавшая графики и поездки.',
+                    'Среди пассажиров зафиксирован {11}, в том числе в поездке в Африку 2002 года вместе с Кевином Спейси и Крисом Такером.',
+                    'В журналах упоминается и {12}.',
+                    '6 июля 2019 года Эпштейн арестован в аэропорту {13} (Нью-Джерси).',
+                    'Прокуратура {14} предъявила обвинения в торговле несовершеннолетними с целью сексуальной эксплуатации.',
+                    'Его содержали в Столичном исправительном центре {15} на Манхэттене.',
+                    '{16} Эпштейн был найден мёртвым в камере; смерть признана самоубийством.',
+                    'Соучастницей суд признал {17}, арестованную 2 июля 2020 года в штате Нью-Гэмпшир.',
+                    '{18} присяжные признали её виновной по пяти из шести пунктов, включая торговлю несовершеннолетними.',
+                    'В июне 2022 года ей назначено {19} лишения свободы.',
+                    'В 2023 году банк JPMorgan согласился на {20} в размере 290 млн долл. по искам пострадавших.',
+                    'Примечание: присутствие имени в бортовом журнале само по себе не означает участия в преступлениях.'
+                ]
+            },
+            en: {
+                cardTitle: 'Secret Document 3', cardDesc: 'Declassified investigation dossier. Find 20 fragments in Island Archives and Private Boeing.', btn: 'Open Document 3', badge: 'Section',
+                reqTitle: '🔒 Requirements:', reqGuests: 'Collect all guests', reqMoney: '100,000 🪙', reqLolita: '100 ✈️ Lolita E.', payLine: 'Unlock cost: 100,000 🪙 + 100 ✈️ (will be spent)', unlockBtn: 'Unlock (100,000 + 100)', unlocked: 'Unlocked',
+                payNo: 'Not enough funds: you need 100,000 🪙 and 100 ✈️ Lolita E.', payConfirm: 'Unlock "Secret Document 3"? This will spend 100,000 🪙 and 100 ✈️ Lolita E.', paidToast: '📜 Document 3 unlocked!',
+                progress: 'Fragments:', ready: '🎁 Reward ready — claim it in the document', lockedToast: '🔒 Document 3 is locked: meet the requirements on the card.',
+                modalTitle: '📜 Secret Document 3', modalDesc: 'Open 20 fragments in Island Archives and Private Boeing cases — the black blocks will disappear.',
+                header: 'DECLASSIFIED INVESTIGATION DOSSIER No. 3', sector: 'Case No. 0457-C · Indictment protocol (part III)', stamp: 'TOP PRIORITY', sign: 'Approved by the prosecutor · Seal No. 1127',
+                rewardDesc: 'Reward for all 20 fragments: 2 secret videos + 50 ✈️ Lolita E.', rewardDone: 'Reward claimed ✅ (+50 ✈️, 2 secret videos)', claim: '🎁 Claim reward', video: '▶ Video',
+                videoTitle: '🎁 Reward: secret video', videoCaption: 'Reward for "Secret Document 3"', missing: 'Video not found: put the file at', claimToast: '🎁 Received: +50 ✈️ Lolita E. and 2 secret videos!',
+                rewardTitle: 'Dossier #3', dossier: '📜 Secret Dossier No. 3', role: 'Fragment of the declassified dossier', revealed: 'Redaction lifted', guestsNeed: 'guests',
+                names: ['Case opens', 'Palm Beach mansion', 'The island', 'New York house', '2007 agreement', '2008 sentence', 'Aircraft N908JE', 'Flight logs', 'Pilot', 'Assistant', '2002 trip', 'Prince Andrew', 'Arrest', 'SDNY charges', 'MCC jail', 'August 10', 'Accomplice', '2021 verdict', '2022 sentence', 'Compensation'],
+                lines: [
+                    'In March 2005, police in {1} opened an investigation after parents reported the sexual abuse of a minor.',
+                    'Investigators named the mansion at {2}, Florida, as the main location of the incidents.',
+                    'A private residence on {3} (U.S. Virgin Islands) was purchased in 1998.',
+                    'The Manhattan townhouse at {4} appears in the materials as another location.',
+                    'In 2007 a {5} was signed, allowing him to avoid federal charges.',
+                    'In {6} Epstein pleaded guilty in Florida and received 18 months (serving about 13).',
+                    'The main aircraft, known as the "Lolita Express", was a Boeing 727 registered as {7}.',
+                    'According to {8}, invited guests were regularly listed on board.',
+                    'For many years the main aircraft was flown by {9}.',
+                    'The logs list {10} as an assistant who organized schedules and trips.',
+                    'Passengers recorded include {11}, among them a 2002 trip to Africa together with Kevin Spacey and Chris Tucker.',
+                    '{12} is also mentioned in the logs.',
+                    'On July 6, 2019 Epstein was arrested at {13} airport (New Jersey).',
+                    'Prosecutors of {14} charged him with sex trafficking of minors.',
+                    'He was held at the Metropolitan Correctional Center ({15}) in Manhattan.',
+                    'On {16} Epstein was found dead in his cell; the death was ruled a suicide.',
+                    'The court found {17}, arrested on July 2, 2020 in New Hampshire, to be his accomplice.',
+                    'On {18} a jury found her guilty on five of six counts, including sex trafficking of a minor.',
+                    'In June 2022 she was sentenced to {19} in prison.',
+                    'In 2023 JPMorgan agreed to {20} of $290 million in lawsuits brought by survivors.',
+                    'Note: appearing in a flight log does not by itself imply participation in any crime.'
+                ]
+            }
+        };
+        function doc3T() { return DOC3_I18N[currentLang] || DOC3_I18N.ru; }
+
+        // --- условия допуска ---
+        function doc3GuestIds() { return ITEMS_DB.filter(i => dupIsGuest(i)); }
+        function doc3BaseGuestIds() { const nw = NEW_GUESTS.map(g => g.id); return doc3GuestIds().filter(i => !nw.includes(i.id)); }
+        function doc3Has(i) { return (gameState.inventory[i.id] || 0) > 0; }
+        function doc3GuestProgress() {
+            const all = doc3GuestIds(), base = doc3BaseGuestIds();
+            return { all: all.filter(doc3Has).length, allTotal: all.length, base: base.filter(doc3Has).length, baseTotal: base.length };
+        }
+        function doc3GuestGateOk() {
+            const g = doc3GuestProgress();
+            // все 34 базовых гостя, собранные ДО 20 декабря, сохраняют доступ навсегда; иначе нужны все текущие гости
+            if (!newGuestsReleased() && g.base >= g.baseTotal) gameState.doc3GuestGate = true;
+            return !!gameState.doc3GuestGate || g.all >= g.allTotal;
+        }
+        // доступ открывается платно: 100,000 🪙 + 100 ✈️ списываются при разблокировке (после выполнения условия по гостям)
+        function doc3Check() {
+            if (!gameState.doc3Paid && (gameState.doc3Unlocked || (gameState.foundDocFragments3 || []).length > 0)) gameState.doc3Paid = true; // сохранения, где доступ уже был открыт
+            doc3GuestGateOk();
+            return !!gameState.doc3Paid;
+        }
+        function doc3CanAfford() { return gameState.balance >= DOC3_MIN_COINS && (gameState.lolitaBalance || 0) >= DOC3_MIN_LOLITA; }
+        function payDoc3Unlock() {
+            const T = doc3T();
+            if (!doc3GuestGateOk()) { showToast(T.lockedToast, 3500); return false; }
+            if (!doc3CanAfford()) { alert(T.payNo); return false; }
+            if (!confirm(T.payConfirm)) return false;
+            gameState.balance -= DOC3_MIN_COINS;
+            gameState.lolitaBalance = (gameState.lolitaBalance || 0) - DOC3_MIN_LOLITA;
+            gameState.doc3Paid = true; gameState.doc3Unlocked = true;
+            playSound('win'); updateUI(); saveGame(); updateDoc3UI();
+            try { showToast(T.paidToast, 3500); } catch (e) {}
+            return true;
+        }
+        function getFoundDoc3Count() { return (gameState.foundDocFragments3 || []).length; }
+
+        // --- дроп: фрагменты вытесняют только монеты, шансы остальных предметов не меняются ---
+        const _prevGetRandomReward = getRandomReward;
+        getRandomReward = function (caseType) {
+            const base = _prevGetRandomReward.apply(this, arguments);
+            if (!base || !base.isCoin) return base;
+            const per = DOC3_CHANCE[caseType], share = EVENTS_COIN_SHARE[caseType];
+            if (!per || !share || !doc3Check()) return base;
+            const found = gameState.foundDocFragments3 || [];
+            const left = DOC3_FRAGMENTS.filter(f => !found.includes(f.id));
+            if (!left.length) return base;
+            if (Math.random() >= Math.min(1, (per / 100) / share)) return base;
+            const f = left[Math.floor(Math.random() * left.length)];
+            return { id: f.id, isDoc3: true, num: DOC3_FRAGMENTS.findIndex(x => x.id === f.id) + 1, ruName: 'Досье №3', enName: 'Dossier #3', rarity: 'docFragment', avatar: '📜', ruDesc: 'Фрагмент секретного досье №3.', enDesc: 'A fragment of secret dossier No. 3.' };
+        };
+        function applyDoc3Drop(item) {
+            if (!gameState.foundDocFragments3) gameState.foundDocFragments3 = [];
+            if (!item || !DOC3_FRAGMENTS.some(f => f.id === item.id) || gameState.foundDocFragments3.includes(item.id)) return false;
+            gameState.foundDocFragments3.push(item.id);
+            try { updateDoc3UI(); } catch (e) {}
+            return true;
+        }
+        // --- карточка в ленте рулетки ---
+        const _prevCreateRouletteCard = createRouletteCardElement;
+        createRouletteCardElement = function (item) {
+            if (item && item.isDoc3) {
+                const div = document.createElement('div');
+                div.className = 'flex-shrink-0 w-28 h-32 rounded-xl border-2 flex flex-col items-center justify-center p-2 text-center relative overflow-hidden shadow-md doc3-roulette-card';
+                div.innerHTML = `<div class="absolute top-1 left-1 bg-rose-600 text-white text-[7px] font-black px-1 rounded">№3</div>
+                    <div class="text-3xl my-1">📜</div>
+                    <div class="w-14"><div class="doc-bar"></div><div class="doc-bar" style="width:70%"></div></div>
+                    <div class="text-[9px] font-bold line-clamp-1 leading-tight mt-1 text-rose-200">${doc3T().rewardTitle} · ${item.num}/20</div>
+                    <div class="text-[8px] uppercase tracking-wider font-black mt-1 text-rose-300/90">${currentLang === 'en' ? 'Secret' : 'Секрет'}</div>`;
+                return div;
+            }
+            return _prevCreateRouletteCard.apply(this, arguments);
+        };
+        // --- окно выигрыша ---
+        const _prevShowRewardModal2 = showRewardModal;
+        showRewardModal = function (item, isNewGuest) {
+            if (item && item.isDoc3) { showDoc3RewardModal(item); return; }
+            return _prevShowRewardModal2.apply(this, arguments);
+        };
+        function showDoc3RewardModal(item) {
+            const T = doc3T();
+            const c = document.getElementById('reward-card-container');
+            const b = document.getElementById('reward-badge');
+            try { dupClearModal(c); styleRewardCurrencyCard({}); } catch (e) {}
+            const rarityInfo = RARITIES.docFragment;
+            b.innerText = T.dossier;
+            b.className = 'px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-3 border border-rose-400 text-rose-200 bg-rose-600/25';
+            c.className = 'bg-slate-900 border-4 border-rose-500 w-full max-w-md rounded-3xl p-6 flex flex-col items-center text-center relative shadow-2xl doc3-reward-card';
+            c.style.background = 'radial-gradient(circle at 50% 22%, rgba(244,63,94,0.28), transparent 62%), linear-gradient(160deg, #3b0d1c, #1f0a14 62%, #12060c)';
+            c.style.boxShadow = 'inset 0 0 18px rgba(244,63,94,0.25), 0 0 26px rgba(244,63,94,0.45)';
+            const isNew = applyDoc3Drop(item);
+            const frag = DOC3_FRAGMENTS[item.num - 1];
+            const word = currentLang === 'en' ? frag.enWord : frag.ruWord;
+            document.getElementById('reward-title').innerText = `${T.rewardTitle} · #${item.num}`;
+            document.getElementById('reward-role').innerText = T.role;
+            document.getElementById('reward-desc').innerText = `${T.revealed} «${word}» · ${getFoundDoc3Count()}/20`;
+            document.getElementById('reward-avatar-box').innerHTML = `<div class="flex flex-col items-center justify-center gap-2 w-full h-full">
+                <span class="text-7xl">📜</span>
+                <span class="censor-word text-rose-200 text-sm"><span class="censor-text" style="color:#fecdd3">${word}</span><span class="censor-box" id="reward-doc3-censor" style="background:#000"></span></span>
+            </div>`;
+            setTimeout(() => { const x = document.getElementById('reward-doc3-censor'); if (x) x.classList.add('revealed'); }, 700);
+            document.getElementById('duplicate-info').classList.add('hidden');
+            if (isNew) { playSound('legendary'); confetti({ particleCount: 220, spread: 120, origin: { y: 0.6 }, colors: ['#f43f5e', '#fecdd3', '#ffffff', '#fb7185'] }); }
+            document.getElementById('reward-modal').classList.remove('hidden');
+            updateUI(); saveGame();
+        }
+        // --- карточка раздела и модалка ---
+        function updateDoc3UI() {
+            const card = document.getElementById('secret-doc3-card'); if (!card) return;
+            const T = doc3T();
+            const paid = doc3Check();
+            const gate = doc3GuestGateOk();
+            card.classList.toggle('opacity-50', !paid && !gate);
+            const status = document.getElementById('doc3-card-status');
+            const btn = document.getElementById('btn-open-secret-doc3');
+            if (btn) btn.innerText = (!paid && gate) ? T.unlockBtn : T.btn;
+            if (!status) return;
+            if (paid) {
+                status.innerText = (getFoundDoc3Count() >= 20 && !gameState.secretDoc3RewardClaimed) ? T.ready : `${T.unlocked} · ${T.progress} ${getFoundDoc3Count()} / 20`;
+            } else {
+                const g = doc3GuestProgress();
+                const mk = (ok, txt) => `${ok ? '✅' : '▫️'} ${txt}`;
+                status.innerText = `${T.reqTitle}\n${mk(gate, `${T.reqGuests} (${gate ? '✅' : g.all + '/' + g.allTotal})`)}\n${mk(doc3CanAfford(), T.payLine)}`;
+            }
+        }
+        function applyDoc3Language() {
+            const T = doc3T();
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            set('doc3-card-badge', `${T.badge} 11`); set('doc3-card-title', T.cardTitle); set('doc3-card-desc', T.cardDesc); set('btn-open-secret-doc3', T.btn);
+            updateDoc3UI();
+            const m = document.getElementById('secret-doc3-modal');
+            if (m && !m.classList.contains('hidden')) renderSecretDoc3(false);
+        }
+        function openSecretDoc3Modal() {
+            playSound('click');
+            if (!doc3Check()) {
+                if (!doc3GuestGateOk()) { showToast(doc3T().lockedToast, 3500); updateDoc3UI(); return; }
+                if (!payDoc3Unlock()) return;
+            }
+            document.getElementById('secret-doc3-modal').classList.remove('hidden');
+            renderSecretDoc3(true);
+        }
+        function closeSecretDoc3Modal() { playSound('click'); document.getElementById('secret-doc3-modal').classList.add('hidden'); }
+        function renderSecretDoc3(animate) {
+            const T = doc3T();
+            const wrap = document.getElementById('doc3-sheet-wrap'); if (!wrap) return;
+            const found = gameState.foundDocFragments3 || [];
+            const censored = (idx) => {
+                const f = DOC3_FRAGMENTS[idx - 1];
+                const word = currentLang === 'en' ? f.enWord : f.ruWord;
+                const ok = found.includes(f.id);
+                return `<span class="censor-word"><span class="censor-text">${word}</span><span class="censor-box${(ok && !animate) ? ' revealed' : ''}" data-frag="${f.id}"></span></span>`;
+            };
+            const lines = T.lines.map(line => `<p class="doc-line">${line.replace(/\{(\d+)\}/g, (m, n) => censored(parseInt(n, 10)))}</p>`).join('');
+            wrap.innerHTML = `<div class="doc-sheet"><div class="doc-stamp">${T.stamp}</div><div class="doc-head">${T.header}<small>${T.sector}</small></div>${lines}<div class="doc-sign">${T.sign}</div></div>`;
+            if (animate) {
+                let delay = 350;
+                DOC3_FRAGMENTS.forEach(f => { if (!found.includes(f.id)) return; const box = wrap.querySelector(`.censor-box[data-frag="${f.id}"]`); if (box) { setTimeout(() => box.classList.add('revealed'), delay); delay += 160; } });
+            }
+            const chips = document.getElementById('doc3-fragment-chips');
+            if (chips) chips.innerHTML = DOC3_FRAGMENTS.map((f, i) => { const ok = found.includes(f.id); return `<span class="doc-chip${ok ? ' found' : ''}">${ok ? '📄' : '⬛'} ${i + 1}. ${T.names[i]} ${ok ? '✓' : '🔒'}</span>`; }).join('');
+            document.getElementById('doc3-modal-title').innerText = T.modalTitle;
+            document.getElementById('doc3-modal-desc').innerText = T.modalDesc;
+            document.getElementById('doc3-progress-text').innerText = `${T.progress} ${found.length} / 20`;
+            updateDoc3RewardUI();
+        }
+        function updateDoc3RewardUI() {
+            const T = doc3T();
+            const done = getFoundDoc3Count() >= 20, claimed = !!gameState.secretDoc3RewardClaimed;
+            const d = document.getElementById('doc3-reward-desc'); if (d) d.innerText = claimed ? T.rewardDone : T.rewardDesc;
+            const b = document.getElementById('btn-doc3-claim'); if (b) { b.classList.toggle('hidden', !(done && !claimed)); b.innerText = T.claim; }
+            const v = document.getElementById('doc3-video-btns'); if (v) v.classList.toggle('hidden', !(done && claimed));
+            const v1 = document.getElementById('btn-doc3-video1'), v2 = document.getElementById('btn-doc3-video2');
+            if (v1) v1.innerText = `${T.video} 1`; if (v2) v2.innerText = `${T.video} 2`;
+        }
+        function claimDoc3Reward() {
+            playSound('click');
+            if (getFoundDoc3Count() < 20 || gameState.secretDoc3RewardClaimed) return;
+            gameState.secretDoc3RewardClaimed = true; // строго один раз на слот
+            gameState.lolitaBalance = (gameState.lolitaBalance || 0) + DOC3_REWARD_LOLITA;
+            updateUI(); saveGame(); updateDoc3RewardUI(); updateDoc3UI();
+            try { showToast(doc3T().claimToast, 4500); } catch (e) {}
+            playSound('win');
+        }
+        function playDoc3Video(n) {
+            playSound('click');
+            if (!gameState.secretDoc3RewardClaimed) return;
+            const T = doc3T(), src = DOC3_VIDEO_SRC[n - 1];
+            const modal = document.getElementById('doc2-video-modal'), v = document.getElementById('doc2-reward-video'), closeBtn = document.getElementById('btn-doc2-video-close');
+            if (!modal || !v) return;
+            if (!doc2VideoSaved) {
+                doc2VideoSaved = { sound: soundEnabled, audios: Array.from(document.querySelectorAll('audio')).map(a => ({ a, muted: a.muted })), ctx: false };
+                soundEnabled = false;
+                doc2VideoSaved.audios.forEach(o => { o.a.muted = true; });
+                try { if (audioCtx && audioCtx.state === 'running') { audioCtx.suspend(); doc2VideoSaved.ctx = true; } } catch (e) {}
+            }
+            document.getElementById('doc2-video-title').innerText = `${T.videoTitle} ${n}/2`;
+            document.getElementById('doc2-video-caption').innerText = T.videoCaption;
+            closeBtn.innerText = TRANSLATIONS[currentLang].doc2VideoClose;
+            closeBtn.classList.add('hidden');
+            modal.classList.remove('hidden');
+            try { bgDuckSet('reward', 0); } catch (_e) {}
+            const miss = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(`${T.missing} ${src}`, 4500); };
+            v.onended = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); };
+            v.onerror = miss;
+            v.muted = false; v.volume = 1; v.src = src; v.currentTime = 0;
+            const pr = v.play(); if (pr && pr.catch) pr.catch(miss);
+        }
+
+        // =====================================================================
+        // АВАТАРКИ ГОСТЕЙ: покупка дополнительных фото и переключатель в досье
+        // =====================================================================
+        const GUEST_AVATAR_CATALOG = {
+            g12: { prefix: 'epstein', items: [ { n: 1, coins: 1000000, lol: 111 }, { n: 2, coins: 610000, lol: 75 }, { n: 3, coins: 440000, lol: 55 }, { n: 4, coins: 320000, lol: 45 }, { n: 5, coins: 245000, lol: 30 } ] },
+            g11: { prefix: 'maxwell', items: [ { n: 1, coins: 500000, lol: 15 } ] },
+            g7:  { prefix: 'trump', items: [ { n: 1, coins: 400000, lol: 0 } ] }
+        };
+        const AV_I18N = {
+            ru: { title: '🖼️ АВАТАРКИ ГОСТЕЙ', req: '🔒 Требуется: разблокированные «Тайные Фото 1» и «Тайные Фото 2» (собери все 10 фото части 1) и минимум 25 открытых гостей.', reqNow: 'Сейчас:', photo: 'Доп. фото', buy: 'Купить', owned: 'Куплено ✅', notEnough: 'Недостаточно средств!', bought: '🖼️ Новое фото куплено! Переключай его стрелочкой в досье гостя.', switchTip: 'Сменить фото', base: 'Основное' },
+            en: { title: '🖼️ GUEST AVATARS', req: '🔒 Required: unlocked "Secret Photos 1" and "Secret Photos 2" (collect all 10 photos of part 1) and at least 25 guests opened.', reqNow: 'Now:', photo: 'Extra photo', buy: 'Buy', owned: 'Owned ✅', notEnough: 'Not enough funds!', bought: '🖼️ New photo purchased! Switch it with the arrow in the guest dossier.', switchTip: 'Change photo', base: 'Default' }
+        };
+        function avT() { return AV_I18N[currentLang] || AV_I18N.ru; }
+        function avFile(gid, n) { return `images/${GUEST_AVATAR_CATALOG[gid].prefix}_extra_${n}.jpg`; }
+        function avState(gid) { if (!gameState.guestAvatars) gameState.guestAvatars = {}; if (!gameState.guestAvatars[gid]) gameState.guestAvatars[gid] = { owned: [], active: 0 }; return gameState.guestAvatars[gid]; }
+        function guestPhotoSrc(item) {
+            try {
+                if (item && GUEST_AVATAR_CATALOG[item.id]) {
+                    const s = gameState.guestAvatars && gameState.guestAvatars[item.id];
+                    if (s && s.active > 0 && s.owned.includes(s.active)) return avFile(item.id, s.active);
+                }
+            } catch (e) {}
+            return item.photo;
+        }
+        function avShopAvailable() { return (gameState.foundSecretPhotos || []).length >= 10 && getCollectedGuestCount() >= 25; }
+        // подписи, значки и цвета: отдельная группа на каждого персонажа
+        const AV_META = {
+            g12: { accent: '250,204,21', cls: 'text-amber-300', icon: '👑', gold: true,
+                   photos: { 1: { i: '👑', ru: 'Коллекционный портрет — самый редкий кадр', en: 'Collector portrait — the rarest shot' },
+                             2: { i: '🏝️', ru: 'Кадр на острове', en: 'Island shot' },
+                             3: { i: '✈️', ru: 'Салон частного борта', en: 'Private plane cabin' },
+                             4: { i: '🗂️', ru: 'Кабинет и документы', en: 'Study and documents' },
+                             5: { i: '📸', ru: 'Базовый дополнительный ракурс', en: 'Basic extra angle' } } },
+            g11: { accent: '192,132,252', cls: 'text-purple-300', icon: '🎭', photos: { 1: { i: '🎭', ru: 'Светский портрет', en: 'Society portrait' } } },
+            g7:  { accent: '56,189,248', cls: 'text-sky-300', icon: '🏛️', photos: { 1: { i: '🏛️', ru: 'Деловой портрет', en: 'Business portrait' } } }
+        };
+        function renderGuestAvatarsShop() {
+            const T = avT();
+            const title = document.getElementById('avatars-title'); if (title) title.innerHTML = `<span>${T.title}</span>`;
+            const req = document.getElementById('avatars-req'), grid = document.getElementById('avatars-grid');
+            if (!req || !grid) return;
+            grid.innerHTML = '';
+            if (!avShopAvailable()) {
+                req.classList.remove('hidden');
+                req.innerText = `${T.req}\n${T.reqNow} ${(gameState.foundSecretPhotos || []).length}/10 · ${getCollectedGuestCount()}/25`;
+                req.style.whiteSpace = 'pre-line';
+                return;
+            }
+            req.classList.add('hidden');
+            Object.keys(GUEST_AVATAR_CATALOG).forEach(gid => {
+                const guest = ITEMS_DB.find(i => i.id === gid);
+                if (!guest || (gameState.inventory[gid] || 0) <= 0) return; // гость не открыт — имя и фото скрыты
+                const meta = AV_META[gid], st = avState(gid), cat = GUEST_AVATAR_CATALOG[gid];
+                const wrap = document.createElement('div');
+                wrap.className = 'space-y-2';
+                wrap.innerHTML = `<div class="flex items-center gap-2 border-b border-slate-800 pb-1"><span class="text-xl">${meta.icon}</span><h4 class="font-black text-sm uppercase tracking-wide ${meta.cls}">${getItemName(guest)}</h4><span class="text-[10px] text-slate-500 font-bold">${st.owned.length}/${cat.items.length}</span></div>`;
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+                cat.items.forEach(it => {
+                    const own = st.owned.includes(it.n);
+                    const pm = meta.photos[it.n] || { i: meta.icon, ru: `Фото ${it.n}`, en: `Photo ${it.n}` };
+                    const price = `${it.coins.toLocaleString()} 🪙${it.lol ? ` + ${it.lol} ✈️` : ''}`;
+                    const card = document.createElement('div');
+                    card.className = `av-card ${meta.gold ? 'av-gold' : ''} bg-slate-900 border-2 rounded-2xl p-4 flex flex-col justify-between items-center text-center`;
+                    card.style.borderColor = `rgba(${meta.accent},0.6)`;
+                    if (meta.gold) card.style.boxShadow = '0 0 14px rgba(250,204,21,0.35), inset 0 0 12px rgba(250,204,21,0.08)';
+                    card.innerHTML = `
+                        <div class="w-24 h-24 rounded-xl border flex items-center justify-center overflow-hidden mb-2 relative" style="border-color: rgba(${meta.accent},0.5); background: radial-gradient(circle at 50% 35%, rgba(${meta.accent},0.28), rgba(2,6,23,0.95) 75%);">
+                            ${own ? `<img src="${avFile(gid, it.n)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-4xl\\'>${pm.i}</span>'">` : `<span class="text-4xl ${meta.cls}">${pm.i}</span><span class="absolute bottom-0.5 right-1 text-xs">🔒</span>`}
+                        </div>
+                        <div class="text-[11px] font-black ${meta.cls}">${T.photo} ${it.n}</div>
+                        <p class="text-[10px] text-slate-300 my-1 leading-tight min-h-[26px]">${currentLang === 'en' ? pm.en : pm.ru}</p>
+                        <div class="text-xs font-black text-white mb-2">${own ? '—' : price}</div>
+                        <button class="w-full py-2 ${own ? 'bg-slate-800 text-emerald-400 border border-emerald-500/50 cursor-default' : 'text-white btn-bounce'} font-black text-xs uppercase rounded-xl" ${own ? 'disabled' : `style="background: linear-gradient(90deg, rgba(${meta.accent},0.85), rgba(147,51,234,0.85));" onclick="buyGuestAvatar('${gid}', ${it.n})"`}>${own ? T.owned : T.buy}</button>`;
+                    row.appendChild(card);
+                });
+                wrap.appendChild(row);
+                grid.appendChild(wrap);
+            });
+        }
+        function buyGuestAvatar(gid, n) {
+            playSound('click');
+            const T = avT();
+            if (!avShopAvailable()) { renderGuestAvatarsShop(); return; }
+            const cat = GUEST_AVATAR_CATALOG[gid]; if (!cat) return;
+            const it = cat.items.find(x => x.n === n); if (!it) return;
+            if ((gameState.inventory[gid] || 0) <= 0) return;
+            const st = avState(gid);
+            if (st.owned.includes(n)) return;
+            if (gameState.balance < it.coins || (gameState.lolitaBalance || 0) < it.lol) { alert(T.notEnough); return; }
+            gameState.balance -= it.coins; gameState.lolitaBalance = (gameState.lolitaBalance || 0) - it.lol;
+            st.owned.push(n); st.owned.sort((a, b) => a - b);
+            playSound('win'); updateUI(); saveGame(); renderGuestAvatarsShop();
+            try { showToast(T.bought, 3500); } catch (e) {}
+        }
+        function cycleGuestAvatar(gid) {
+            const st = avState(gid);
+            const opts = [0].concat(st.owned);
+            const next = opts[(opts.indexOf(st.active) + 1) % opts.length];
+            st.active = next;
+            saveGame();
+            playSound('click');
+            const item = ITEMS_DB.find(i => i.id === gid);
+            const box = document.getElementById('detail-avatar-box');
+            if (box && item) {
+                const img = box.querySelector('img');
+                if (img) { img.style.display = ''; img.src = guestPhotoSrc(item); }
+                const lbl = box.querySelector('#avatar-cycle-btn');
+                if (lbl) lbl.innerText = `▶ ${opts.indexOf(next) + 1}/${opts.length}`;
+            }
+            try { renderCollection(); } catch (e) {}
+        }
+        const _prevOpenDetailModal2 = openDetailModal;
+        openDetailModal = function (item) {
+            _prevOpenDetailModal2.apply(this, arguments);
+            try {
+                const box = document.getElementById('detail-avatar-box');
+                const old = document.getElementById('avatar-cycle-btn'); if (old) old.remove();
+                if (!item || !GUEST_AVATAR_CATALOG[item.id] || (gameState.inventory[item.id] || 0) <= 0) return;
+                const st = gameState.guestAvatars && gameState.guestAvatars[item.id];
+                if (!st || !st.owned || st.owned.length < 1) return;
+                const opts = [0].concat(st.owned);
+                const btn = document.createElement('button');
+                btn.id = 'avatar-cycle-btn';
+                btn.title = avT().switchTip;
+                btn.className = 'absolute bottom-1 right-1 z-20 bg-black/65 hover:bg-black/85 text-fuchsia-200 border border-fuchsia-400/60 rounded-lg px-2 py-0.5 text-[11px] font-black';
+                btn.innerText = `▶ ${Math.max(0, opts.indexOf(st.active)) + 1}/${opts.length}`;
+                btn.onclick = (e) => { e.stopPropagation(); cycleGuestAvatar(item.id); };
+                box.appendChild(btn);
+            } catch (e) {}
+        };
 
 
         // =====================================================================
