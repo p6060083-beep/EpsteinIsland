@@ -4628,7 +4628,8 @@
                 secretVideo: currentLang === 'en' ? 'Secret Video' : 'Тайное Видео',
                 docFragment: currentLang === 'en' ? 'Doc Fragment 📄' : 'Фрагмент документа 📄',
                 archiveFact: currentLang === 'en' ? 'Archive Fact 📰' : 'Архивный факт 📰',
-                docFragment2: currentLang === 'en' ? 'Doc Fragment 2 🗂️' : 'Фрагмент документа 2 🗂️'
+                docFragment2: currentLang === 'en' ? 'Doc Fragment 2 🗂️' : 'Фрагмент документа 2 🗂️',
+                docFragment3: currentLang === 'en' ? 'Doc Fragment 3 📜' : 'Фрагмент документа 3 📜'
             };
 
             let html = '';
@@ -4658,7 +4659,7 @@
                 addRow('text-yellow-400', 'legendary', '0.116%');
             } else if (caseType === 'legendary') {
                 addRow('text-slate-400', 'empty', '11.000%');
-                addRow('text-orange-400', 'coin', '~65.21%');
+                addRow('text-orange-400', 'coin', '~64.76%');
                 addRow('text-sky-400', 'lolita', '15.861%');
                 addRow('text-purple-400', 'superrare', '5.850%');
                 addRow('text-pink-400', 'epic', '2.320%');
@@ -4671,10 +4672,11 @@
                 addRow('text-rose-400', 'secretVideo', '0.080%'); 
                 addRow('text-amber-400', 'docFragment', '1.000%');
                 addRow('text-red-400', 'docFragment2', '0.500%');
+                addRow('text-rose-300', 'docFragment3', '0.450%');
                 addRow('text-cyan-400', 'archiveFact', '0.500%');
             } else if (caseType === 'boeing') {
                 addRow('text-slate-400', 'empty', '9.000%');
-                addRow('text-orange-400', 'coin', '~60.78%');
+                addRow('text-orange-400', 'coin', '~59.79%');
                 addRow('text-blue-400', 'rare', '9.360%');
                 addRow('text-purple-400', 'superrare', '11.700%');
                 addRow('text-pink-400', 'epic', '6.188%');
@@ -4687,10 +4689,11 @@
                 addRow('text-rose-400', 'secretVideo', '0.720%'); 
                 addRow('text-amber-400', 'docFragment', '1.800%');
                 addRow('text-red-400', 'docFragment2', '1.300%');
+                addRow('text-rose-300', 'docFragment3', '0.990%');
                 addRow('text-cyan-400', 'archiveFact', '1.000%');
             }
             
-            if (caseType === 'legendary' || caseType === 'boeing') html += `<div class="text-[10px] text-amber-300/80 p-2">${t.docRateNote}</div><div class="text-[10px] text-cyan-300/80 px-2 pb-2">${t.factRateNote}</div>`;
+            if (caseType === 'legendary' || caseType === 'boeing') html += `<div class="text-[10px] text-amber-300/80 p-2">${t.docRateNote}</div><div class="text-[10px] text-cyan-300/80 px-2 pb-2">${t.factRateNote}</div><div class="text-[10px] text-rose-300/80 px-2 pb-2">${currentLang === 'en' ? 'Doc Fragment 3 drops only after "Secret Document 3" is unlocked (all guests + payment of 100,000 🪙 and 100 ✈️) and while fewer than 20/20 fragments are collected.' : 'Фрагмент документа 3 падает только после разблокировки «Тайного документа 3» (все гости + оплата 100,000 🪙 и 100 ✈️), пока собрано меньше 20/20 фрагментов.'}</div>`;
             content.innerHTML = html;
             modal.classList.remove('hidden');
         }
@@ -7124,8 +7127,7 @@
                 header: 'РАССЕКРЕЧЕННОЕ СЛЕДСТВЕННОЕ ДОСЬЕ №3', sector: 'Дело № 0457-В · Обвинительный протокол (часть III)', stamp: 'ОСОБАЯ ВАЖНОСТЬ', sign: 'Утверждено прокурором · Печать № 1127',
                 rewardDesc: 'Награда за все 20 фрагментов: 2 тайных видео + 50 ✈️ Лолит Э.', rewardDone: 'Награда получена ✅ (+50 ✈️, 2 тайных видео)', claim: '🎁 Забрать награду', video: '▶ Видео',
                 videoTitle: '🎁 Награда: тайное видео', videoCaption: 'Награда за «Тайный Документ 3»', missing: 'Видео не найдено: положи файл', claimToast: '🎁 Получено: +50 ✈️ Лолит Э. и 2 тайных видео!',
-                rewardTitle: 'Досье №3', dossier: '📜 Секретное досье №3', role: 'Фрагмент рассекреченного досье', revealed: 'Снят гриф', guestsNeed: 'гостей',
-                names: ['Начало дела', 'Особняк Палм-Бич', 'Остров', 'Особняк Нью-Йорк', 'Соглашение 2007', 'Приговор 2008', 'Борт N908JE', 'Бортовые журналы', 'Пилот', 'Ассистентка', 'Поездка 2002', 'Принц Эндрю', 'Арест', 'Обвинение SDNY', 'Тюрьма MCC', '10 августа', 'Соучастница', 'Вердикт 2021', 'Приговор 2022', 'Компенсации'],
+                rewardTitle: 'Досье №3', fragLabel: 'Фрагмент №', dossier: '📜 Секретное досье №3', role: 'Фрагмент рассекреченного досье', revealed: 'Снят гриф', guestsNeed: 'гостей',
                 lines: [
                     'В марте 2005 года полиция города {1} начала расследование после заявления родителей о сексуальном насилии над несовершеннолетней.',
                     'Главным местом эпизодов следствие назвало особняк по адресу {2}, Флорида.',
@@ -7159,8 +7161,7 @@
                 header: 'DECLASSIFIED INVESTIGATION DOSSIER No. 3', sector: 'Case No. 0457-C · Indictment protocol (part III)', stamp: 'TOP PRIORITY', sign: 'Approved by the prosecutor · Seal No. 1127',
                 rewardDesc: 'Reward for all 20 fragments: 2 secret videos + 50 ✈️ Lolita E.', rewardDone: 'Reward claimed ✅ (+50 ✈️, 2 secret videos)', claim: '🎁 Claim reward', video: '▶ Video',
                 videoTitle: '🎁 Reward: secret video', videoCaption: 'Reward for "Secret Document 3"', missing: 'Video not found: put the file at', claimToast: '🎁 Received: +50 ✈️ Lolita E. and 2 secret videos!',
-                rewardTitle: 'Dossier #3', dossier: '📜 Secret Dossier No. 3', role: 'Fragment of the declassified dossier', revealed: 'Redaction lifted', guestsNeed: 'guests',
-                names: ['Case opens', 'Palm Beach mansion', 'The island', 'New York house', '2007 agreement', '2008 sentence', 'Aircraft N908JE', 'Flight logs', 'Pilot', 'Assistant', '2002 trip', 'Prince Andrew', 'Arrest', 'SDNY charges', 'MCC jail', 'August 10', 'Accomplice', '2021 verdict', '2022 sentence', 'Compensation'],
+                rewardTitle: 'Dossier #3', fragLabel: 'Fragment #', dossier: '📜 Secret Dossier No. 3', role: 'Fragment of the declassified dossier', revealed: 'Redaction lifted', guestsNeed: 'guests',
                 lines: [
                     'In March 2005, police in {1} opened an investigation after parents reported the sexual abuse of a minor.',
                     'Investigators named the mansion at {2}, Florida, as the main location of the incidents.',
@@ -7346,7 +7347,7 @@
                 DOC3_FRAGMENTS.forEach(f => { if (!found.includes(f.id)) return; const box = wrap.querySelector(`.censor-box[data-frag="${f.id}"]`); if (box) { setTimeout(() => box.classList.add('revealed'), delay); delay += 160; } });
             }
             const chips = document.getElementById('doc3-fragment-chips');
-            if (chips) chips.innerHTML = DOC3_FRAGMENTS.map((f, i) => { const ok = found.includes(f.id); return `<span class="doc-chip${ok ? ' found' : ''}">${ok ? '📄' : '⬛'} ${i + 1}. ${T.names[i]} ${ok ? '✓' : '🔒'}</span>`; }).join('');
+            if (chips) chips.innerHTML = DOC3_FRAGMENTS.map((f, i) => { const ok = found.includes(f.id); return `<span class="doc-chip${ok ? ' found' : ''}">${ok ? '📄' : '⬛'} ${T.fragLabel}${String(i + 1).padStart(2, '0')} ${ok ? '✓' : '🔒'}</span>`; }).join('');
             document.getElementById('doc3-modal-title').innerText = T.modalTitle;
             document.getElementById('doc3-modal-desc').innerText = T.modalDesc;
             document.getElementById('doc3-progress-text').innerText = `${T.progress} ${found.length} / 20`;
@@ -7463,7 +7464,8 @@
                     if (meta.gold) card.style.boxShadow = '0 0 14px rgba(250,204,21,0.35), inset 0 0 12px rgba(250,204,21,0.08)';
                     card.innerHTML = `
                         <div class="w-24 h-24 rounded-xl border flex items-center justify-center overflow-hidden mb-2 relative" style="border-color: rgba(${meta.accent},0.5); background: radial-gradient(circle at 50% 35%, rgba(${meta.accent},0.28), rgba(2,6,23,0.95) 75%);">
-                            ${own ? `<img src="${avFile(gid, it.n)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'text-4xl\\'>${pm.i}</span>'">` : `<span class="text-4xl ${meta.cls}">${pm.i}</span><span class="absolute bottom-0.5 right-1 text-xs">🔒</span>`}
+                            <img src="${avFile(gid, it.n)}" class="w-full h-full object-cover" style="${own ? '' : 'filter: grayscale(65%) brightness(0.78);'}" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<span class=\\'text-4xl\\'>${pm.i}</span>')">
+                            ${own ? '' : '<span class="absolute bottom-0.5 right-1 text-xs bg-black/60 rounded px-1 leading-tight">🔒</span>'}
                         </div>
                         <div class="text-[11px] font-black ${meta.cls}">${T.photo} ${it.n}</div>
                         <p class="text-[10px] text-slate-300 my-1 leading-tight min-h-[26px]">${currentLang === 'en' ? pm.en : pm.ru}</p>
