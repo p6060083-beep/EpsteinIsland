@@ -366,8 +366,8 @@
         .secret-new::before { content: attr(data-new-label); position: absolute; top: 4px; left: 4px; z-index: 12; background: linear-gradient(90deg, #06b6d4, #8b5cf6); color: #fff; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 999px; letter-spacing: 0.06em; pointer-events: none; }
         @keyframes secretNewPulse { 0%, 100% { box-shadow: 0 0 6px rgba(103,232,249,0.4); } 50% { box-shadow: 0 0 16px rgba(103,232,249,0.85); } }
         /* --- Тайный Документ 3 --- */
-        .doc3-roulette-card { border-color: #fb7185; background: radial-gradient(circle at 50% 28%, rgba(244,63,94,0.32), transparent 62%), linear-gradient(160deg, #3b0d1c, #1f0a14 65%, #12060c); box-shadow: inset 0 0 12px rgba(244,63,94,0.28), 0 0 14px rgba(244,63,94,0.55); animation: doc3Pulse 2.2s ease-in-out infinite; }
-        @keyframes doc3Pulse { 0%, 100% { box-shadow: inset 0 0 12px rgba(244,63,94,0.28), 0 0 10px rgba(244,63,94,0.4); } 50% { box-shadow: inset 0 0 16px rgba(251,113,133,0.38), 0 0 20px rgba(244,63,94,0.75); } }
+        .doc3-roulette-card { border-color: #f9a8d4; background: radial-gradient(circle at 50% 28%, rgba(244,114,182,0.34), transparent 62%), linear-gradient(160deg, #3d0f2b, #200a1a 65%, #12060e); box-shadow: inset 0 0 12px rgba(244,114,182,0.3), 0 0 14px rgba(244,114,182,0.55); animation: doc3Pulse 2.2s ease-in-out infinite; }
+        @keyframes doc3Pulse { 0%, 100% { box-shadow: inset 0 0 12px rgba(244,114,182,0.3), 0 0 10px rgba(244,114,182,0.4); } 50% { box-shadow: inset 0 0 16px rgba(249,168,212,0.4), 0 0 20px rgba(244,114,182,0.78); } }
         @media (prefers-reduced-motion: reduce) { .doc3-roulette-card { animation: none; } }
         /* --- окно шансов: внутренний скролл, компактные строки --- */
         .drop-rates-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scroll-behavior: smooth; padding-right: 2px; }
@@ -4559,8 +4559,9 @@
                 }
                 if (item.isDoc3) {
                     const dDiv = document.createElement('div');
-                    dDiv.className = 'bg-slate-950 p-2.5 rounded-xl border border-rose-500 flex items-center justify-between text-left shadow relative overflow-hidden';
-                    dDiv.innerHTML = `<div class="flex items-center gap-3"><span class="text-2xl">📜</span><div><div class="flex items-center gap-2"><span class="text-xs font-bold text-white">${doc3T().rewardTitle} #${item.num}</span>${isNew ? `<span class="bg-rose-500/30 text-rose-200 border border-rose-400/50 text-[8px] font-black px-1.5 py-0.5 rounded animate-pulse">${TRANSLATIONS[currentLang].newGuestBadge}</span>` : ''}</div><div class="text-[9px] text-rose-300 font-bold">${doc3T().dossier}</div></div></div><span class="text-[10px] font-mono text-slate-500">#${index + 1}</span>`;
+                    dDiv.className = 'p-2.5 rounded-xl border flex items-center justify-between text-left shadow relative overflow-hidden';
+                    dDiv.style.cssText = 'border-color:#f9a8d4; background: linear-gradient(135deg, #3d0f2b, #200a1a); box-shadow: 0 0 12px rgba(244,114,182,0.45), inset 0 0 10px rgba(244,114,182,0.18);';
+                    dDiv.innerHTML = `<div class="flex items-center gap-3"><span class="text-2xl">📜</span><div><div class="flex items-center gap-2"><span class="text-xs font-bold text-white">${doc3T().rewardTitle} #${item.num}</span>${isNew ? `<span class="bg-pink-500/30 text-pink-200 border border-pink-400/50 text-[8px] font-black px-1.5 py-0.5 rounded animate-pulse">${TRANSLATIONS[currentLang].newGuestBadge}</span>` : ''}</div><div class="text-[9px] text-pink-300 font-bold">${doc3T().dossier}</div></div></div><span class="text-[10px] font-mono text-slate-500">#${index + 1}</span>`;
                     list.appendChild(dDiv);
                     return;
                 }
@@ -4659,7 +4660,7 @@
                 addRow('text-yellow-400', 'legendary', '0.116%');
             } else if (caseType === 'legendary') {
                 addRow('text-slate-400', 'empty', '11.000%');
-                addRow('text-orange-400', 'coin', '~64.76%');
+                addRow('text-orange-400', 'coin', '~64.86%');
                 addRow('text-sky-400', 'lolita', '15.861%');
                 addRow('text-purple-400', 'superrare', '5.850%');
                 addRow('text-pink-400', 'epic', '2.320%');
@@ -4672,11 +4673,11 @@
                 addRow('text-rose-400', 'secretVideo', '0.080%'); 
                 addRow('text-amber-400', 'docFragment', '1.000%');
                 addRow('text-red-400', 'docFragment2', '0.500%');
-                addRow('text-rose-300', 'docFragment3', '0.450%');
+                addRow('text-rose-300', 'docFragment3', '0.350%');
                 addRow('text-cyan-400', 'archiveFact', '0.500%');
             } else if (caseType === 'boeing') {
                 addRow('text-slate-400', 'empty', '9.000%');
-                addRow('text-orange-400', 'coin', '~59.79%');
+                addRow('text-orange-400', 'coin', '~59.89%');
                 addRow('text-blue-400', 'rare', '9.360%');
                 addRow('text-purple-400', 'superrare', '11.700%');
                 addRow('text-pink-400', 'epic', '6.188%');
@@ -4689,7 +4690,7 @@
                 addRow('text-rose-400', 'secretVideo', '0.720%'); 
                 addRow('text-amber-400', 'docFragment', '1.800%');
                 addRow('text-red-400', 'docFragment2', '1.300%');
-                addRow('text-rose-300', 'docFragment3', '0.990%');
+                addRow('text-rose-300', 'docFragment3', '0.890%');
                 addRow('text-cyan-400', 'archiveFact', '1.000%');
             }
             
@@ -7114,7 +7115,7 @@
             { id: 'h17', ruWord: 'ГИЛЕЙН МАКСВЕЛЛ', enWord: 'GHISLAINE MAXWELL' }, { id: 'h18', ruWord: '29 ДЕКАБРЯ 2021', enWord: 'DECEMBER 29, 2021' },
             { id: 'h19', ruWord: '20 ЛЕТ', enWord: '20 YEARS' }, { id: 'h20', ruWord: 'ВЫПЛАТЫ ПОСТРАДАВШИМ', enWord: 'VICTIM COMPENSATION' }
         ];
-        const DOC3_CHANCE = { legendary: 0.45, boeing: 0.99 };
+        const DOC3_CHANCE = { legendary: 0.35, boeing: 0.89 };
         const DOC3_MIN_COINS = 100000, DOC3_MIN_LOLITA = 100, DOC3_REWARD_LOLITA = 50;
         const DOC3_VIDEO_SRC = ['videos/doc3_reward_1.mp4', 'videos/doc3_reward_2.mp4'];
         const DOC3_I18N = {
@@ -7251,11 +7252,11 @@
             if (item && item.isDoc3) {
                 const div = document.createElement('div');
                 div.className = 'flex-shrink-0 w-28 h-32 rounded-xl border-2 flex flex-col items-center justify-center p-2 text-center relative overflow-hidden shadow-md doc3-roulette-card';
-                div.innerHTML = `<div class="absolute top-1 left-1 bg-rose-600 text-white text-[7px] font-black px-1 rounded">№3</div>
+                div.innerHTML = `<div class="absolute top-1 left-1 bg-pink-500 text-white text-[7px] font-black px-1 rounded">№3</div>
                     <div class="text-3xl my-1">📜</div>
                     <div class="w-14"><div class="doc-bar"></div><div class="doc-bar" style="width:70%"></div></div>
-                    <div class="text-[9px] font-bold line-clamp-1 leading-tight mt-1 text-rose-200">${doc3T().rewardTitle} · ${item.num}/20</div>
-                    <div class="text-[8px] uppercase tracking-wider font-black mt-1 text-rose-300/90">${currentLang === 'en' ? 'Secret' : 'Секрет'}</div>`;
+                    <div class="text-[9px] font-bold line-clamp-1 leading-tight mt-1 text-pink-200">${doc3T().rewardTitle} · ${item.num}/20</div>
+                    <div class="text-[8px] uppercase tracking-wider font-black mt-1 text-pink-300/90">${currentLang === 'en' ? 'Secret' : 'Секрет'}</div>`;
                 return div;
             }
             return _prevCreateRouletteCard.apply(this, arguments);
