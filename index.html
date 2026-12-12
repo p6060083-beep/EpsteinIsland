@@ -2197,6 +2197,7 @@
                 foundDocFragments3: [],
                 doc3Unlocked: false,
                 doc3Paid: false,
+                easterEggPlays: 0,
                 doc3GuestGate: false,
                 secretDoc3RewardClaimed: false,
                 guestAvatars: {},
@@ -2862,6 +2863,7 @@
             if (!Array.isArray(gameState.foundDocFragments3)) gameState.foundDocFragments3 = [];
             if (gameState.doc3Unlocked === undefined) gameState.doc3Unlocked = false;
             if (gameState.doc3Paid === undefined) gameState.doc3Paid = false;
+            if (typeof gameState.easterEggPlays !== 'number') gameState.easterEggPlays = 0;
             if (gameState.doc3GuestGate === undefined) gameState.doc3GuestGate = false;
             if (gameState.secretDoc3RewardClaimed === undefined) gameState.secretDoc3RewardClaimed = false;
             if (!gameState.guestAvatars || typeof gameState.guestAvatars !== 'object') gameState.guestAvatars = {};
@@ -7529,6 +7531,74 @@
                 box.appendChild(btn);
             } catch (e) {}
         };
+
+
+        // =====================================================================
+        // Редкая пасхалка-ролик: шанс 0.009% на любое нажатие, не более 2 раз на слот сохранения
+        // =====================================================================
+        const EASTER_EGG_SRC = 'videos/easter_egg.mp4';
+        const EASTER_EGG_MAX = 2;
+        const EASTER_EGG_CHANCE = 0.00009;
+        let easterEggBusy = false;
+        // готовность файла проверяем заранее (только метаданные), чтобы ролик стартовал сразу в момент нажатия
+        let easterEggReady = false;
+        (function () {
+            try {
+                const probe = document.createElement('video');
+                probe.preload = 'metadata'; probe.muted = true; probe.playsInline = true;
+                probe.onloadedmetadata = () => { easterEggReady = true; try { probe.removeAttribute('src'); probe.load(); } catch (e) {} };
+                probe.onerror = () => { easterEggReady = false; };
+                probe.src = EASTER_EGG_SRC;
+            } catch (e) {}
+        })();
+        function easterEggOtherVideoPlaying() {
+            return Array.from(document.querySelectorAll('video')).some(v => !v.paused && !v.ended);
+        }
+        function rollEasterEgg() {
+            try {
+                if (easterEggBusy || !easterEggReady || !saveSystemReady) return;
+                if ((gameState.easterEggPlays || 0) >= EASTER_EGG_MAX) return;
+                if (Math.random() >= EASTER_EGG_CHANCE) return;
+                // не перебиваем другие ролики и активные мини-игры (иначе игрок проиграл бы из-за паузы)
+                if (doc2VideoSaved || easterEggOtherVideoPlaying() || lolitaGameActive || pressGameActive) return;
+                playEasterEgg();
+            } catch (e) { easterEggBusy = false; }
+        }
+        function playEasterEgg() {
+            const modal = document.getElementById('doc2-video-modal'), v = document.getElementById('doc2-reward-video'), closeBtn = document.getElementById('btn-doc2-video-close');
+            if (!modal || !v || doc2VideoSaved) return;
+            easterEggBusy = true;
+            const en = currentLang === 'en';
+            // глушим всё постороннее: эффекты, фоновую музыку и общий аудиоконтекст (после ролика вернём как было)
+            doc2VideoSaved = { sound: soundEnabled, audios: Array.from(document.querySelectorAll('audio')).map(a => ({ a, muted: a.muted })), ctx: false };
+            soundEnabled = false;
+            doc2VideoSaved.audios.forEach(o => { o.a.muted = true; });
+            try { if (audioCtx && audioCtx.state === 'running') { audioCtx.suspend(); doc2VideoSaved.ctx = true; } } catch (e) {}
+            try { bgDuckSet('reward', 0); } catch (e) {}
+            document.getElementById('doc2-video-title').innerText = en ? '🎬 Surprise' : '🎬 Сюрприз';
+            document.getElementById('doc2-video-caption').innerText = en ? 'Secret easter egg' : 'Секретная пасхалка';
+            closeBtn.classList.add('hidden'); // пропустить нельзя — ролик идёт до конца
+            modal.classList.remove('hidden');
+            let finished = false;
+            const cleanup = () => {
+                if (finished) return; finished = true;
+                v.onended = null; v.onerror = null;
+                try { v.pause(); } catch (e) {}
+                v.removeAttribute('src'); try { v.load(); } catch (e) {}
+                restoreDoc2VideoSounds();
+                try { bgDuckClear('reward'); } catch (e) {}
+                modal.classList.add('hidden');
+                easterEggBusy = false;
+            };
+            v.onended = cleanup;
+            v.onerror = cleanup;
+            v.muted = false; v.volume = 1; v.src = EASTER_EGG_SRC; v.currentTime = 0;
+            const pr = v.play();
+            const counted = () => { gameState.easterEggPlays = (gameState.easterEggPlays || 0) + 1; saveGame(); };
+            if (pr && pr.then) pr.then(counted).catch(cleanup); else counted();
+        }
+        // срабатывает на любое нажатие в игре — в том числе во время открытия кейсов и просмотра тайных фото
+        document.addEventListener('click', rollEasterEgg, true);
 
 
         // =====================================================================
