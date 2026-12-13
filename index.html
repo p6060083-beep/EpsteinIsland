@@ -379,6 +379,10 @@
         html.winter-season .av-card::after, html.winter-season #secret-doc3-card::after { content: '❄'; position: absolute; top: 4px; right: 8px; font-size: 13px; color: #e0f2fe; opacity: 0.9; text-shadow: 0 0 6px rgba(125,211,252,0.9); pointer-events: none; }
         html.winter-season .av-card::before, html.winter-season #secret-doc3-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), rgba(186,230,253,0.9), transparent); pointer-events: none; border-radius: inherit; }
         html.winter-season #avatars-title::after { content: ' ❄'; color: #bae6fd; text-shadow: 0 0 6px rgba(125,211,252,0.8); }
+        /* --- рулетка на телефонах: карточки не сжимаются, барабан не расширяет страницу --- */
+        .roulette-container { min-width: 0; max-width: 100%; }
+        .roulette-track > * { flex: 0 0 7rem !important; min-width: 7rem !important; }
+        @media (max-width: 480px) { .roulette-track > * { flex: 0 0 7.5rem !important; width: 7.5rem !important; min-width: 7.5rem !important; } }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -1459,7 +1463,7 @@
     </div>
 
     <div id="case-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-lg flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border-2 border-purple-500/50 w-full max-w-xl rounded-3xl p-6 relative flex flex-col items-center shadow-2xl">
+        <div class="bg-slate-900 border-2 border-purple-500/50 w-full max-w-xl rounded-3xl p-3 sm:p-6 relative flex flex-col items-center shadow-2xl">
             <button onclick="closeCaseModal()" id="close-modal-btn" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl font-bold p-2">✕</button>
             <h3 id="modal-title" class="text-xl font-black uppercase text-purple-300 mb-4">Открытие Сейфа</h3>
             <div class="w-full bg-slate-950 rounded-2xl border-4 border-purple-600/60 p-2 relative overflow-hidden shadow-inner my-2">
@@ -4142,12 +4146,14 @@
 
             generateRouletteTrack();
             const track = document.getElementById('roulette-track');
-            const cardWidth = 112 + 12;
             const containerWidth = track.parentElement.offsetWidth;
-            const winningCardOffset = (winningIndex * cardWidth) + (cardWidth / 2);
+            // положение выигрышной карточки берём из реальной вёрстки (работает при любой ширине карточек на телефонах)
+            const winEl = track.children[winningIndex];
+            const winWidth = winEl ? winEl.offsetWidth : 112;
+            const winningCardOffset = winEl ? (winEl.offsetLeft + winWidth / 2) : (winningIndex * 124 + 62);
             const centerOffset = containerWidth / 2;
             // визуальный разброс остановки внутри выпавшей карточки (±34px при ширине 112px) — на выбор предмета не влияет
-            const stopJitter = (Math.random() * 68) - 34;
+            const stopJitter = (Math.random() * 0.6 - 0.3) * winWidth;
             const targetX = -(winningCardOffset - centerOffset) + stopJitter;
 
             let tickCount = 0;
@@ -4591,7 +4597,7 @@
                         </div>
                     </div>
                     <span class="text-[10px] font-mono text-slate-500">#${index + 1}</span>`;
-                try { if (dupIsGuest(item) && dupUnlocked(item.id)) { div.classList.add('dup50-card'); if (item.id === 'g12') div.classList.add('dup-gold'); } } catch (_e) {}
+                try { if (dupIsGuest(item) && dupUnlocked(item.id)) { div.classList.add('dup50-card'); if (item.id === 'g12' || item.id === 'g11') div.classList.add('dup-gold'); } } catch (_e) {}
                 list.appendChild(div);
             });
             modal.classList.remove('hidden');
@@ -6890,7 +6896,7 @@
 
         // ----- эффект 50 повторок (повторка = дубль: копий в инвентаре минус первая) -----
         const DUP_TARGET = 50;
-        function dupTarget(id) { return id === 'g12' ? 25 : DUP_TARGET; }
+        function dupTarget(id) { return (id === 'g12' || id === 'g11') ? 25 : DUP_TARGET; }
         function dupIsGuest(item) { return !!(item && item.id && /^g\d+$/.test(item.id)); }
         function dupCount(id) { return Math.max(0, ((gameState.inventory && gameState.inventory[id]) || 0) - 1); }
         function dupUnlocked(id) { return !!(gameState.dupEffectUnlocked && gameState.dupEffectUnlocked[id]); }
@@ -6913,7 +6919,7 @@
         }
         function dupDecorate(card, item) {
             if (!dupIsGuest(item) || (gameState.inventory[item.id] || 0) <= 0) return;
-            if (dupUnlocked(item.id)) { card.classList.add('dup50-card'); if (item.id === 'g12') card.classList.add('dup-gold'); }
+            if (dupUnlocked(item.id)) { card.classList.add('dup50-card'); if (item.id === 'g12' || item.id === 'g11') card.classList.add('dup-gold'); }
         }
         function dupClearModal(container) {
             if (!container) return;
@@ -6923,7 +6929,7 @@
         function dupDecorateModal(container, item, anchor) {
             dupClearModal(container);
             if (!container || !dupIsGuest(item) || (gameState.inventory[item.id] || 0) <= 0) return;
-            if (dupUnlocked(item.id)) { container.classList.add('dup50-card'); if (item.id === 'g12') container.classList.add('dup-gold'); }
+            if (dupUnlocked(item.id)) { container.classList.add('dup50-card'); if (item.id === 'g12' || item.id === 'g11') container.classList.add('dup-gold'); }
             const html = dupProgressHtml(item);
             if (anchor) anchor.insertAdjacentHTML('afterend', html); else container.insertAdjacentHTML('beforeend', html);
         }
@@ -7403,7 +7409,8 @@
         const GUEST_AVATAR_CATALOG = {
             g12: { prefix: 'epstein', items: [ { n: 1, coins: 1000000, lol: 111 }, { n: 2, coins: 610000, lol: 75 }, { n: 3, coins: 440000, lol: 55 }, { n: 4, coins: 320000, lol: 45 }, { n: 5, coins: 245000, lol: 30 } ] },
             g11: { prefix: 'maxwell', items: [ { n: 1, coins: 500000, lol: 15 } ] },
-            g7:  { prefix: 'trump', items: [ { n: 1, coins: 400000, lol: 0 } ] }
+            g7:  { prefix: 'trump', items: [ { n: 1, coins: 400000, lol: 0 } ] },
+            g8:  { prefix: 'andrew', items: [ { n: 1, coins: 455000, lol: 20 } ] }
         };
         const AV_I18N = {
             ru: { title: '🖼️ АВАТАРКИ ГОСТЕЙ', req: '🔒 Требуется: разблокированные «Тайные Фото 1» и «Тайные Фото 2» (собери все 10 фото части 1) и минимум 25 открытых гостей.', reqNow: 'Сейчас:', photo: 'Доп. фото', buy: 'Купить', owned: 'Куплено ✅', notEnough: 'Недостаточно средств!', bought: '🖼️ Новое фото куплено! Переключай его стрелочкой в досье гостя.', switchTip: 'Сменить фото', base: 'Основное' },
@@ -7431,7 +7438,8 @@
                              4: { i: '🗂️', ru: 'Кабинет и документы', en: 'Study and documents' },
                              5: { i: '📸', ru: 'Базовый дополнительный ракурс', en: 'Basic extra angle' } } },
             g11: { accent: '192,132,252', cls: 'text-purple-300', icon: '🎭', photos: { 1: { i: '🎭', ru: 'Светский портрет', en: 'Society portrait' } } },
-            g7:  { accent: '56,189,248', cls: 'text-sky-300', icon: '🏛️', photos: { 1: { i: '🏛️', ru: 'Деловой портрет', en: 'Business portrait' } } }
+            g7:  { accent: '56,189,248', cls: 'text-sky-300', icon: '🏛️', photos: { 1: { i: '🏛️', ru: 'Деловой портрет', en: 'Business portrait' } } },
+            g8:  { accent: '52,211,153', cls: 'text-emerald-300', icon: '🤴', photos: { 1: { i: '🤴', ru: 'Парадный портрет', en: 'Formal portrait' } } }
         };
         function renderGuestAvatarsShop() {
             const T = avT();
@@ -7446,36 +7454,57 @@
                 return;
             }
             req.classList.add('hidden');
-            Object.keys(GUEST_AVATAR_CATALOG).forEach(gid => {
-                const guest = ITEMS_DB.find(i => i.id === gid);
-                if (!guest || (gameState.inventory[gid] || 0) <= 0) return; // гость не открыт — имя и фото скрыты
-                const meta = AV_META[gid], st = avState(gid), cat = GUEST_AVATAR_CATALOG[gid];
-                const wrap = document.createElement('div');
-                wrap.className = 'space-y-2';
-                wrap.innerHTML = `<div class="flex items-center gap-2 border-b border-slate-800 pb-1"><span class="text-xl">${meta.icon}</span><h4 class="font-black text-sm uppercase tracking-wide ${meta.cls}">${getItemName(guest)}</h4><span class="text-[10px] text-slate-500 font-bold">${st.owned.length}/${cat.items.length}</span></div>`;
-                const row = document.createElement('div');
-                row.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
-                cat.items.forEach(it => {
-                    const own = st.owned.includes(it.n);
-                    const pm = meta.photos[it.n] || { i: meta.icon, ru: `Фото ${it.n}`, en: `Photo ${it.n}` };
-                    const price = `${it.coins.toLocaleString()} 🪙${it.lol ? ` + ${it.lol} ✈️` : ''}`;
-                    const card = document.createElement('div');
-                    card.className = `av-card ${meta.gold ? 'av-gold' : ''} bg-slate-900 border-2 rounded-2xl p-4 flex flex-col justify-between items-center text-center`;
-                    card.style.borderColor = `rgba(${meta.accent},0.6)`;
-                    if (meta.gold) card.style.boxShadow = '0 0 14px rgba(250,204,21,0.35), inset 0 0 12px rgba(250,204,21,0.08)';
-                    card.innerHTML = `
-                        <div class="w-24 h-24 rounded-xl border flex items-center justify-center overflow-hidden mb-2 relative" style="border-color: rgba(${meta.accent},0.5); background: radial-gradient(circle at 50% 35%, rgba(${meta.accent},0.28), rgba(2,6,23,0.95) 75%);">
-                            <img src="${avFile(gid, it.n)}" class="w-full h-full object-cover" style="${own ? '' : 'filter: grayscale(65%) brightness(0.78);'}" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<span class=\\'text-4xl\\'>${pm.i}</span>')">
-                            ${own ? '' : '<span class="absolute bottom-0.5 right-1 text-xs bg-black/60 rounded px-1 leading-tight">🔒</span>'}
-                        </div>
-                        <div class="text-[11px] font-black ${meta.cls}">${T.photo} ${it.n}</div>
-                        <p class="text-[10px] text-slate-300 my-1 leading-tight min-h-[26px]">${currentLang === 'en' ? pm.en : pm.ru}</p>
-                        <div class="text-xs font-black text-white mb-2">${own ? '—' : price}</div>
-                        <button class="w-full py-2 ${own ? 'bg-slate-800 text-emerald-400 border border-emerald-500/50 cursor-default' : 'text-white btn-bounce'} font-black text-xs uppercase rounded-xl" ${own ? 'disabled' : `style="background: linear-gradient(90deg, rgba(${meta.accent},0.85), rgba(147,51,234,0.85));" onclick="buyGuestAvatar('${gid}', ${it.n})"`}>${own ? T.owned : T.buy}</button>`;
-                    row.appendChild(card);
-                });
-                wrap.appendChild(row);
-                grid.appendChild(wrap);
+            const avCard = (gid, it, guest, meta, st) => {
+                const own = st.owned.includes(it.n);
+                const pm = meta.photos[it.n] || { i: meta.icon, ru: `Фото ${it.n}`, en: `Photo ${it.n}` };
+                const price = `${it.coins.toLocaleString()} 🪙${it.lol ? ` + ${it.lol} ✈️` : ''}`;
+                const card = document.createElement('div');
+                card.className = `av-card ${meta.gold ? 'av-gold' : ''} bg-slate-900 border-2 rounded-2xl p-4 flex flex-col justify-between items-center text-center`;
+                card.style.borderColor = `rgba(${meta.accent},0.6)`;
+                if (meta.gold) card.style.boxShadow = '0 0 14px rgba(250,204,21,0.35), inset 0 0 12px rgba(250,204,21,0.08)';
+                card.innerHTML = `
+                    <div class="w-24 h-24 rounded-xl border flex items-center justify-center overflow-hidden mb-2 relative" style="border-color: rgba(${meta.accent},0.5); background: radial-gradient(circle at 50% 35%, rgba(${meta.accent},0.28), rgba(2,6,23,0.95) 75%);">
+                        <img src="${avFile(gid, it.n)}" class="w-full h-full object-cover" style="${own ? '' : 'filter: grayscale(65%) brightness(0.78);'}" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<span class=\\'text-4xl\\'>${pm.i}</span>')">
+                        ${own ? '' : '<span class="absolute bottom-0.5 right-1 text-xs bg-black/60 rounded px-1 leading-tight">🔒</span>'}
+                    </div>
+                    <div class="text-[11px] font-black ${meta.cls}">${T.photo} ${it.n}</div>
+                    <p class="text-[10px] text-slate-300 my-1 leading-tight min-h-[26px]">${currentLang === 'en' ? pm.en : pm.ru}</p>
+                    <div class="text-xs font-black text-white mb-2">${own ? '—' : price}</div>
+                    <button class="w-full py-2 ${own ? 'bg-slate-800 text-emerald-400 border border-emerald-500/50 cursor-default' : 'text-white btn-bounce'} font-black text-xs uppercase rounded-xl" ${own ? 'disabled' : `style="background: linear-gradient(90deg, rgba(${meta.accent},0.85), rgba(147,51,234,0.85));" onclick="buyGuestAvatar('${gid}', ${it.n})"`}>${own ? T.owned : T.buy}</button>`;
+                return card;
+            };
+            const avHeading = (guest, meta, st, cat) => `<div class="flex items-center gap-2 border-b border-slate-800 pb-1"><span class="text-xl">${meta.icon}</span><h4 class="font-black text-sm uppercase tracking-wide ${meta.cls}">${getItemName(guest)}</h4><span class="text-[10px] text-slate-500 font-bold">${st.owned.length}/${cat.items.length}</span></div>`;
+            // Эпштейн — отдельная группа; Трамп, Максвелл и Эндрю — один общий ряд с разделителями
+            [['g12'], ['g7', 'g11', 'g8']].forEach(ids => {
+                const open = ids.filter(gid => { const g = ITEMS_DB.find(i => i.id === gid); return g && (gameState.inventory[gid] || 0) > 0; }); // гость не открыт — имя и фото скрыты
+                if (!open.length) return;
+                if (ids.length === 1) {
+                    const gid = open[0], guest = ITEMS_DB.find(i => i.id === gid), meta = AV_META[gid], st = avState(gid), cat = GUEST_AVATAR_CATALOG[gid];
+                    const wrap = document.createElement('div');
+                    wrap.className = 'space-y-2';
+                    wrap.innerHTML = avHeading(guest, meta, st, cat);
+                    const row = document.createElement('div');
+                    row.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+                    cat.items.forEach(it => row.appendChild(avCard(gid, it, guest, meta, st)));
+                    wrap.appendChild(row);
+                    grid.appendChild(wrap);
+                } else {
+                    const colsCls = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3' }[open.length];
+                    const row = document.createElement('div');
+                    row.className = `grid grid-cols-1 ${colsCls} gap-6`;
+                    open.forEach((gid, idx) => {
+                        const guest = ITEMS_DB.find(i => i.id === gid), meta = AV_META[gid], st = avState(gid), cat = GUEST_AVATAR_CATALOG[gid];
+                        const col = document.createElement('div');
+                        col.className = 'space-y-3' + (idx > 0 ? ' border-t border-slate-800 pt-4 md:border-t-0 md:pt-0 md:border-l md:border-slate-700/70 md:pl-6' : '');
+                        col.innerHTML = avHeading(guest, meta, st, cat);
+                        const cards = document.createElement('div');
+                        cards.className = 'grid grid-cols-1 gap-4';
+                        cat.items.forEach(it => cards.appendChild(avCard(gid, it, guest, meta, st)));
+                        col.appendChild(cards);
+                        row.appendChild(col);
+                    });
+                    grid.appendChild(row);
+                }
             });
         }
         function buyGuestAvatar(gid, n) {
