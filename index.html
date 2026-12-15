@@ -383,6 +383,72 @@
         .roulette-container { min-width: 0; max-width: 100%; }
         .roulette-track > * { flex: 0 0 7rem !important; min-width: 7rem !important; }
         @media (max-width: 480px) { .roulette-track > * { flex: 0 0 7.5rem !important; width: 7.5rem !important; min-width: 7.5rem !important; } }
+        /* --- эффекты повторок: обычный (50) — ярче, легендарный (25) — расплавленное золото, мифический (40) — пламя бездны --- */
+        .dup50-card { animation: dup50PulseX 2.2s ease-in-out infinite; filter: saturate(1.15) brightness(1.06); }
+        .dup50-card::before { padding: 3px; }
+        .dup50-card::after { background: radial-gradient(circle at 50% 0%, rgba(34,211,238,0.22), transparent 62%), linear-gradient(115deg, transparent 36%, rgba(255,255,255,0.42) 50%, transparent 64%); background-size: 100% 100%, 250% 100%; animation: dup50Sweep 2.8s ease-in-out infinite; }
+        @keyframes dup50PulseX { 0%, 100% { box-shadow: 0 0 12px rgba(232,121,249,0.7), 0 0 26px rgba(34,211,238,0.45), inset 0 0 14px rgba(34,211,238,0.15); } 50% { box-shadow: 0 0 20px rgba(34,211,238,0.9), 0 0 42px rgba(232,121,249,0.6), inset 0 0 22px rgba(232,121,249,0.22); } }
+        .dup50-card.dup-gold { animation: dupGoldFlare 2s ease-in-out infinite; filter: saturate(1.3) brightness(1.1); }
+        .dup50-card.dup-gold::before { padding: 3px; background: conic-gradient(from var(--dup-a), #fff7d6, #facc15, #f97316, #ec4899, #fde047, #fff7d6); animation-duration: 2.2s; }
+        .dup50-card.dup-gold::after { background-image: radial-gradient(circle, rgba(255,255,255,0.95) 0 1px, transparent 2px), radial-gradient(circle at 50% 100%, rgba(250,204,21,0.30), transparent 60%), linear-gradient(115deg, transparent 36%, rgba(255,244,190,0.55) 50%, transparent 64%); background-size: 22px 22px, 100% 100%, 250% 100%; background-position: 0 0, 0 0, 120% 0; animation: dupGoldDust 2.6s linear infinite; }
+        @keyframes dupGoldDust { 0% { background-position: 0 0, 0 0, 120% 0; } 100% { background-position: 11px -22px, 0 0, -120% 0; } }
+        @keyframes dupGoldFlare { 0%, 100% { box-shadow: 0 0 14px rgba(250,204,21,0.75), 0 0 30px rgba(236,72,153,0.35), inset 0 0 14px rgba(253,224,71,0.25); } 50% { box-shadow: 0 0 26px rgba(253,224,71,1), 0 0 52px rgba(249,115,22,0.55), inset 0 0 24px rgba(255,244,190,0.35); } }
+        .dup50-card.dup-myth { animation: dupMythPulse 2.4s ease-in-out infinite; filter: saturate(1.25) brightness(1.04); }
+        .dup50-card.dup-myth::before { padding: 4px; background: conic-gradient(from var(--dup-a), #7f1d1d, #dc2626, #1e1b4b, #7c3aed, #f87171, #7f1d1d); animation-duration: 4.2s; }
+        .dup50-card.dup-myth::after { background-image: radial-gradient(circle, rgba(251,146,60,0.95) 0 1.5px, transparent 2.5px), radial-gradient(circle at 50% 110%, rgba(124,58,237,0.45), transparent 62%), linear-gradient(160deg, rgba(220,38,38,0.20), transparent 55%); background-size: 28px 28px, 100% 100%, 100% 100%; background-position: 0 0, 0 0, 0 0; animation: dupMythEmbers 3.4s linear infinite; }
+        @keyframes dupMythEmbers { 0% { background-position: 0 0, 0 0, 0 0; } 100% { background-position: -14px -28px, 0 0, 0 0; } }
+        @keyframes dupMythPulse { 0%, 100% { box-shadow: 0 0 16px rgba(220,38,38,0.75), 0 0 34px rgba(124,58,237,0.5), inset 0 0 18px rgba(127,29,29,0.45); } 50% { box-shadow: 0 0 26px rgba(239,68,68,0.95), 0 0 56px rgba(124,58,237,0.7), inset 0 0 26px rgba(76,29,149,0.5); } }
+        .dup50-card.dup-myth .dup50-badge { background: linear-gradient(90deg, #7f1d1d, #dc2626, #7c3aed); color: #fff; letter-spacing: .14em; }
+        .dup50-card.dup-myth .dup50-bar > i { background: linear-gradient(90deg, #dc2626, #7c3aed); }
+        .dup-toggle { margin-top: 8px; font-size: 10px; font-weight: 900; padding: 4px 10px; border-radius: 999px; background: rgba(15,23,42,0.85); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.5); position: relative; z-index: 6; }
+        @media (prefers-reduced-motion: reduce) { .dup50-card.dup-gold, .dup50-card.dup-gold::after, .dup50-card.dup-myth, .dup50-card.dup-myth::after { animation: none !important; } }
+        /* --- бейдж бесплатных кейсов --- */
+        .free-case-badge { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: #16a34a; color: #fff; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px; box-shadow: 0 0 8px rgba(34,197,94,0.8); pointer-events: none; }
+        /* --- адвент-календарь --- */
+        .adv-tower { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 10px; border-radius: 22px; background: radial-gradient(circle at 50% 0%, rgba(250,204,21,0.18), transparent 55%), linear-gradient(180deg, #0b1b3a, #0b1226 60%, #0a0f1f); border: 2px solid rgba(125,211,252,0.45); box-shadow: 0 0 22px rgba(56,189,248,0.25); }
+        .adv-row { display: flex; justify-content: center; gap: 12px; position: relative; flex-wrap: wrap; }
+        .adv-row + .adv-row::before { content: ''; position: absolute; top: -10px; left: 50%; width: 2px; height: 10px; background: linear-gradient(180deg, transparent, rgba(125,211,252,0.6)); }
+        .adv-floor { font-size: 9px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: rgba(186,230,253,0.7); }
+        .adv-cell { position: relative; width: 92px; min-height: 104px; border-radius: 16px; border: 2px solid rgba(100,116,139,0.55); background: linear-gradient(160deg, #162447, #0d1730); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6px 4px; cursor: default; transition: transform .15s; user-select: none; }
+        .adv-cell .adv-date { position: absolute; top: 4px; left: 5px; font-size: 9px; font-weight: 900; color: #e0f2fe; background: rgba(2,6,23,0.75); border-radius: 6px; padding: 1px 5px; }
+        .adv-cell .adv-ico { font-size: 34px; line-height: 1; margin-top: 12px; }
+        .adv-cell .adv-lbl { font-size: 9px; font-weight: 700; color: #cbd5e1; margin-top: 4px; line-height: 1.15; }
+        .adv-locked { opacity: 0.5; filter: grayscale(0.5); }
+        .adv-locked .adv-ico::after { content: '🔒'; font-size: 14px; position: absolute; right: 6px; bottom: 6px; }
+        .adv-ready { cursor: pointer; border-color: #7dd3fc; animation: advReady 1.6s ease-in-out infinite; }
+        .adv-ready:hover { transform: translateY(-3px) scale(1.04); }
+        .adv-done { opacity: 0.6; border-color: rgba(52,211,153,0.6); }
+        .adv-done .adv-ico::after { content: '✅'; font-size: 14px; position: absolute; right: 6px; bottom: 6px; }
+        .adv-d25 { border-color: rgba(250,204,21,0.7); box-shadow: 0 0 12px rgba(250,204,21,0.35); }
+        .adv-d31 { width: 150px; min-height: 150px; border: 3px solid #fde047; background: radial-gradient(circle at 50% 30%, rgba(253,224,71,0.4), #1b1405 75%); box-shadow: 0 0 28px rgba(253,224,71,0.85), 0 0 60px rgba(250,204,21,0.5), inset 0 0 20px rgba(253,224,71,0.3); animation: advGold 1.8s ease-in-out infinite; }
+        .adv-d31 .adv-ico { font-size: 58px; }
+        .adv-d31.adv-locked, .adv-d31.adv-done { animation: advGold 3s ease-in-out infinite; }
+        .adv-balloons { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font-size: 20px; letter-spacing: -2px; animation: advFloat 2.6s ease-in-out infinite; pointer-events: none; white-space: nowrap; }
+        @keyframes advFloat { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+        @keyframes advReady { 0%, 100% { box-shadow: 0 0 8px rgba(125,211,252,0.5); } 50% { box-shadow: 0 0 20px rgba(125,211,252,0.95); } }
+        @keyframes advGold { 0%, 100% { box-shadow: 0 0 22px rgba(253,224,71,0.7), 0 0 46px rgba(250,204,21,0.35); } 50% { box-shadow: 0 0 36px rgba(253,224,71,1), 0 0 72px rgba(250,204,21,0.6); } }
+        .adv-modal-card { background: radial-gradient(circle at 50% 0%, rgba(56,189,248,0.2), transparent 60%), linear-gradient(180deg, #0f1f45, #0a1128); border: 3px solid rgba(125,211,252,0.7); box-shadow: 0 0 30px rgba(56,189,248,0.35); }
+        .adv-guest { width: 120px; border-radius: 14px; border: 2px solid #64748b; background: #0f172a; padding: 6px; text-align: center; position: relative; }
+        .adv-guest img { width: 100%; height: 100px; object-fit: cover; border-radius: 10px; }
+        .adv-guest .nm { font-size: 11px; font-weight: 800; color: #fff; margin-top: 4px; line-height: 1.1; }
+        .adv-guest .rr { font-size: 9px; font-weight: 900; text-transform: uppercase; margin-top: 2px; }
+        .adv-flip { animation: advFlip .7s ease-out both; }
+        @keyframes advFlip { 0% { transform: rotateY(90deg) scale(0.6); opacity: 0; } 100% { transform: rotateY(0) scale(1); opacity: 1; } }
+        .adv-chip { display: inline-block; font-size: 12px; font-weight: 900; color: #e0f2fe; background: rgba(15,23,42,0.85); border: 1px solid rgba(125,211,252,0.5); border-radius: 999px; padding: 3px 10px; margin: 3px; animation: advFlip .5s ease-out both; }
+        .adv-egg { font-size: 110px; cursor: pointer; line-height: 1; display: inline-block; animation: advWobble 1.8s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(250,204,21,0.6)); }
+        .adv-egg.shake { animation: advShake .12s linear infinite; }
+        .adv-egg.crack { animation: advCrack .6s ease-in forwards; }
+        @keyframes advWobble { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+        @keyframes advShake { 0% { transform: translate(-4px, 0) rotate(-8deg); } 50% { transform: translate(4px, 0) rotate(8deg); } 100% { transform: translate(-4px, 0) rotate(-8deg); } }
+        @keyframes advCrack { 0% { transform: scale(1); opacity: 1; filter: brightness(1); } 60% { transform: scale(1.25); filter: brightness(2.5); } 100% { transform: scale(0.1); opacity: 0; filter: brightness(4); } }
+        .adv-gift { font-size: 110px; cursor: pointer; line-height: 1; display: inline-block; animation: advGiftPulse 1.4s ease-in-out infinite; filter: drop-shadow(0 0 22px rgba(253,224,71,0.8)); }
+        .adv-gift.open { animation: advGiftOpen .9s ease-in forwards; }
+        @keyframes advGiftPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+        @keyframes advGiftOpen { 0% { transform: scale(1) rotate(0); } 30% { transform: scale(1.3) rotate(-10deg); filter: brightness(2); } 100% { transform: scale(0.2) rotate(30deg) translateY(-60px); opacity: 0; filter: brightness(5); } }
+        .adv-rays { position: absolute; inset: -40px; background: repeating-conic-gradient(from 0deg, rgba(253,224,71,0.28) 0 8deg, transparent 8deg 20deg); border-radius: 50%; animation: advSpin 6s linear infinite; pointer-events: none; mask-image: radial-gradient(circle, #000 20%, transparent 70%); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 70%); }
+        @keyframes advSpin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .adv-ready, .adv-d31, .adv-balloons, .adv-egg, .adv-gift, .adv-rays { animation: none !important; } }
+        html.winter-season .adv-tower { border-color: rgba(186,230,253,0.85); }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -673,6 +739,15 @@
             <div class="text-center">
                 <h2 id="lbl-shop-title" class="text-2xl sm:text-3xl font-black uppercase tracking-wide text-cyan-400">🛒 Магазин Острова</h2>
                 <p id="lbl-shop-subtitle" class="text-slate-400 text-xs sm:text-sm mt-1">Покупай кастомные темы оформления и обменивай монеты на Лолита Э.!</p>
+            </div>
+
+            <!-- Адвент-календарь -->
+            <div id="advent-section" class="hidden space-y-3">
+                <div class="text-center">
+                    <h3 id="advent-title" class="text-xl sm:text-2xl font-black uppercase tracking-wider bg-gradient-to-r from-sky-300 via-white to-amber-300 bg-clip-text text-transparent">🎄 Адвент-календарь</h3>
+                    <p id="advent-sub" class="text-xs text-slate-300 mt-1"></p>
+                </div>
+                <div id="advent-tower" class="adv-tower"></div>
             </div>
 
             <!-- Игровые фото-фоны -->
@@ -1330,6 +1405,16 @@
                     <button id="btn-doc3-video2" onclick="playDoc3Video(2)" class="py-3 bg-gradient-to-r from-amber-400 to-orange-500 rounded-xl font-black text-xs uppercase btn-bounce text-slate-950">▶ Видео 2</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div id="advent-modal" class="fixed inset-0 z-[55] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-3 hidden overflow-y-auto">
+        <div class="adv-modal-card w-full max-w-lg rounded-3xl p-5 relative flex flex-col items-center my-auto">
+            <button onclick="closeAdventModal()" class="absolute top-3 right-3 text-slate-300 hover:text-white text-2xl font-bold p-2 z-10">✕</button>
+            <h3 id="advent-modal-title" class="text-lg font-black uppercase text-sky-200 mb-1 text-center pr-8"></h3>
+            <p id="advent-modal-hint" class="text-xs text-slate-400 mb-3 text-center"></p>
+            <div id="advent-stage" class="w-full flex flex-col items-center"></div>
+            <button id="advent-modal-close-btn" onclick="closeAdventModal()" class="hidden mt-4 w-full py-3 bg-gradient-to-r from-sky-500 to-indigo-600 rounded-xl font-black text-xs uppercase text-white btn-bounce"></button>
         </div>
     </div>
 
@@ -2129,7 +2214,6 @@
             { id: 'g19', ruName: 'Эхуд Барак', enName: 'Ehud Barak', ruRole: 'Бывший Премьер-министр Израиля', enRole: 'Former Israeli Prime Minister', rarity: 'superrare', avatar: '🎖️', ruDesc: 'Неоднократно посещал объекты и встречи в Нью-Йорке.', enDesc: 'Repeatedly visited properties and meetings in New York.', photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ehud_Barak_official.jpg?width=400' },
             { id: 'g23', ruName: 'Стив Бэннон', enName: 'Steve Bannon', ruRole: 'Политстратег & Экс-советник', enRole: 'Political Strategist & Ex-Advisor', rarity: 'superrare', avatar: '📻', ruDesc: 'Идеолог и политтехнолог, встречавшийся с Эпштейном.', enDesc: 'Ideologue and strategist who met with Epstein.', photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Steve_Bannon_2023_by_Gage_Skidmore.jpg?width=400' },
             { id: 'g27', ruName: 'Вирджиния Джуффре', enName: 'Virginia Giuffre', ruRole: 'Активистка & Жертва', enRole: 'Activist & Survivor', rarity: 'superrare', avatar: '🕊️', ruDesc: 'Публичная фигура и ключевой свидетель по делу Эпштейна.', enDesc: 'Public figure and key witness in the Epstein case.', photo: 'images/giuffre.jpg' },
-            { id: 'g21', ruName: 'Карина Шуляк', enName: 'Karyna Shuliak', ruRole: 'Дантист & Помощница', enRole: 'Dentist & Associate', rarity: 'superrare', avatar: '🩺', ruDesc: 'Близкая спутница и фигурант материалов расследования.', enDesc: 'Close associate and figure in case materials.', photo: 'images/karyna.jpg' },
             { id: 'g29', ruName: 'Даниэль Сиад', enName: 'Daniel Siad', ruRole: 'Вербовщик', enRole: 'Recruiter', rarity: 'superrare', avatar: '🕵️', ruDesc: 'Один из вербовщиков и гостей острова.', enDesc: 'One of the recruiters and island guests.', photo: 'images/daniel_siad.jpg' },
             { id: 'g30', ruName: 'Ноам Хомский', enName: 'Noam Chomsky', ruRole: 'Лингвист & Философ', enRole: 'Linguist & Philosopher', rarity: 'superrare', avatar: '📚', ruDesc: 'Известный интеллектуал.', enDesc: 'Renowned intellectual.', photo: 'images/noam_chomsky.jpg' },
             { id: 'g34', ruName: 'Вуди Аллен', enName: 'Woody Allen', ruRole: 'Режиссёр & Актёр', enRole: 'Film Director & Actor', rarity: 'superrare', avatar: '🎬', ruDesc: 'Известный кинорежиссёр, упоминавшийся в материалах дела.', enDesc: 'Famous film director mentioned in case materials.', photo: 'images/woody_allen.jpg' },
@@ -2144,6 +2228,7 @@
             { id: 'g31', ruName: 'Уильям Бернс', enName: 'William Burns', ruRole: 'Экс-директор ЦРУ', enRole: 'Former CIA Director', rarity: 'epic', avatar: '🏛️', ruDesc: 'Бывший директор ЦРУ.', enDesc: 'Former CIA Director.', photo: 'images/william_burns.jpg' },
             { id: 'g32', ruName: 'Джес Стейли', enName: 'Jes Staley', ruRole: 'Банкир', enRole: 'Banker', rarity: 'epic', avatar: '🏦', ruDesc: 'Банкир, вел финансовые дела Эпштейна.', enDesc: 'Banker who handled Epstein\'s finances.', photo: 'images/jes_staley.jpg' },
             { id: 'g33', ruName: 'Ларри Визоски', enName: 'Larry Visoski', ruRole: 'Пилот', enRole: 'Pilot', rarity: 'epic', avatar: '✈️', ruDesc: 'Пилот частного самолета Эпштейна.', enDesc: 'Epstein\'s private jet pilot.', photo: 'images/larry_visoski.jpg' },
+            { id: 'g21', ruName: 'Карина Шуляк', enName: 'Karyna Shuliak', ruRole: 'Дантист & Помощница', enRole: 'Dentist & Associate', rarity: 'epic', avatar: '🩺', ruDesc: 'Близкая спутница и фигурант материалов расследования.', enDesc: 'Close associate and figure in case materials.', photo: 'images/karyna.jpg' },
 
             { id: 'g6', ruName: 'Билл Клинтон', enName: 'Bill Clinton', ruRole: '42-й Президент США', enRole: '42nd US President', rarity: 'mythic', avatar: '🎷', ruDesc: 'Летал на джете Lolita Express более 26 раз.', enDesc: 'Flew on the Lolita Express jet over 26 times.', photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bill_Clinton_portrait_(2015).jpg?width=400' },
             { id: 'g7', ruName: 'Дональд Трамп', enName: 'Donald Trump', ruRole: '45-й Президент США', enRole: '45th US President', rarity: 'mythic', avatar: '🏢', ruDesc: 'Сосед по Палм-Бич и известный медиа-магнат.', enDesc: 'Palm Beach neighbor and media tycoon.', photo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg?width=400' },
@@ -2201,6 +2286,9 @@
                 foundDocFragments3: [],
                 doc3Unlocked: false,
                 doc3Paid: false,
+                dupEffectOff: {},
+                freeCases: { basic: 0, epic: 0, legendary: 0, boeing: 0 },
+                advent: { claimed: {} },
                 doc3GuestGate: false,
                 secretDoc3RewardClaimed: false,
                 guestAvatars: {},
@@ -2866,6 +2954,11 @@
             if (!Array.isArray(gameState.foundDocFragments3)) gameState.foundDocFragments3 = [];
             if (gameState.doc3Unlocked === undefined) gameState.doc3Unlocked = false;
             if (gameState.doc3Paid === undefined) gameState.doc3Paid = false;
+            if (!gameState.dupEffectOff || typeof gameState.dupEffectOff !== 'object') gameState.dupEffectOff = {};
+            if (!gameState.freeCases || typeof gameState.freeCases !== 'object') gameState.freeCases = { basic: 0, epic: 0, legendary: 0, boeing: 0 };
+            ['basic', 'epic', 'legendary', 'boeing'].forEach(k => { if (typeof gameState.freeCases[k] !== 'number') gameState.freeCases[k] = 0; });
+            if (!gameState.advent || typeof gameState.advent !== 'object') gameState.advent = { claimed: {} };
+            if (!gameState.advent.claimed || typeof gameState.advent.claimed !== 'object') gameState.advent.claimed = {};
             if (gameState.doc3GuestGate === undefined) gameState.doc3GuestGate = false;
             if (gameState.secretDoc3RewardClaimed === undefined) gameState.secretDoc3RewardClaimed = false;
             if (!gameState.guestAvatars || typeof gameState.guestAvatars !== 'object') gameState.guestAvatars = {};
@@ -3722,7 +3815,7 @@
             if (tabName === 'archives') { renderSecretPhotos(); renderSecretPhotos2(); renderSecretPhotos3(); renderSecretVideos(); updateDocUI(); }
             if (tabName === 'collection') renderCollection();
             if (tabName === 'events') renderEventsTab();
-            if (tabName === 'shop') { try { renderGuestAvatarsShop(); } catch (_e) {} }
+            if (tabName === 'shop') { try { renderGuestAvatarsShop(); renderAdvent(); } catch (_e) {} }
         }
 
         const CASE_COSTS = { basic: 100, epic: 350, legendary: 800, boeing: 10 };
@@ -3733,8 +3826,9 @@
             const t = TRANSLATIONS[currentLang];
             const cost = CASE_COSTS[caseType];
             const curr = CASE_COST_CURRENCY[caseType];
-            if (curr === 'coin' && gameState.balance < cost) { alert(t.notEnough); return; }
-            if (curr === 'lolita' && (gameState.lolitaBalance || 0) < cost) { alert(t.notEnough); return; }
+            const _hasFree = ((gameState.freeCases || {})[caseType] || 0) > 0;
+            if (!_hasFree && curr === 'coin' && gameState.balance < cost) { alert(t.notEnough); return; }
+            if (!_hasFree && curr === 'lolita' && (gameState.lolitaBalance || 0) < cost) { alert(t.notEnough); return; }
             gameState.activeCaseType = caseType;
             const titleText = caseType === 'basic' ? t.case1Badge : (caseType === 'epic' ? t.case2Badge : (caseType === 'legendary' ? t.case3Badge : t.case4Title));
             document.getElementById('modal-title').innerText = titleText;
@@ -4126,9 +4220,14 @@
             const t = TRANSLATIONS[currentLang];
             const cost = CASE_COSTS[gameState.activeCaseType];
             const curr = CASE_COST_CURRENCY[gameState.activeCaseType];
-            if (curr === 'coin' && gameState.balance < cost) return;
-            if (curr === 'lolita' && (gameState.lolitaBalance || 0) < cost) return;
-            if (curr === 'coin') gameState.balance -= cost; else gameState.lolitaBalance -= cost;
+            if (!gameState.freeCases) gameState.freeCases = { basic: 0, epic: 0, legendary: 0, boeing: 0 };
+            if ((gameState.freeCases[gameState.activeCaseType] || 0) > 0) {
+                gameState.freeCases[gameState.activeCaseType]--; // бесплатный кейс из адвент-календаря
+            } else {
+                if (curr === 'coin' && gameState.balance < cost) return;
+                if (curr === 'lolita' && (gameState.lolitaBalance || 0) < cost) return;
+                if (curr === 'coin') gameState.balance -= cost; else gameState.lolitaBalance -= cost;
+            }
 
             gameState.casesOpened++;
             lastActionTime = Date.now();
@@ -4444,9 +4543,12 @@
             if (caseType === 'boeing') { if (now < (gameState.fastBoeingCooldownUntil || 0)) return; }
             else if (now < gameState.fastOpenCooldownUntil) return;
             const isCurrencyLolita = CASE_COST_CURRENCY[caseType] === 'lolita';
-            const totalCost = fastN * CASE_COSTS[caseType];
+            if (!gameState.freeCases) gameState.freeCases = { basic: 0, epic: 0, legendary: 0, boeing: 0 };
+            const freeN = Math.min(gameState.freeCases[caseType] || 0, fastN); // сначала тратим бесплатные кейсы
+            const totalCost = (fastN - freeN) * CASE_COSTS[caseType];
             if (isCurrencyLolita) { if ((gameState.lolitaBalance || 0) < totalCost) { alert(t.notEnough); return; } gameState.lolitaBalance -= totalCost; }
             else { if (gameState.balance < totalCost) { alert(t.notEnough); return; } gameState.balance -= totalCost; }
+            gameState.freeCases[caseType] = (gameState.freeCases[caseType] || 0) - freeN;
             gameState.casesOpened += fastN;
             lastActionTime = Date.now();
             if (caseType === 'boeing') gameState.fastBoeingCooldownUntil = Date.now() + 360000; // 6 минут
@@ -4597,7 +4699,7 @@
                         </div>
                     </div>
                     <span class="text-[10px] font-mono text-slate-500">#${index + 1}</span>`;
-                try { if (dupIsGuest(item) && dupUnlocked(item.id)) { div.classList.add('dup50-card'); if (item.id === 'g12' || item.id === 'g11') div.classList.add('dup-gold'); } } catch (_e) {}
+                try { if (dupIsGuest(item) && dupEffectActive(item.id)) dupApplyTier(div, item.id); } catch (_e) {}
                 list.appendChild(div);
             });
             modal.classList.remove('hidden');
@@ -6418,7 +6520,7 @@
             try { updateFactsVideoUI(); } catch (_e) {}
             try { updateSecretVideosBonusUI(); } catch (_e) {}
             try { updateGoldPlaneButton(); } catch (_e) {}
-            try { applyDoc3Language(); renderGuestAvatarsShop(); } catch (_e) {}
+            try { applyDoc3Language(); renderGuestAvatarsShop(); renderAdvent(); } catch (_e) {}
         }
 
         const PHOTOS3_VIDEO_SRC = 'videos/photos3_reward.mp4';
@@ -6839,7 +6941,10 @@
               enDesc: "Slovak diplomat who had contacts and meetings with Epstein.", photo: 'images/miroslav_lajcak.jpg' },
             { id: 'g38', ruName: "Марвин Минский", enName: "Marvin Minsky", ruRole: "Пионер искусственного интеллекта", enRole: "AI Pioneer", rarity: 'epic', avatar: '🧠',
               ruDesc: "Один из основателей исследований искусственного интеллекта, профессор MIT. Участвовал в научных встречах, которые финансировал Эпштейн; его имя фигурирует в материалах дела.",
-              enDesc: "A founding figure of artificial intelligence research and an MIT professor. He took part in science gatherings funded by Epstein; his name appears in case materials.", photo: 'images/marvin_minsky.jpg' }
+              enDesc: "A founding figure of artificial intelligence research and an MIT professor. He took part in science gatherings funded by Epstein; his name appears in case materials.", photo: 'images/marvin_minsky.jpg' },
+            { id: 'g39', ruName: "Надя Марцинко", enName: "Nadia Marcinko", ruRole: "Помощница и пилот", enRole: "Assistant & Pilot", rarity: 'superrare', avatar: '🛩️',
+              ruDesc: "Одна из главных помощниц и пилот частного самолета Эпштейна.",
+              enDesc: "One of Epstein's key assistants and a pilot of his private plane.", photo: 'images/nadia_marcinko.jpg' }
         ];
         function newGuestsReleased() { return new Date().getTime() >= NEW_GUESTS_RELEASE; }
         // после релиза гости добавляются в ITEMS_DB, поэтому попадают в пулы дропа по шансам своей редкости, в счётчики и коллекцию
@@ -6847,7 +6952,7 @@
             if (!newGuestsReleased()) return false;
             let added = false;
             // позиции: Сара Келлен и Мирослав Лайчак — сразу после Вуди Аллена (g34), Марк Эпштейн — сразу после Ларри Визоски (g33)
-            const place = [['g35', 'g34'], ['g37', 'g35'], ['g36', 'g33'], ['g38', 'g36']];
+            const place = [['g35', 'g34'], ['g37', 'g35'], ['g36', 'g21'], ['g38', 'g36'], ['g39', 'g37']];
             place.forEach(([id, afterId]) => {
                 if (ITEMS_DB.some(x => x.id === id)) return;
                 const g = NEW_GUESTS.find(x => x.id === id);
@@ -6878,7 +6983,7 @@
                     <div class="text-xs font-black text-white line-clamp-1 mt-1">???</div>
                     <div class="text-[9px] font-bold text-purple-400 line-clamp-1">${currentLang === 'en' ? 'Locked' : 'Закрыто'}</div>
                     <div class="ng-countdown text-[9px] font-bold text-cyan-300 mt-1">${newGuestCountdownText()}</div>`;
-                const anchorId = { g35: 'g34', g37: 'g35', g36: 'g33', g38: 'g36' }[g.id];
+                const anchorId = { g35: 'g34', g37: 'g35', g36: 'g21', g38: 'g36', g39: 'g37' }[g.id];
                 const anchor = anchorId ? grid.querySelector(`[data-gid="${anchorId}"]`) : null;
                 if (anchor) anchor.insertAdjacentElement('afterend', card); else grid.appendChild(card);
             });
@@ -6894,9 +6999,248 @@
         }, 60000);
 
 
+        // =====================================================================
+        // АДВЕНТ-КАЛЕНДАРЬ (магазин): раздел виден с 22 декабря 2026 00:00 до 5 января 2027 включительно
+        // =====================================================================
+        const ADV_SHOW_FROM = new Date(2026, 11, 22, 0, 0, 0, 0).getTime();
+        const ADV_SHOW_TO = new Date(2027, 0, 5, 23, 59, 59, 999).getTime();
+        const ADVENT_DAYS = [
+            { id: 'd23', y: 2026, m: 12, d: 23, ico: '🎄', kind: 'guests2' },
+            { id: 'd24', y: 2026, m: 12, d: 24, ico: '💰', kind: 'coins1' },
+            { id: 'd25', y: 2026, m: 12, d: 25, ico: '🥚', kind: 'egg' },
+            { id: 'd26', y: 2026, m: 12, d: 26, ico: '📦', kind: 'cases', cases: { legendary: 6, boeing: 3 } },
+            { id: 'd27', y: 2026, m: 12, d: 27, ico: '🎟️', kind: 'guests5', coins: 20000, lol: 10 },
+            { id: 'd28', y: 2026, m: 12, d: 28, ico: '📦', kind: 'cases', cases: { legendary: 10, boeing: 5 } },
+            { id: 'd29', y: 2026, m: 12, d: 29, ico: '🎁', kind: 'cases', cases: { legendary: 11, boeing: 1, basic: 20, epic: 10 } },
+            { id: 'd30', y: 2026, m: 12, d: 30, ico: '🎁', kind: 'cases', cases: { legendary: 19, boeing: 9, basic: 29, epic: 19 } },
+            { id: 'd31', y: 2026, m: 12, d: 31, ico: '🎁', kind: 'gift' },
+            { id: 'j1', y: 2027, m: 1, d: 1, ico: '🌟', kind: 'cases', coins: 27000, lol: 20, cases: { boeing: 20, legendary: 27 } }
+        ];
+        const ADV_ROWS = [['d31', 'j1'], ['d29', 'd30'], ['d26', 'd27', 'd28'], ['d23', 'd24', 'd25']];
+        const ADV_I18N = {
+            ru: { title: '🎄 Адвент-календарь', subBefore: 'Первый подарок откроется 23 декабря. Забирать награды можно до 5 января включительно.', subOn: 'Нажимай на открытый день, чтобы забрать подарок. Награды можно забрать до 5 января включительно.',
+                  mon: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'], close: 'Закрыть', claimedTitle: 'Награда получена!', 
+                  lbl: { d23: '2 гостя', d24: '1 🪙 + 1 ✈️', d25: 'Яйцо-сюрприз', d26: '6 Архивов + 3 Боинга', d27: '5 гостей + 20 000 🪙 + 10 ✈️', d28: '10 Архивов + 5 Боингов', d29: 'Кейсы ×42', d30: 'Кейсы ×76', d31: 'Главный подарок', j1: 'Финал: 20 ✈️ + кейсы' },
+                  eggHint: 'Нажми на яйцо!', giftHint: 'Нажми на подарок!', guestsHint: 'Твои гости:', free: 'бесплатно', newBadge: 'НОВЫЙ', dupSell: 'повторка', floors: ['Финал', 'Этаж 3', 'Этаж 2', 'Этаж 1'] },
+            en: { title: '🎄 Advent Calendar', subBefore: 'The first gift unlocks on December 23. You can claim rewards until January 5 inclusive.', subOn: 'Tap an open day to claim your gift. Rewards can be claimed until January 5 inclusive.',
+                  mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], close: 'Close', claimedTitle: 'Reward claimed!',
+                  lbl: { d23: '2 guests', d24: '1 🪙 + 1 ✈️', d25: 'Surprise egg', d26: '6 Archives + 3 Boeings', d27: '5 guests + 20,000 🪙 + 10 ✈️', d28: '10 Archives + 5 Boeings', d29: 'Cases ×42', d30: 'Cases ×76', d31: 'Grand gift', j1: 'Finale: 20 ✈️ + cases' },
+                  eggHint: 'Tap the egg!', giftHint: 'Tap the gift!', guestsHint: 'Your guests:', free: 'free', newBadge: 'NEW', dupSell: 'duplicate', floors: ['Finale', 'Floor 3', 'Floor 2', 'Floor 1'] }
+        };
+        function advT() { return ADV_I18N[currentLang] || ADV_I18N.ru; }
+        function advDayStart(day) { return new Date(day.y, day.m - 1, day.d, 0, 0, 0, 0).getTime(); }
+        function advVisible() { const n = eventsNow(); return n >= ADV_SHOW_FROM && n <= ADV_SHOW_TO; }
+        function advClaimed(id) { return !!(gameState.advent && gameState.advent.claimed && gameState.advent.claimed[id]); }
+        let adventBusy = false;
+
+        function renderAdvent() {
+            const sec = document.getElementById('advent-section'); if (!sec) return;
+            const vis = advVisible();
+            sec.classList.toggle('hidden', !vis);
+            updateAdventNavDot();
+            if (!vis) return;
+            const T = advT(), now = eventsNow();
+            const firstOpen = now >= advDayStart(ADVENT_DAYS[0]);
+            document.getElementById('advent-title').innerText = T.title;
+            document.getElementById('advent-sub').innerText = firstOpen ? T.subOn : T.subBefore;
+            const tower = document.getElementById('advent-tower'); tower.innerHTML = '';
+            ADV_ROWS.forEach((row, ri) => {
+                const wrap = document.createElement('div'); wrap.className = 'adv-row';
+                const fl = document.createElement('div'); fl.className = 'adv-floor w-full text-center'; fl.innerText = T.floors[ri]; if (ri === 0) { fl.style.color = '#fde68a'; }
+                const holder = document.createElement('div'); holder.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px;';
+                holder.appendChild(fl);
+                const cells = document.createElement('div'); cells.className = 'adv-row';
+                row.forEach(id => {
+                    const day = ADVENT_DAYS.find(x => x.id === id);
+                    const opened = now >= advDayStart(day), done = advClaimed(id);
+                    const c = document.createElement('div');
+                    c.className = 'adv-cell' + (done ? ' adv-done' : (opened ? ' adv-ready' : ' adv-locked')) + (id === 'd25' ? ' adv-d25' : '') + (id === 'd31' ? ' adv-d31' : '');
+                    c.innerHTML = `<div class="adv-date">${day.d} ${T.mon[day.m - 1]}</div><div class="adv-ico">${day.ico}</div><div class="adv-lbl">${T.lbl[id]}</div>`;
+                    if (id === 'd25' && opened) c.insertAdjacentHTML('afterbegin', '<div class="adv-balloons">🎈🎈🎈</div>');
+                    if (opened && !done) c.onclick = () => adventOpenDay(id);
+                    cells.appendChild(c);
+                });
+                holder.appendChild(cells);
+                tower.appendChild(holder);
+            });
+        }
+        function updateAdventNavDot() {
+            try {
+                const btn = document.getElementById('nav-shop'); if (!btn) return;
+                let dot = document.getElementById('advent-nav-dot');
+                const any = advVisible() && ADVENT_DAYS.some(d => eventsNow() >= advDayStart(d) && !advClaimed(d.id));
+                if (any && !dot) { dot = document.createElement('span'); dot.id = 'advent-nav-dot'; dot.className = 'absolute top-1 right-2 w-2.5 h-2.5 bg-sky-300 rounded-full border border-slate-950 shadow-[0_0_8px_#7dd3fc]'; btn.style.position = 'relative'; btn.appendChild(dot); }
+                else if (!any && dot) dot.remove();
+            } catch (e) {}
+        }
+        setInterval(() => { try { const tab = document.getElementById('tab-shop'); if (tab && !tab.classList.contains('hidden')) renderAdvent(); else updateAdventNavDot(); } catch (e) {} }, 30000);
+
+        // ----- выдача наград -----
+        function advGuestPool(filter) { return ITEMS_DB.filter(i => dupIsGuest(i) && filter(i)); }
+        function advPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function advGrantGuest(item) {
+            const dup = (gameState.inventory[item.id] || 0) > 0;
+            gameState.inventory[item.id] = (gameState.inventory[item.id] || 0) + 1;
+            let sell = 0;
+            if (dup) { sell = ({ rare: 40, superrare: 100, epic: 200, mythic: 400, legendary: 1000 })[item.rarity] || 50; gameState.balance += sell; }
+            return { item, isNew: !dup, sell };
+        }
+        function advRandomGuest23() {
+            const w = [['rare', 38], ['superrare', 38], ['epic', 14], ['mythic', 10]].filter(([r]) => advGuestPool(i => i.rarity === r).length);
+            let r = Math.random() * w.reduce((s, x) => s + x[1], 0), rar = w[w.length - 1][0];
+            for (const [name, wt] of w) { r -= wt; if (r <= 0) { rar = name; break; } }
+            return advPick(advGuestPool(i => i.rarity === rar));
+        }
+        function advRandomRareOrSuper() { return advPick(advGuestPool(i => i.rarity === 'rare' || i.rarity === 'superrare')); }
+        function advGrantCases(map) { if (!gameState.freeCases) gameState.freeCases = {}; Object.keys(map).forEach(k => { gameState.freeCases[k] = (gameState.freeCases[k] || 0) + map[k]; }); }
+        function advFinish(id) {
+            gameState.advent.claimed[id] = true;
+            try { checkAllGuestsCollected(); } catch (e) {}
+            updateUI(); saveGame(); renderAdvent();
+        }
+        function advRarityColor(r) { return ({ rare: '#60a5fa', superrare: '#c084fc', epic: '#f472b6', mythic: '#f87171', legendary: '#facc15' })[r] || '#94a3b8'; }
+        function advGuestCardHtml(g, delayMs) {
+            const T = advT(), it = g.item;
+            return `<div class="adv-guest adv-flip" style="border-color:${advRarityColor(it.rarity)};box-shadow:0 0 14px ${advRarityColor(it.rarity)}88;animation-delay:${delayMs}ms">
+                ${g.isNew ? `<div style="position:absolute;top:-6px;right:-6px;background:#22c55e;color:#fff;font-size:8px;font-weight:900;padding:1px 5px;border-radius:999px;z-index:2">${T.newBadge}</div>` : ''}
+                <img src="${guestPhotoSrc(it)}" alt="" onerror="this.style.display='none'">
+                <div class="nm">${getItemName(it)}</div><div class="rr" style="color:${advRarityColor(it.rarity)}">${getRarityName(it.rarity).split(' ')[0]}</div>
+                ${g.sell ? `<div style="font-size:9px;color:#fbbf24;font-weight:800">${T.dupSell} +${g.sell} 🪙</div>` : ''}</div>`;
+        }
+        function advCasesChipsHtml(map, delay0) {
+            const t = TRANSLATIONS[currentLang], names = { basic: t.case1Title, epic: t.case2Title, legendary: t.case3Title, boeing: t.case4Title };
+            let d = delay0 || 0;
+            return Object.keys(map).map(k => `<span class="adv-chip" style="animation-delay:${(d += 120)}ms">🎁 ${names[k]} ×${map[k]}</span>`).join('');
+        }
+        function advCurrencyChips(coins, lol, delay0) {
+            let d = delay0 || 0, h = '';
+            if (coins) h += `<span class="adv-chip" style="animation-delay:${(d += 120)}ms">+${coins.toLocaleString()} 🪙</span>`;
+            if (lol) h += `<span class="adv-chip" style="animation-delay:${(d += 120)}ms">+${lol} ✈️</span>`;
+            return h;
+        }
+        function openAdventModal(title, hint) {
+            document.getElementById('advent-modal-title').innerText = title;
+            document.getElementById('advent-modal-hint').innerText = hint || '';
+            document.getElementById('advent-stage').innerHTML = '';
+            const cb = document.getElementById('advent-modal-close-btn'); cb.classList.add('hidden'); cb.innerText = advT().close;
+            document.getElementById('advent-modal').classList.remove('hidden');
+        }
+        function closeAdventModal() { document.getElementById('advent-modal').classList.add('hidden'); adventBusy = false; try { renderAdvent(); } catch (e) {} }
+        function advShowDone() { const cb = document.getElementById('advent-modal-close-btn'); cb.classList.remove('hidden'); adventBusy = false; }
+
+        function adventOpenDay(id) {
+            playSound('click');
+            const day = ADVENT_DAYS.find(x => x.id === id);
+            if (!day || !advVisible() || adventBusy || advClaimed(id) || eventsNow() < advDayStart(day)) return;
+            const T = advT(), stage = () => document.getElementById('advent-stage');
+            if (day.kind === 'egg') return advEggFlow(day);
+            if (day.kind === 'gift') return advGiftFlow(day);
+            adventBusy = true;
+            const title = `${day.ico} ${day.d} ${T.mon[day.m - 1]}`;
+            let html = '';
+            if (day.kind === 'guests2' || day.kind === 'guests5') {
+                const n = day.kind === 'guests2' ? 2 : 5;
+                const res = [];
+                for (let i = 0; i < n; i++) res.push(advGrantGuest(day.kind === 'guests2' ? advRandomGuest23() : advRandomRareOrSuper()));
+                if (day.coins) gameState.balance += day.coins;
+                if (day.lol) gameState.lolitaBalance = (gameState.lolitaBalance || 0) + day.lol;
+                advFinish(day.id);
+                openAdventModal(title, T.guestsHint);
+                html = `<div class="flex flex-wrap justify-center gap-3">${res.map((g, i) => advGuestCardHtml(g, 300 + i * 450)).join('')}</div><div class="mt-3 text-center">${advCurrencyChips(day.coins, day.lol, 300 + res.length * 450)}</div>`;
+                stage().innerHTML = html;
+                playSound('legendary'); setTimeout(() => { try { confetti({ particleCount: 140, spread: 100, origin: { y: 0.55 } }); } catch (e) {} }, 500);
+                setTimeout(advShowDone, 300 + res.length * 450 + 400);
+            } else {
+                if (day.kind === 'coins1') { gameState.balance += 1; gameState.lolitaBalance = (gameState.lolitaBalance || 0) + 1; }
+                if (day.coins) gameState.balance += day.coins;
+                if (day.lol) gameState.lolitaBalance = (gameState.lolitaBalance || 0) + day.lol;
+                if (day.cases) advGrantCases(day.cases);
+                advFinish(day.id);
+                openAdventModal(title, T.claimedTitle);
+                const chips = (day.kind === 'coins1' ? advCurrencyChips(1, 1, 0).replace('+1 🪙', '+1 🪙') : advCurrencyChips(day.coins, day.lol, 0)) + (day.cases ? advCasesChipsHtml(day.cases, 300) : '');
+                stage().innerHTML = `<div class="text-6xl mb-2 adv-flip">${day.ico}</div><div class="text-center">${chips}</div>`;
+                playSound('win'); try { confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } }); } catch (e) {}
+                setTimeout(advShowDone, 900);
+            }
+        }
+        function advEggFlow(day) {
+            const T = advT(); adventBusy = true;
+            openAdventModal(`🥚 ${day.d} ${T.mon[day.m - 1]}`, T.eggHint);
+            const st = document.getElementById('advent-stage');
+            st.innerHTML = '<div id="adv-egg" class="adv-egg">🥚</div>';
+            const egg = document.getElementById('adv-egg');
+            let used = false;
+            egg.onclick = () => {
+                if (used || advClaimed(day.id)) return; used = true;
+                playSound('click'); egg.classList.add('shake');
+                setTimeout(() => {
+                    egg.classList.remove('shake'); egg.classList.add('crack'); playSound('legendary');
+                    // 45% Гилейн Максвелл, 55% любой редкий или сверхредкий
+                    const maxwell = ITEMS_DB.find(i => i.id === 'g11');
+                    const item = (maxwell && Math.random() < 0.45) ? maxwell : advRandomRareOrSuper();
+                    const res = advGrantGuest(item);
+                    advFinish(day.id);
+                    setTimeout(() => {
+                        st.innerHTML = `<div class="adv-flip">${advGuestCardHtml(res, 0)}</div>`;
+                        document.getElementById('advent-modal-hint').innerText = T.claimedTitle;
+                        try { confetti({ particleCount: 220, spread: 120, origin: { y: 0.55 }, colors: ['#facc15', '#fff7d6', '#fb923c', '#f472b6'] }); } catch (e) {}
+                        setTimeout(advShowDone, 700);
+                    }, 600);
+                }, 900);
+            };
+        }
+        function advGiftFlow(day) {
+            const T = advT(); adventBusy = true;
+            openAdventModal(`🎁 ${day.d} ${T.mon[day.m - 1]}`, T.giftHint);
+            const st = document.getElementById('advent-stage');
+            st.innerHTML = '<div style="position:relative;display:flex;justify-content:center;align-items:center;width:200px;height:200px"><div class="adv-rays"></div><div id="adv-gift" class="adv-gift" style="position:relative;z-index:2">🎁</div></div>';
+            const gift = document.getElementById('adv-gift');
+            let used = false;
+            gift.onclick = () => {
+                if (used || advClaimed(day.id)) return; used = true;
+                playSound('click'); gift.classList.add('open');
+                setTimeout(() => {
+                    playSound('legendary');
+                    // главный подарок: Гилейн Максвелл или Эпштейн + 50 Лолит (шансы в интерфейсе не показываются)
+                    const id = Math.random() < 0.55 ? 'g11' : 'g12';
+                    const item = ITEMS_DB.find(i => i.id === id) || ITEMS_DB.find(i => i.id === 'g12');
+                    const res = advGrantGuest(item);
+                    gameState.lolitaBalance = (gameState.lolitaBalance || 0) + 50;
+                    advFinish(day.id);
+                    st.innerHTML = `<div style="position:relative;display:flex;flex-direction:column;align-items:center;padding:10px 0"><div class="adv-rays" style="inset:-30px"></div><div style="position:relative;z-index:2;transform:scale(1.25);margin:14px 0 18px">${advGuestCardHtml(res, 0)}</div><div style="position:relative;z-index:2" class="text-center">${advCurrencyChips(0, 50, 500)}</div></div>`;
+                    document.getElementById('advent-modal-hint').innerText = T.claimedTitle;
+                    try { confetti({ particleCount: 300, spread: 160, origin: { y: 0.5 }, colors: ['#fde047', '#fff7d6', '#f59e0b', '#ffffff'] }); setTimeout(() => confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 } }), 450); } catch (e) {}
+                    setTimeout(advShowDone, 900);
+                }, 900);
+            };
+        }
+
+        // бейджи бесплатных кейсов на кнопках открытия
+        function updateFreeCaseBadges() {
+            const fc = gameState && gameState.freeCases; if (!fc) return;
+            ['basic', 'epic', 'legendary', 'boeing'].forEach(k => {
+                const btn = document.getElementById('btn-open-' + k); if (!btn) return;
+                let b = btn.querySelector('.free-case-badge');
+                const n = fc[k] || 0;
+                if (n > 0) { if (!b) { b = document.createElement('span'); b.className = 'free-case-badge'; btn.style.position = 'relative'; btn.appendChild(b); } const txt = `🎁 ×${n}`; if (b.innerText !== txt) b.innerText = txt; }
+                else if (b) b.remove();
+            });
+        }
+        const _origUpdateUI = updateUI;
+        updateUI = function () { _origUpdateUI.apply(this, arguments); try { updateFreeCaseBadges(); } catch (e) {} };
+
+
         // ----- эффект 50 повторок (повторка = дубль: копий в инвентаре минус первая) -----
         const DUP_TARGET = 50;
-        function dupTarget(id) { return (id === 'g12' || id === 'g11') ? 25 : DUP_TARGET; }
+        function dupRarity(id) { const g = ITEMS_DB.find(i => i.id === id); return g ? g.rarity : null; }
+        // порог повторок: легендарные 25, мифические 40, остальные 50
+        function dupTarget(id) { const r = dupRarity(id); return r === 'legendary' ? 25 : (r === 'mythic' ? 40 : DUP_TARGET); }
+        function dupEffectActive(id) { return dupUnlocked(id) && !(gameState.dupEffectOff && gameState.dupEffectOff[id]); }
+        function dupApplyTier(el, id) {
+            el.classList.add('dup50-card');
+            const r = dupRarity(id);
+            if (r === 'legendary') el.classList.add('dup-gold'); else if (r === 'mythic') el.classList.add('dup-myth');
+        }
         function dupIsGuest(item) { return !!(item && item.id && /^g\d+$/.test(item.id)); }
         function dupCount(id) { return Math.max(0, ((gameState.inventory && gameState.inventory[id]) || 0) - 1); }
         function dupUnlocked(id) { return !!(gameState.dupEffectUnlocked && gameState.dupEffectUnlocked[id]); }
@@ -6919,19 +7263,43 @@
         }
         function dupDecorate(card, item) {
             if (!dupIsGuest(item) || (gameState.inventory[item.id] || 0) <= 0) return;
-            if (dupUnlocked(item.id)) { card.classList.add('dup50-card'); if (item.id === 'g12' || item.id === 'g11') card.classList.add('dup-gold'); }
+            if (dupEffectActive(item.id)) dupApplyTier(card, item.id);
         }
         function dupClearModal(container) {
             if (!container) return;
-            container.classList.remove('dup50-card', 'dup-gold');
-            container.querySelectorAll('.dup50-prog, .dup50-badge').forEach(e => e.remove());
+            container.classList.remove('dup50-card', 'dup-gold', 'dup-myth');
+            container.querySelectorAll('.dup50-prog, .dup50-badge, .dup-toggle').forEach(e => e.remove());
         }
         function dupDecorateModal(container, item, anchor) {
             dupClearModal(container);
             if (!container || !dupIsGuest(item) || (gameState.inventory[item.id] || 0) <= 0) return;
-            if (dupUnlocked(item.id)) { container.classList.add('dup50-card'); if (item.id === 'g12' || item.id === 'g11') container.classList.add('dup-gold'); }
+            if (dupEffectActive(item.id)) dupApplyTier(container, item.id);
             const html = dupProgressHtml(item);
             if (anchor) anchor.insertAdjacentHTML('afterend', html); else container.insertAdjacentHTML('beforeend', html);
+        }
+        const DUP_TOGGLE_I18N = { ru: ['✨ Эффект: Вкл', '✨ Эффект: Выкл'], en: ['✨ Effect: On', '✨ Effect: Off'] };
+        function dupAddToggle(item) {
+            const c = document.getElementById('detail-card-container');
+            if (!c) return;
+            c.querySelectorAll('.dup-toggle').forEach(e => e.remove());
+            if (!dupIsGuest(item) || !dupUnlocked(item.id)) return;
+            const off = !!(gameState.dupEffectOff && gameState.dupEffectOff[item.id]);
+            const b = document.createElement('button');
+            b.className = 'dup-toggle';
+            b.innerText = DUP_TOGGLE_I18N[currentLang || 'ru'][off ? 1 : 0];
+            b.onclick = (e) => { e.stopPropagation(); toggleDupEffect(item.id); };
+            c.appendChild(b);
+        }
+        function toggleDupEffect(id) {
+            playSound('click');
+            if (!gameState.dupEffectOff) gameState.dupEffectOff = {};
+            gameState.dupEffectOff[id] = !gameState.dupEffectOff[id];
+            saveGame();
+            const item = ITEMS_DB.find(i => i.id === id); if (!item) return;
+            const c = document.getElementById('detail-card-container');
+            dupDecorateModal(c, item, document.getElementById('detail-count'));
+            dupAddToggle(item);
+            try { renderCollection(); } catch (e) {}
         }
         const _origShowRewardModal = showRewardModal;
         showRewardModal = function (item, isNewGuest) {
@@ -6953,7 +7321,7 @@
                     else { const st = guestCardStyle(item.rarity, 1.4); if (st) { _c.style.background = st.background; _c.style.borderColor = st.borderColor; _c.style.boxShadow = st.boxShadow; } }
                 }
             } catch (e) {}
-            try { dupDecorateModal(document.getElementById('detail-card-container'), item, document.getElementById('detail-count')); } catch (e) {}
+            try { dupDecorateModal(document.getElementById('detail-card-container'), item, document.getElementById('detail-count')); dupAddToggle(item); } catch (e) {}
         };
 
 
@@ -7566,7 +7934,7 @@
         const EVENTS_DEF = [
             { id: 'winter', icon: '❄️', ruName: 'Зимний Архив', enName: 'Winter Archive',
               startM: 12, startD: 25, endM: 1, endD: 5, photoCount: 10, photoPrefix: 'images/winter_',
-              drops: { legendary: 0.05, boeing: 0.1 }, trackDrops: { legendary: 0.07, boeing: 0.1 } },
+              drops: { legendary: 0.08, boeing: 0.3 }, trackDrops: { legendary: 0.07, boeing: 0.1 } },
             { id: 'birthday', icon: '🎂', ruName: 'День Рождения', enName: 'Birthday',
               startM: 1, startD: 18, endM: 1, endD: 22, photoCount: 5, photoPrefix: 'images/birthday_',
               drops: { boeing: 1 } }
