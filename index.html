@@ -449,6 +449,42 @@
         @keyframes advSpin { to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) { .adv-ready, .adv-d31, .adv-balloons, .adv-egg, .adv-gift, .adv-rays { animation: none !important; } }
         html.winter-season .adv-tower { border-color: rgba(186,230,253,0.85); }
+        /* --- адвент: забранный день серый, выбор способа открытия кейсов, эффекты яйца и подарка --- */
+        .adv-cell.adv-done { opacity: 0.55; filter: grayscale(1); border-color: #64748b !important; box-shadow: none !important; animation: none !important; background: linear-gradient(160deg, #1e293b, #0f172a); cursor: default; }
+        .adv-cell.adv-done .adv-ico::after { content: '✔'; font-size: 14px; position: absolute; right: 6px; bottom: 6px; color: #cbd5e1; }
+        .adv-cell.adv-done .adv-balloons { display: none; }
+        .adv-free-panel { margin-top: 12px; padding: 12px; border-radius: 16px; background: rgba(15,23,42,0.85); border: 1px solid rgba(125,211,252,0.45); }
+        .adv-case-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(100,116,139,0.35); flex-wrap: wrap; }
+        .adv-case-row:first-of-type { border-top: 0; }
+        .adv-case-row .nm { font-size: 12px; font-weight: 800; color: #e0f2fe; }
+        .adv-case-row .btns { display: flex; gap: 6px; }
+        .adv-case-row button { font-size: 11px; font-weight: 900; padding: 6px 10px; border-radius: 10px; color: #fff; }
+        .adv-btn-fast { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+        .adv-btn-norm { background: linear-gradient(90deg, #3b82f6, #7c3aed); }
+        .adv-eggwrap, .adv-giftwrap { position: relative; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; }
+        .adv-cracks { position: absolute; width: 90px; height: 120px; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 3; }
+        .adv-cracks path { stroke: #fff; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-dasharray: 140; stroke-dashoffset: 140; filter: drop-shadow(0 0 4px #fde047) drop-shadow(0 0 8px #f59e0b); }
+        .adv-cracks path.on { animation: advCrackDraw .45s ease-out forwards; }
+        @keyframes advCrackDraw { to { stroke-dashoffset: 0; } }
+        .adv-egg.shake1 { animation: advShake .16s linear infinite; }
+        .adv-egg.shake2 { animation: advShake .1s linear infinite; filter: drop-shadow(0 0 22px rgba(253,224,71,0.95)); }
+        .adv-egg.shake3 { animation: advShake .06s linear infinite; filter: drop-shadow(0 0 34px rgba(255,255,255,1)) brightness(1.4); }
+        .adv-egg.gone { visibility: hidden; }
+        .adv-flash { position: absolute; inset: -60px; background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0.7) 30%, transparent 70%); opacity: 0; pointer-events: none; z-index: 5; }
+        .adv-flash.go { animation: advFlash .7s ease-out; }
+        @keyframes advFlash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+        .adv-shard { position: absolute; left: 50%; top: 52%; width: 22px; height: 26px; background: linear-gradient(135deg, #fff7d6, #f59e0b); clip-path: polygon(50% 0, 100% 62%, 70% 100%, 0 80%); z-index: 4; animation: advShard .95s ease-out forwards; }
+        @keyframes advShard { 0% { transform: translate(-50%, -50%) rotate(0) scale(1); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(0.4); opacity: 0; } }
+        .adv-ring { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; border: 3px solid #fde047; border-radius: 50%; transform: translate(-50%, -50%) scale(0.2); opacity: 0; box-shadow: 0 0 14px #fde047; z-index: 3; }
+        .adv-ring.go { animation: advRing 1.1s ease-out forwards; }
+        @keyframes advRing { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(7); opacity: 0; } }
+        .adv-spark { position: absolute; left: 50%; top: 50%; font-size: 18px; z-index: 4; animation: advSpark 1.2s ease-out forwards; }
+        @keyframes advSpark { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3) rotate(220deg); opacity: 0; } }
+        .adv-giftwrap.charge .adv-rays { animation-duration: 0.8s; }
+        .adv-gift.shake { animation: advShake .1s linear infinite; filter: drop-shadow(0 0 30px rgba(253,224,71,1)) brightness(1.3); }
+        .adv-reveal { animation: advReveal .9s cubic-bezier(.2,1.4,.4,1) both; }
+        @keyframes advReveal { 0% { transform: scale(0.1) rotate(-12deg); opacity: 0; filter: brightness(4); } 100% { transform: scale(1) rotate(0); opacity: 1; filter: brightness(1); } }
+        @media (prefers-reduced-motion: reduce) { .adv-egg, .adv-gift, .adv-ring, .adv-spark, .adv-shard, .adv-reveal { animation-duration: 0.01s !important; } }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -748,6 +784,7 @@
                     <p id="advent-sub" class="text-xs text-slate-300 mt-1"></p>
                 </div>
                 <div id="advent-tower" class="adv-tower"></div>
+                <div id="advent-free-panel" class="adv-free-panel hidden"></div>
             </div>
 
             <!-- Игровые фото-фоны -->
@@ -4536,12 +4573,15 @@
         function unlockFastOpen() { playSound('click'); const t = TRANSLATIONS[currentLang]; if (gameState.balance >= 10000) { gameState.balance -= 10000; gameState.fastOpenUnlocked = true; playSound('win'); updateUI(); saveGame(); } else alert(t.notEnough); }
         function changeFastCount(delta) { playSound('click'); fastOpenCount = Math.min(15, Math.max(2, fastOpenCount + delta)); updateUI(); }
 
-        function triggerFastOpen(caseType) {
+        function triggerFastOpen(caseType, opts) {
             playSound('click'); const t = TRANSLATIONS[currentLang];
-            const fastN = caseType === 'boeing' ? Math.min(10, Math.max(3, fastOpenCount)) : fastOpenCount; // Боинг: от 3 до 10 за раз
+            const advN = (opts && opts.n) ? opts.n : 0; // из адвент-календаря: открыть сразу все бесплатные кейсы этого вида
+            const fastN = advN || (caseType === 'boeing' ? Math.min(10, Math.max(3, fastOpenCount)) : fastOpenCount); // Боинг: от 3 до 10 за раз
             const now = Date.now();
-            if (caseType === 'boeing') { if (now < (gameState.fastBoeingCooldownUntil || 0)) return; }
-            else if (now < gameState.fastOpenCooldownUntil) return;
+            if (!advN) {
+                if (caseType === 'boeing') { if (now < (gameState.fastBoeingCooldownUntil || 0)) return; }
+                else if (now < gameState.fastOpenCooldownUntil) return;
+            }
             const isCurrencyLolita = CASE_COST_CURRENCY[caseType] === 'lolita';
             if (!gameState.freeCases) gameState.freeCases = { basic: 0, epic: 0, legendary: 0, boeing: 0 };
             const freeN = Math.min(gameState.freeCases[caseType] || 0, fastN); // сначала тратим бесплатные кейсы
@@ -4551,8 +4591,10 @@
             gameState.freeCases[caseType] = (gameState.freeCases[caseType] || 0) - freeN;
             gameState.casesOpened += fastN;
             lastActionTime = Date.now();
-            if (caseType === 'boeing') gameState.fastBoeingCooldownUntil = Date.now() + 360000; // 6 минут
-            else gameState.fastOpenCooldownUntil = Date.now() + 170000;
+            if (!advN) {
+                if (caseType === 'boeing') gameState.fastBoeingCooldownUntil = Date.now() + 360000; // 6 минут
+                else gameState.fastOpenCooldownUntil = Date.now() + 170000;
+            }
             if (caseType === 'basic') updateQuestProgress('cases_basic', fastN);
             if (caseType === 'epic') updateQuestProgress('cases_epic', fastN);
             if (caseType === 'legendary') updateQuestProgress('cases_legendary', fastN);
@@ -7018,11 +7060,11 @@
         ];
         const ADV_ROWS = [['d31', 'j1'], ['d29', 'd30'], ['d26', 'd27', 'd28'], ['d23', 'd24', 'd25']];
         const ADV_I18N = {
-            ru: { title: '🎄 Адвент-календарь', subBefore: 'Первый подарок откроется 23 декабря. Забирать награды можно до 5 января включительно.', subOn: 'Нажимай на открытый день, чтобы забрать подарок. Награды можно забрать до 5 января включительно.',
+            ru: { locked: '???', freeTitle: '🎁 Бесплатные кейсы из календаря', fast: 'Быстро', normal: 'Обычное', chooseHint: 'Как открыть? Быстро — все сразу с итогом, Обычное — рулетка по одному.', title: '🎄 Адвент-календарь', subBefore: 'Первый подарок откроется 23 декабря. Забирать награды можно до 5 января включительно.', subOn: 'Нажимай на открытый день, чтобы забрать подарок. Награды можно забрать до 5 января включительно.',
                   mon: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'], close: 'Закрыть', claimedTitle: 'Награда получена!', 
                   lbl: { d23: '2 гостя', d24: '1 🪙 + 1 ✈️', d25: 'Яйцо-сюрприз', d26: '6 Архивов + 3 Боинга', d27: '5 гостей + 20 000 🪙 + 10 ✈️', d28: '10 Архивов + 5 Боингов', d29: 'Кейсы ×42', d30: 'Кейсы ×76', d31: 'Главный подарок', j1: 'Финал: 20 ✈️ + кейсы' },
                   eggHint: 'Нажми на яйцо!', giftHint: 'Нажми на подарок!', guestsHint: 'Твои гости:', free: 'бесплатно', newBadge: 'НОВЫЙ', dupSell: 'повторка', floors: ['Финал', 'Этаж 3', 'Этаж 2', 'Этаж 1'] },
-            en: { title: '🎄 Advent Calendar', subBefore: 'The first gift unlocks on December 23. You can claim rewards until January 5 inclusive.', subOn: 'Tap an open day to claim your gift. Rewards can be claimed until January 5 inclusive.',
+            en: { locked: '???', freeTitle: '🎁 Free cases from the calendar', fast: 'Fast', normal: 'Normal', chooseHint: 'How to open? Fast — all at once with a summary, Normal — roulette one by one.', title: '🎄 Advent Calendar', subBefore: 'The first gift unlocks on December 23. You can claim rewards until January 5 inclusive.', subOn: 'Tap an open day to claim your gift. Rewards can be claimed until January 5 inclusive.',
                   mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], close: 'Close', claimedTitle: 'Reward claimed!',
                   lbl: { d23: '2 guests', d24: '1 🪙 + 1 ✈️', d25: 'Surprise egg', d26: '6 Archives + 3 Boeings', d27: '5 guests + 20,000 🪙 + 10 ✈️', d28: '10 Archives + 5 Boeings', d29: 'Cases ×42', d30: 'Cases ×76', d31: 'Grand gift', j1: 'Finale: 20 ✈️ + cases' },
                   eggHint: 'Tap the egg!', giftHint: 'Tap the gift!', guestsHint: 'Your guests:', free: 'free', newBadge: 'NEW', dupSell: 'duplicate', floors: ['Finale', 'Floor 3', 'Floor 2', 'Floor 1'] }
@@ -7045,7 +7087,6 @@
             document.getElementById('advent-sub').innerText = firstOpen ? T.subOn : T.subBefore;
             const tower = document.getElementById('advent-tower'); tower.innerHTML = '';
             ADV_ROWS.forEach((row, ri) => {
-                const wrap = document.createElement('div'); wrap.className = 'adv-row';
                 const fl = document.createElement('div'); fl.className = 'adv-floor w-full text-center'; fl.innerText = T.floors[ri]; if (ri === 0) { fl.style.color = '#fde68a'; }
                 const holder = document.createElement('div'); holder.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px;';
                 holder.appendChild(fl);
@@ -7055,7 +7096,9 @@
                     const opened = now >= advDayStart(day), done = advClaimed(id);
                     const c = document.createElement('div');
                     c.className = 'adv-cell' + (done ? ' adv-done' : (opened ? ' adv-ready' : ' adv-locked')) + (id === 'd25' ? ' adv-d25' : '') + (id === 'd31' ? ' adv-d31' : '');
-                    c.innerHTML = `<div class="adv-date">${day.d} ${T.mon[day.m - 1]}</div><div class="adv-ico">${day.ico}</div><div class="adv-lbl">${T.lbl[id]}</div>`;
+                    // награда и иконка раскрываются только когда день наступил; до этого — «???»
+                    const show = opened || done;
+                    c.innerHTML = `<div class="adv-date">${day.d} ${T.mon[day.m - 1]}</div><div class="adv-ico">${show ? day.ico : '🎁'}</div><div class="adv-lbl">${show ? T.lbl[id] : T.locked}</div>`;
                     if (id === 'd25' && opened) c.insertAdjacentHTML('afterbegin', '<div class="adv-balloons">🎈🎈🎈</div>');
                     if (opened && !done) c.onclick = () => adventOpenDay(id);
                     cells.appendChild(c);
@@ -7063,6 +7106,33 @@
                 holder.appendChild(cells);
                 tower.appendChild(holder);
             });
+            renderAdventFreePanel();
+        }
+        function advCaseRowsHtml(types) {
+            const t = TRANSLATIONS[currentLang], T = advT(), names = { basic: t.case1Title, epic: t.case2Title, legendary: t.case3Title, boeing: t.case4Title };
+            const fc = gameState.freeCases || {};
+            return types.filter(k => (fc[k] || 0) > 0).map(k => `<div class="adv-case-row"><div class="nm">🎁 ${names[k]} <b>×${fc[k]}</b></div><div class="btns"><button class="adv-btn-fast" onclick="advFastOpen('${k}')">⚡ ${T.fast}</button><button class="adv-btn-norm" onclick="advNormalOpen('${k}')">🎰 ${T.normal}</button></div></div>`).join('');
+        }
+        function renderAdventFreePanel() {
+            const p = document.getElementById('advent-free-panel'); if (!p) return;
+            const rows = advCaseRowsHtml(['legendary', 'boeing', 'basic', 'epic']);
+            p.classList.toggle('hidden', !rows);
+            p.innerHTML = rows ? `<div class="text-xs font-black text-sky-200 mb-1">${advT().freeTitle}</div><div class="text-[10px] text-slate-400 mb-1">${advT().chooseHint}</div>${rows}` : '';
+        }
+        // быстрое открытие: все бесплатные кейсы этого вида сразу, с итоговым окном результатов
+        function advFastOpen(type) {
+            playSound('click');
+            const n = (gameState.freeCases || {})[type] || 0; if (n <= 0) return;
+            closeAdventModal();
+            try { triggerFastOpen(type, { n }); } catch (e) { console.warn(e); }
+            try { renderAdvent(); } catch (e) {}
+        }
+        // обычное открытие: рулетка, каждый кручение тратит один бесплатный кейс
+        function advNormalOpen(type) {
+            playSound('click');
+            if (((gameState.freeCases || {})[type] || 0) <= 0) return;
+            closeAdventModal();
+            openCaseModal(type);
         }
         function updateAdventNavDot() {
             try {
@@ -7112,11 +7182,11 @@
             let d = delay0 || 0;
             return Object.keys(map).map(k => `<span class="adv-chip" style="animation-delay:${(d += 120)}ms">🎁 ${names[k]} ×${map[k]}</span>`).join('');
         }
-        function advCurrencyChips(coins, lol, delay0) {
-            let d = delay0 || 0, h = '';
-            if (coins) h += `<span class="adv-chip" style="animation-delay:${(d += 120)}ms">+${coins.toLocaleString()} 🪙</span>`;
-            if (lol) h += `<span class="adv-chip" style="animation-delay:${(d += 120)}ms">+${lol} ✈️</span>`;
-            return h;
+        function advCurrencyChips(coins, lol, delay0, lolFirst) {
+            let d = delay0 || 0;
+            const c = coins ? `<span class="adv-chip" style="animation-delay:${(d += 120)}ms">+${coins.toLocaleString()} 🪙</span>` : '';
+            const l = lol ? `<span class="adv-chip" style="animation-delay:${(d += 120)}ms">+${lol} ✈️</span>` : '';
+            return lolFirst ? (l + c) : (c + l);
         }
         function openAdventModal(title, hint) {
             document.getElementById('advent-modal-title').innerText = title;
@@ -7137,17 +7207,15 @@
             if (day.kind === 'gift') return advGiftFlow(day);
             adventBusy = true;
             const title = `${day.ico} ${day.d} ${T.mon[day.m - 1]}`;
-            let html = '';
             if (day.kind === 'guests2' || day.kind === 'guests5') {
                 const n = day.kind === 'guests2' ? 2 : 5;
                 const res = [];
                 for (let i = 0; i < n; i++) res.push(advGrantGuest(day.kind === 'guests2' ? advRandomGuest23() : advRandomRareOrSuper()));
                 if (day.coins) gameState.balance += day.coins;
                 if (day.lol) gameState.lolitaBalance = (gameState.lolitaBalance || 0) + day.lol;
-                advFinish(day.id);
+                advFinish(day.id); // награда помечена полученной сразу — повторно забрать нельзя
                 openAdventModal(title, T.guestsHint);
-                html = `<div class="flex flex-wrap justify-center gap-3">${res.map((g, i) => advGuestCardHtml(g, 300 + i * 450)).join('')}</div><div class="mt-3 text-center">${advCurrencyChips(day.coins, day.lol, 300 + res.length * 450)}</div>`;
-                stage().innerHTML = html;
+                stage().innerHTML = `<div class="flex flex-wrap justify-center gap-3">${res.map((g, i) => advGuestCardHtml(g, 300 + i * 450)).join('')}</div><div class="mt-3 text-center">${advCurrencyChips(day.coins, day.lol, 300 + res.length * 450)}</div>`;
                 playSound('legendary'); setTimeout(() => { try { confetti({ particleCount: 140, spread: 100, origin: { y: 0.55 } }); } catch (e) {} }, 500);
                 setTimeout(advShowDone, 300 + res.length * 450 + 400);
             } else {
@@ -7157,61 +7225,93 @@
                 if (day.cases) advGrantCases(day.cases);
                 advFinish(day.id);
                 openAdventModal(title, T.claimedTitle);
-                const chips = (day.kind === 'coins1' ? advCurrencyChips(1, 1, 0).replace('+1 🪙', '+1 🪙') : advCurrencyChips(day.coins, day.lol, 0)) + (day.cases ? advCasesChipsHtml(day.cases, 300) : '');
-                stage().innerHTML = `<div class="text-6xl mb-2 adv-flip">${day.ico}</div><div class="text-center">${chips}</div>`;
+                // 1 января: сначала 20 Лолит, потом 27 000 Джеффриков, затем кейсы
+                const cur = day.kind === 'coins1' ? advCurrencyChips(1, 1, 0) : advCurrencyChips(day.coins, day.lol, 0, day.id === 'j1');
+                const chips = cur + (day.cases ? advCasesChipsHtml(day.cases, 300) : '');
+                const choose = day.cases ? `<div class="w-full mt-3"><div class="text-[10px] text-slate-400 mb-1 text-center">${T.chooseHint}</div>${advCaseRowsHtml(Object.keys(day.cases))}</div>` : '';
+                stage().innerHTML = `<div class="text-6xl mb-2 adv-flip text-center">${day.ico}</div><div class="text-center">${chips}</div>${choose}`;
                 playSound('win'); try { confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } }); } catch (e) {}
                 setTimeout(advShowDone, 900);
             }
         }
+        // яйцо 25 декабря: награда выдаётся в момент нажатия (один раз), дальше — эффект трещин и разлёта скорлупы
         function advEggFlow(day) {
             const T = advT(); adventBusy = true;
             openAdventModal(`🥚 ${day.d} ${T.mon[day.m - 1]}`, T.eggHint);
             const st = document.getElementById('advent-stage');
-            st.innerHTML = '<div id="adv-egg" class="adv-egg">🥚</div>';
-            const egg = document.getElementById('adv-egg');
+            st.innerHTML = `<div class="adv-eggwrap"><div id="adv-egg" class="adv-egg">🥚</div>
+                <svg id="adv-cracks" class="adv-cracks" viewBox="0 0 90 120">
+                    <path d="M45 8 L38 30 L50 44 L36 62" /><path d="M36 62 L52 76 L40 96" /><path d="M50 44 L66 56 L60 74" /></svg>
+                <div id="adv-flash" class="adv-flash"></div></div>`;
+            const egg = document.getElementById('adv-egg'), flash = document.getElementById('adv-flash');
+            const cracks = Array.from(st.querySelectorAll('#adv-cracks path'));
             let used = false;
             egg.onclick = () => {
                 if (used || advClaimed(day.id)) return; used = true;
-                playSound('click'); egg.classList.add('shake');
+                // 45% Гилейн Максвелл, 55% любой редкий или сверхредкий
+                const maxwell = ITEMS_DB.find(i => i.id === 'g11');
+                const item = (maxwell && Math.random() < 0.45) ? maxwell : advRandomRareOrSuper();
+                const res = advGrantGuest(item);
+                advFinish(day.id);
+                document.getElementById('advent-modal-hint').innerText = '';
+                playSound('click'); egg.classList.add('shake1'); cracks[0].classList.add('on');
+                setTimeout(() => { playSound('tick'); egg.classList.remove('shake1'); egg.classList.add('shake2'); cracks[1].classList.add('on'); }, 550);
+                setTimeout(() => { playSound('tick'); egg.classList.remove('shake2'); egg.classList.add('shake3'); cracks[2].classList.add('on'); }, 1100);
                 setTimeout(() => {
-                    egg.classList.remove('shake'); egg.classList.add('crack'); playSound('legendary');
-                    // 45% Гилейн Максвелл, 55% любой редкий или сверхредкий
-                    const maxwell = ITEMS_DB.find(i => i.id === 'g11');
-                    const item = (maxwell && Math.random() < 0.45) ? maxwell : advRandomRareOrSuper();
-                    const res = advGrantGuest(item);
-                    advFinish(day.id);
-                    setTimeout(() => {
-                        st.innerHTML = `<div class="adv-flip">${advGuestCardHtml(res, 0)}</div>`;
-                        document.getElementById('advent-modal-hint').innerText = T.claimedTitle;
-                        try { confetti({ particleCount: 220, spread: 120, origin: { y: 0.55 }, colors: ['#facc15', '#fff7d6', '#fb923c', '#f472b6'] }); } catch (e) {}
-                        setTimeout(advShowDone, 700);
-                    }, 600);
-                }, 900);
+                    playSound('legendary'); flash.classList.add('go'); egg.classList.add('gone'); cracks.forEach(c => c.style.display = 'none');
+                    const wrap = st.querySelector('.adv-eggwrap');
+                    for (let i = 0; i < 12; i++) {
+                        const s = document.createElement('div'); s.className = 'adv-shard';
+                        const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.4, r = 70 + Math.random() * 70;
+                        s.style.setProperty('--dx', Math.cos(a) * r + 'px'); s.style.setProperty('--dy', Math.sin(a) * r + 'px'); s.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+                        wrap.appendChild(s);
+                    }
+                    try { confetti({ particleCount: 240, spread: 130, origin: { y: 0.5 }, colors: ['#facc15', '#fff7d6', '#fb923c', '#f472b6'] }); } catch (e) {}
+                }, 1650);
+                setTimeout(() => {
+                    st.innerHTML = `<div class="adv-reveal">${advGuestCardHtml(res, 0)}</div>`;
+                    document.getElementById('advent-modal-hint').innerText = T.claimedTitle;
+                    setTimeout(advShowDone, 600);
+                }, 2300);
             };
         }
+        // подарок 31 декабря: свечение, кольца света, искры, вспышка и эффектное появление легендарного гостя
         function advGiftFlow(day) {
             const T = advT(); adventBusy = true;
             openAdventModal(`🎁 ${day.d} ${T.mon[day.m - 1]}`, T.giftHint);
             const st = document.getElementById('advent-stage');
-            st.innerHTML = '<div style="position:relative;display:flex;justify-content:center;align-items:center;width:200px;height:200px"><div class="adv-rays"></div><div id="adv-gift" class="adv-gift" style="position:relative;z-index:2">🎁</div></div>';
-            const gift = document.getElementById('adv-gift');
+            st.innerHTML = `<div id="adv-giftwrap" class="adv-giftwrap"><div class="adv-rays"></div>
+                <div class="adv-ring" id="adv-r1"></div><div class="adv-ring" id="adv-r2"></div><div class="adv-ring" id="adv-r3"></div>
+                <div id="adv-gift" class="adv-gift" style="position:relative;z-index:2">🎁</div><div id="adv-flash" class="adv-flash"></div></div>`;
+            const gift = document.getElementById('adv-gift'), wrap = document.getElementById('adv-giftwrap'), flash = document.getElementById('adv-flash');
             let used = false;
             gift.onclick = () => {
                 if (used || advClaimed(day.id)) return; used = true;
-                playSound('click'); gift.classList.add('open');
+                // Гилейн Максвелл или Эпштейн + 50 Лолит (шансы в интерфейсе не показываются); выдаётся сразу, один раз
+                const id = Math.random() < 0.55 ? 'g11' : 'g12';
+                const item = ITEMS_DB.find(i => i.id === id) || ITEMS_DB.find(i => i.id === 'g12');
+                const res = advGrantGuest(item);
+                gameState.lolitaBalance = (gameState.lolitaBalance || 0) + 50;
+                advFinish(day.id);
+                document.getElementById('advent-modal-hint').innerText = '';
+                playSound('click'); gift.classList.add('shake'); wrap.classList.add('charge');
                 setTimeout(() => {
-                    playSound('legendary');
-                    // главный подарок: Гилейн Максвелл или Эпштейн + 50 Лолит (шансы в интерфейсе не показываются)
-                    const id = Math.random() < 0.55 ? 'g11' : 'g12';
-                    const item = ITEMS_DB.find(i => i.id === id) || ITEMS_DB.find(i => i.id === 'g12');
-                    const res = advGrantGuest(item);
-                    gameState.lolitaBalance = (gameState.lolitaBalance || 0) + 50;
-                    advFinish(day.id);
-                    st.innerHTML = `<div style="position:relative;display:flex;flex-direction:column;align-items:center;padding:10px 0"><div class="adv-rays" style="inset:-30px"></div><div style="position:relative;z-index:2;transform:scale(1.25);margin:14px 0 18px">${advGuestCardHtml(res, 0)}</div><div style="position:relative;z-index:2" class="text-center">${advCurrencyChips(0, 50, 500)}</div></div>`;
+                    playSound('legendary'); gift.classList.remove('shake'); gift.classList.add('open'); flash.classList.add('go');
+                    ['adv-r1', 'adv-r2', 'adv-r3'].forEach((rid, i) => { const r = document.getElementById(rid); if (r) { r.style.animationDelay = (i * 0.18) + 's'; r.classList.add('go'); } });
+                    for (let i = 0; i < 16; i++) {
+                        const s = document.createElement('div'); s.className = 'adv-spark'; s.innerText = i % 3 === 0 ? '⭐' : '✨';
+                        const a = (Math.PI * 2 * i) / 16, r = 80 + Math.random() * 70;
+                        s.style.setProperty('--dx', Math.cos(a) * r + 'px'); s.style.setProperty('--dy', Math.sin(a) * r + 'px');
+                        wrap.appendChild(s);
+                    }
+                    try { confetti({ particleCount: 300, spread: 160, origin: { y: 0.5 }, colors: ['#fde047', '#fff7d6', '#f59e0b', '#ffffff'] }); } catch (e) {}
+                }, 1100);
+                setTimeout(() => {
+                    st.innerHTML = `<div style="position:relative;display:flex;flex-direction:column;align-items:center;padding:10px 0"><div class="adv-rays" style="inset:-30px"></div><div class="adv-reveal" style="position:relative;z-index:2;transform-origin:center;margin:14px 0 18px"><div style="transform:scale(1.25)">${advGuestCardHtml(res, 0)}</div></div><div style="position:relative;z-index:2" class="text-center">${advCurrencyChips(0, 50, 600)}</div></div>`;
                     document.getElementById('advent-modal-hint').innerText = T.claimedTitle;
-                    try { confetti({ particleCount: 300, spread: 160, origin: { y: 0.5 }, colors: ['#fde047', '#fff7d6', '#f59e0b', '#ffffff'] }); setTimeout(() => confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 } }), 450); } catch (e) {}
+                    try { setTimeout(() => confetti({ particleCount: 220, spread: 120, origin: { y: 0.4 } }), 300); } catch (e) {}
                     setTimeout(advShowDone, 900);
-                }, 900);
+                }, 2100);
             };
         }
 
