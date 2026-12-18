@@ -485,6 +485,20 @@
         .adv-reveal { animation: advReveal .9s cubic-bezier(.2,1.4,.4,1) both; }
         @keyframes advReveal { 0% { transform: scale(0.1) rotate(-12deg); opacity: 0; filter: brightness(4); } 100% { transform: scale(1) rotate(0); opacity: 1; filter: brightness(1); } }
         @media (prefers-reduced-motion: reduce) { .adv-egg, .adv-gift, .adv-ring, .adv-spark, .adv-shard, .adv-reveal { animation-duration: 0.01s !important; } }
+        /* --- радужный эффект (100 повторок) --- */
+        .dup50-card.dup-rainbow { animation: dupRainbowPulse 3.2s linear infinite; filter: saturate(1.35) brightness(1.08); }
+        .dup50-card.dup-rainbow::before { padding: 4px; background: conic-gradient(from var(--dup-a), #ff0040, #ff9500, #ffee00, #2bff5a, #00e5ff, #2f6bff, #b400ff, #ff0040); animation-duration: 2.4s; }
+        .dup50-card.dup-rainbow::after { background-image: linear-gradient(115deg, rgba(255,0,64,0.20), rgba(255,238,0,0.20), rgba(43,255,90,0.20), rgba(0,229,255,0.20), rgba(180,0,255,0.20), rgba(255,0,64,0.20)), linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.55) 50%, transparent 62%); background-size: 300% 100%, 250% 100%; background-position: 0 0, 120% 0; animation: dupRainbowShift 3.2s linear infinite; }
+        @keyframes dupRainbowShift { 0% { background-position: 0 0, 120% 0; } 100% { background-position: 300% 0, -120% 0; } }
+        @keyframes dupRainbowPulse {
+            0%, 100% { box-shadow: 0 0 16px rgba(255,0,64,0.9), 0 0 36px rgba(255,149,0,0.5), inset 0 0 16px rgba(255,0,64,0.25); }
+            20% { box-shadow: 0 0 22px rgba(255,238,0,1), 0 0 44px rgba(43,255,90,0.55), inset 0 0 20px rgba(255,238,0,0.3); }
+            40% { box-shadow: 0 0 18px rgba(43,255,90,0.95), 0 0 38px rgba(0,229,255,0.55), inset 0 0 16px rgba(43,255,90,0.25); }
+            60% { box-shadow: 0 0 24px rgba(0,229,255,1), 0 0 48px rgba(47,107,255,0.6), inset 0 0 20px rgba(0,229,255,0.3); }
+            80% { box-shadow: 0 0 20px rgba(180,0,255,0.95), 0 0 42px rgba(255,0,64,0.55), inset 0 0 18px rgba(180,0,255,0.28); }
+        }
+        .dup50-card.dup-rainbow .dup50-badge { background: linear-gradient(90deg, #ff0040, #ff9500, #ffee00, #2bff5a, #00e5ff, #2f6bff, #b400ff); color: #111827; font-weight: 900; }
+        @media (prefers-reduced-motion: reduce) { .dup50-card.dup-rainbow, .dup50-card.dup-rainbow::after { animation: none !important; } }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -739,15 +753,15 @@
                     <div class="text-6xl my-3">🌳🔍</div>
                     <h3 id="lbl-game1-title" class="text-lg font-black mb-1 text-emerald-400">Найти Гостей</h3>
                     <p id="lbl-game1-desc" class="text-xs text-slate-300 mb-4">Освободи остров от прячущихся випов! Обыскивай кусты, посадки и заборы за 60 секунд.</p>
-                    <div id="find-game-unlock-status" class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full">🔒 Нужно: 10 гостей в коллекции + 5,000 🪙</div>
-                    <button id="btn-start-find-game" onclick="startFindGuestsGame()" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950">Разблокировать (5,000 🪙)</button>
+                    <div id="find-game-unlock-status" class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full">🔒 Нужно: 10 гостей в коллекции + 10,000 🪙</div>
+                    <button id="btn-start-find-game" onclick="startFindGuestsGame()" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950">Разблокировать (10,000 🪙)</button>
                 </div>
                 <div class="card-bg-pattern border-2 border-purple-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl">
                     <div class="bg-purple-500/20 text-purple-300 text-[10px] font-black px-3 py-1 rounded-full uppercase border border-purple-500/30">Казино ⚖️🎰</div>
                     <div class="text-6xl my-3">⚖️🎰</div>
                     <h3 id="lbl-game2-title" class="text-lg font-black mb-1 text-purple-400">Судебный процесс</h3>
                     <p id="lbl-game2-desc" class="text-xs text-slate-300 mb-4">Сделай ставку от 1,000 до 1,000,000 🪙 и крути Колесо Фортуны!</p>
-                    <div id="court-game-unlock-status" class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full">🔒 Требуется: 10,000 🪙 и 1 ✈️ Лолита Э.</div>
+                    <div id="court-game-unlock-status" class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full">🔒 Требуется: 20,000 🪙 и 2 ✈️ Лолиты Э.</div>
                     <button id="btn-open-court-game" onclick="openCourtModal()" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-white">Открыть казино 🏛️</button>
                 </div>
                 
@@ -756,8 +770,8 @@
                     <div class="text-6xl my-3">🛩️🌩️</div>
                     <h3 id="lbl-game3-title" class="text-lg font-black mb-1 text-sky-400">Лолита Экспресс</h3>
                     <p id="lbl-game3-desc" class="text-xs text-slate-300 mb-4">Управляй джетом, уворачивайся от грозовых туч, метеозондов и репортеров ФБР! Собирай монеты. 2 минуты, 3 жизни.</p>
-                    <div id="lolita-game-unlock-status" class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full">🔒 Нужно: 5 гостей в коллекции, 15,000 🪙 и 10 ✈️</div>
-                    <button id="btn-start-lolita-game" onclick="startLolitaExpressGame()" class="w-full py-3 bg-gradient-to-r from-sky-500 to-cyan-600 hover:from-sky-400 hover:to-cyan-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950">Разблокировать (15,000 🪙 + 10 ✈️)</button>
+                    <div id="lolita-game-unlock-status" class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full">🔒 Нужно: 5 гостей в коллекции, 30,000 🪙 и 20 ✈️</div>
+                    <button id="btn-start-lolita-game" onclick="startLolitaExpressGame()" class="w-full py-3 bg-gradient-to-r from-sky-500 to-cyan-600 hover:from-sky-400 hover:to-cyan-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950">Разблокировать (30,000 🪙 + 20 ✈️)</button>
                 </div>
                 
                 <div class="card-bg-pattern border-2 border-orange-500/60 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative overflow-hidden shadow-xl">
@@ -765,8 +779,8 @@
                     <div class="text-6xl my-3">🌴📸</div>
                     <h3 id="lbl-game4-title" class="text-lg font-black mb-1 text-orange-400">Утренний обход прессы</h3>
                     <p id="lbl-game4-desc" class="text-xs text-slate-300 mb-4">Папарацци пытаются сфотографировать особняк! Шлепай репортеров, но случайно не тронь VIP-гостей. 60 секунд, 3 жизни.</p>
-                    <div id="press-game-unlock-status" class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full">🔒 Нужно: 10 гостей, 25,000 🪙 и 5 ✈️</div>
-                    <button id="btn-start-press-game" onclick="startPressGame()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950">Разблокировать (25k 🪙 + 5✈️)</button>
+                    <div id="press-game-unlock-status" class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full">🔒 Нужно: 10 гостей, 50,000 🪙 и 10 ✈️</div>
+                    <button id="btn-start-press-game" onclick="startPressGame()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950">Разблокировать (50k 🪙 + 10✈️)</button>
                 </div>
             </div>
         </section>
@@ -908,6 +922,13 @@
                         <h4 class="font-bold text-sm text-cyan-300">Трек 2 (Фон)</h4>
                         <p class="text-[10px] text-slate-400 my-2">Второй секретный трек для игры.</p>
                         <button onclick="buyTrack2()" id="btn-buy-track2" class="w-full py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold text-xs uppercase rounded-xl btn-bounce">Купить (45,000 🪙 + 5 ✈️)</button>
+                    </div>
+                    <div id="track4-shop-card" class="bg-slate-900 border-2 border-violet-400 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
+                        <div class="text-4xl mb-2">🎵</div>
+                        <h4 id="track4-shop-title" class="font-bold text-sm text-violet-300">Трек 4 (Фон)</h4>
+                        <p id="track4-shop-desc" class="text-[10px] text-slate-400 my-2">Четвёртый секретный трек для игры.</p>
+                        <div id="track4-req" class="text-[10px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2 py-1 mb-2 w-full whitespace-pre-line text-left"></div>
+                        <button onclick="buyTrack4()" id="btn-buy-track4" class="w-full py-2 bg-gradient-to-r from-violet-500 to-fuchsia-600 text-white font-bold text-xs uppercase rounded-xl btn-bounce">Купить (50,000 🪙 + 50 ✈️)</button>
                     </div>
                 </div>
             </div>
@@ -1331,6 +1352,14 @@
                     </div>
                 </div>
 
+                <div id="track4-settings-box" class="bg-slate-950 p-4 rounded-2xl border border-violet-500/40 flex flex-col gap-2 hidden">
+                    <span id="track4-label" class="text-xs font-bold text-slate-300">Трек 4 (Фон):</span>
+                    <div class="flex gap-2">
+                        <button onclick="toggleTrack4()" id="track4-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white">▶️ Вкл</button>
+                        <button onclick="toggleTrack4Loop()" id="track4-loop-btn" class="flex-1 bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white">🔁 Повтор: Вкл</button>
+                    </div>
+                </div>
+
                 <div id="track3-settings-box" class="bg-slate-950 p-4 rounded-2xl border border-fuchsia-500/40 flex flex-col gap-2 hidden">
                     <span id="track3-label" class="text-xs font-bold text-slate-300">Трек 3 (Зимний Архив):</span>
                     <div class="flex gap-2">
@@ -1652,6 +1681,7 @@
     <audio id="track1-audio" src="audio/track1.mp3" loop></audio>
     <audio id="track2-audio" src="audio/track2.mp3" loop></audio>
     <audio id="track3-audio" src="audio/winter_track_3.mp3" loop></audio>
+    <audio id="track4-audio" src="audio/track4.mp3" loop></audio>
     <script>
         // === СЕКРЕТНЫЕ ПРОМОКОДЫ (Base64) ===
         const PROMO_1 = atob('SmVFcHN0ZWluX0lzbGFuZC41My0xOQ=='); // JeEpstein_Island.53-19
@@ -1787,7 +1817,7 @@
                 game2Title: 'Судебный процесс', game2Desc: 'Сделай ставку от 1,000 до 1,000,000 🪙 и крути Колесо Фортуны!',
                 game3Title: 'Лолита Экспресс', game3Desc: 'Управляй джетом, уворачивайся от грозовых туч, метеозондов и репортеров ФБР! Собирай монеты. 2 минуты, 3 жизни.',
                 game4Title: 'Утренний обход прессы', game4Desc: 'Папарацци пытаются сфотографировать особняк! Шлепай репортеров, но случайно не тронь VIP-гостей. 60 секунд, 3 жизни.',
-                courtReq: '🔒 Требуется: 10,000 🪙 и 1 ✈️ Лолита Э.', courtUnlocked: '✅ Казино разблокировано! Нажмите «Играть».', play: 'Играть 🎮',
+                courtReq: '🔒 Требуется: 20,000 🪙 и 2 ✈️ Лолиты Э.', courtUnlocked: '✅ Казино разблокировано! Нажмите «Играть».', play: 'Играть 🎮',
                 shopTitle: '🛒 Магазин Острова', shopSub: 'Покупай кастомные темы оформления и обменивай монеты на Лолита Э.!',
                 catThemes: '🎨 Игровые фото-фоны', catExchange: '✈️ Обмен Валюты (Лолита Экспресс)', catExchangeReverse: '💵 Обмен Джеффриков (За Лолиты)',
                 themeDefaultName: 'Стандартный Тёмный', themeDefaultDesc: 'Классический стиль острова.',
@@ -1823,7 +1853,7 @@
                 islandTitle: '🗺️ Карта Острова', islandSub: 'Открывай части Литл-Сент-Джеймс, выпадающие из кейсов «Архив Острова» и «Частный Боинг».',
                 islandProgress: 'Собрано частей:', islandRewardDesc: 'Собери все 4 части и получи 25,000 🪙 + 30 ✈️!', islandClaimBtn: 'Забрать награду',
                 islandPartName: 'Часть Острова', islandPartDesc: 'Неизвестная часть легендарного острова. Собери все 4!',
-                lolitaGameUnlock: '🔒 Нужно: 5 гостей в коллекции, 15,000 🪙 и 10 ✈️', lolitaGamePlay: 'Играть 🎮', lolitaGameTitle: '✈️ Лолита Экспресс', lolitaGameDesc: 'Уворачивайся и собирай монеты! 2 минуты.', lolitaGameLives: 'Жизни:', lolitaGameCoins: 'Монеты:',
+                lolitaGameUnlock: '🔒 Нужно: 5 гостей в коллекции, 30,000 🪙 и 20 ✈️', lolitaGamePlay: 'Играть 🎮', lolitaGameTitle: '✈️ Лолита Экспресс', lolitaGameDesc: 'Уворачивайся и собирай монеты! 2 минуты.', lolitaGameLives: 'Жизни:', lolitaGameCoins: 'Монеты:',
                 lolitaGameOver: 'Игра окончена', lolitaGameWin: 'Победа!', lolitaGameScore: 'Собрано монет:',
                 secretPhotosTitle: '📸 Тайные Фотографии 1', secretPhotosDesc: 'Собери 10 секретных снимков с острова. Выпадают из Архива Острова и Частного Боинга.',
                 secretPhotosProgress: 'Прогресс:', secretPhotosRewardDesc: 'Награда за все 10 фото: 35,000 🪙 + 10 ✈️ + Секретный промокод',
@@ -1854,7 +1884,7 @@
                 game2Title: 'Court Trial', game2Desc: 'Place a bet from 1,000 to 1,000,000 🪙 and spin the Wheel of Fortune!',
                 game3Title: 'Lolita Express', game3Desc: 'Pilot the jet, dodge storm clouds, weather balloons and FBI reporters! Collect coins. 2 minutes, 3 lives.',
                 game4Title: 'Morning Press Tour', game4Desc: 'Paparazzi are trying to photograph the mansion! Slap reporters, but don\'t touch VIPs. 60 seconds, 3 lives.',
-                courtReq: '🔒 Requires: 10,000 🪙 and 1 ✈️ Lolita E.', courtUnlocked: '✅ Casino unlocked! Click "Play".', play: 'Play 🎮',
+                courtReq: '🔒 Requires: 20,000 🪙 and 2 ✈️ Lolita E.', courtUnlocked: '✅ Casino unlocked! Click "Play".', play: 'Play 🎮',
                 shopTitle: '🛒 Island Shop', shopSub: 'Buy custom themes and exchange coins for Lolita E.!',
                 catThemes: '🎨 Game Photo Backgrounds', catExchange: '✈️ Currency Exchange (Lolita Express)', catExchangeReverse: '💵 Jeffreys Exchange (For Lolitas)',
                 themeDefaultName: 'Standard Dark', themeDefaultDesc: 'Classic island style.',
@@ -1890,7 +1920,7 @@
                 islandTitle: '🗺️ Island Map', islandSub: 'Unlock parts of Little St. James from "Island Archive" and "Private Boeing" cases.',
                 islandProgress: 'Parts collected:', islandRewardDesc: 'Collect all 4 parts and get 25,000 🪙 + 30 ✈️!', islandClaimBtn: 'Claim Reward',
                 islandPartName: 'Island Part', islandPartDesc: 'Unknown part of the legendary island. Collect all 4!',
-                lolitaGameUnlock: '🔒 Requires: 5 guests in collection, 15,000 🪙 and 10 ✈️', lolitaGamePlay: 'Play 🎮', lolitaGameTitle: '✈️ Lolita Express', lolitaGameDesc: 'Dodge and collect coins! 2 minutes.', lolitaGameLives: 'Lives:', lolitaGameCoins: 'Coins:',
+                lolitaGameUnlock: '🔒 Requires: 5 guests in collection, 30,000 🪙 and 20 ✈️', lolitaGamePlay: 'Play 🎮', lolitaGameTitle: '✈️ Lolita Express', lolitaGameDesc: 'Dodge and collect coins! 2 minutes.', lolitaGameLives: 'Lives:', lolitaGameCoins: 'Coins:',
                 lolitaGameOver: 'Game Over', lolitaGameWin: 'Victory!', lolitaGameScore: 'Coins collected:',
                 secretPhotosTitle: '📸 Secret Photos 1', secretPhotosDesc: 'Collect 10 secret snapshots. Drops from Island Archives and Private Boeing.',
                 secretPhotosProgress: 'Progress:', secretPhotosRewardDesc: 'Reward for all 10 photos: 35,000 🪙 + 10 ✈️ + Secret Promo Code',
@@ -2318,12 +2348,17 @@
                 track3Unlocked: false,
                 track3Playing: false,
                 track3Loop: true,
+                track4Unlocked: false,
+                track4Playing: false,
+                track4Loop: true,
                 eventBgPhoto: null,
                 eventRewards: {},
                 foundDocFragments3: [],
                 doc3Unlocked: false,
                 doc3Paid: false,
                 dupEffectOff: {},
+                dupRainbowUnlocked: {},
+                dupRainbowOff: {},
                 freeCases: { basic: 0, epic: 0, legendary: 0, boeing: 0 },
                 advent: { claimed: {} },
                 doc3GuestGate: false,
@@ -2421,6 +2456,7 @@
                 if (gameState.track1Playing) {
                     if (gameState.track2Playing) { gameState.track2Playing = false; document.getElementById('track2-audio').pause(); updateTrack2UI(); }
                     if (gameState.track3Playing) { gameState.track3Playing = false; document.getElementById('track3-audio').pause(); updateTrack3UI(); }
+                    if (gameState.track4Playing) { gameState.track4Playing = false; document.getElementById('track4-audio').pause(); updateTrack4UI(); }
                     audio.play().catch(e => console.log(e));
                 } else {
                     audio.pause();
@@ -2483,6 +2519,7 @@
                 if (gameState.track2Playing) {
                     if (gameState.track1Playing) { gameState.track1Playing = false; document.getElementById('track1-audio').pause(); updateTrack1UI(); }
                     if (gameState.track3Playing) { gameState.track3Playing = false; document.getElementById('track3-audio').pause(); updateTrack3UI(); }
+                    if (gameState.track4Playing) { gameState.track4Playing = false; document.getElementById('track4-audio').pause(); updateTrack4UI(); }
                     audio.play().catch(e => console.log(e));
                 } else {
                     audio.pause();
@@ -2980,6 +3017,9 @@
             if (gameState.track3Unlocked === undefined) gameState.track3Unlocked = false;
             if (gameState.track3Playing === undefined) gameState.track3Playing = false;
             if (gameState.track3Loop === undefined) gameState.track3Loop = true;
+            if (gameState.track4Unlocked === undefined) gameState.track4Unlocked = false;
+            if (gameState.track4Playing === undefined) gameState.track4Playing = false;
+            if (gameState.track4Loop === undefined) gameState.track4Loop = true;
             if (gameState.eventBgPhoto === undefined) gameState.eventBgPhoto = null;
             // «новые» тайные фото/видео: у старых сохранений уже собранное считается просмотренным
             if (!Array.isArray(gameState.seenSecretPhotos)) gameState.seenSecretPhotos = (gameState.foundSecretPhotos || []).slice();
@@ -2992,6 +3032,8 @@
             if (gameState.doc3Unlocked === undefined) gameState.doc3Unlocked = false;
             if (gameState.doc3Paid === undefined) gameState.doc3Paid = false;
             if (!gameState.dupEffectOff || typeof gameState.dupEffectOff !== 'object') gameState.dupEffectOff = {};
+            if (!gameState.dupRainbowUnlocked || typeof gameState.dupRainbowUnlocked !== 'object') gameState.dupRainbowUnlocked = {};
+            if (!gameState.dupRainbowOff || typeof gameState.dupRainbowOff !== 'object') gameState.dupRainbowOff = {};
             if (!gameState.freeCases || typeof gameState.freeCases !== 'object') gameState.freeCases = { basic: 0, epic: 0, legendary: 0, boeing: 0 };
             ['basic', 'epic', 'legendary', 'boeing'].forEach(k => { if (typeof gameState.freeCases[k] !== 'number') gameState.freeCases[k] = 0; });
             if (!gameState.advent || typeof gameState.advent !== 'object') gameState.advent = { claimed: {} };
@@ -3062,6 +3104,12 @@
             if (audioTrack3) {
                 audioTrack3.loop = gameState.track3Loop;
                 if (gameState.track3Unlocked && gameState.track3Playing) audioTrack3.play().catch(e=>console.log(e));
+            }
+            try { updateTrack4UI(); } catch (_e) {}
+            const audioTrack4 = document.getElementById('track4-audio');
+            if (audioTrack4) {
+                audioTrack4.loop = gameState.track4Loop;
+                if (gameState.track4Unlocked && gameState.track4Playing) audioTrack4.play().catch(e=>console.log(e));
             }
         }
 
@@ -3498,8 +3546,8 @@
                 findStatus.innerText = currentLang === 'en' ? '✅ Game unlocked! Click Play.' : '✅ Игра разблокирована! Нажмите «Играть».';
                 findStatus.className = 'text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 p-2 rounded-xl mb-4 w-full';
             } else {
-                findBtn.innerText = `${t.unlock} (5,000 🪙)`;
-                findStatus.innerText = `🔒 ${currentLang === 'en' ? 'Needs' : 'Нужно'}: 10 ${currentLang === 'en' ? 'guests' : 'гостей'} (${collectedCount}/10) + 5,000 🪙`;
+                findBtn.innerText = `${t.unlock} (10,000 🪙)`;
+                findStatus.innerText = `🔒 ${currentLang === 'en' ? 'Needs' : 'Нужно'}: 10 ${currentLang === 'en' ? 'guests' : 'гостей'} (${collectedCount}/10) + 10,000 🪙`;
                 findStatus.className = 'text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full';
             }
             const courtBtn = document.getElementById('btn-open-court-game');
@@ -3535,8 +3583,8 @@
                 pressStatus.innerText = currentLang === 'en' ? '✅ Game unlocked! Click Play.' : '✅ Игра разблокирована! Нажмите «Играть».';
                 pressStatus.className = 'text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 p-2 rounded-xl mb-4 w-full';
             } else {
-                pressBtn.innerText = currentLang === 'en' ? 'Unlock (25k + 5✈️)' : 'Разблокировать (25k 🪙 + 5✈️)';
-                pressStatus.innerText = currentLang === 'en' ? '🔒 Requires: 10 guests, 25,000 🪙 and 5 ✈️' : '🔒 Нужно: 10 гостей, 25,000 🪙 и 5 ✈️';
+                pressBtn.innerText = currentLang === 'en' ? 'Unlock (50k + 10✈️)' : 'Разблокировать (50k 🪙 + 10✈️)';
+                pressStatus.innerText = currentLang === 'en' ? '🔒 Requires: 10 guests, 50,000 🪙 and 10 ✈️' : '🔒 Нужно: 10 гостей, 50,000 🪙 и 10 ✈️';
                 pressStatus.className = 'text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full';
             }
 
@@ -3662,8 +3710,8 @@
             const collectedCount = realGuests.filter(i => (gameState.inventory[i.id] || 0) > 0).length;
             if (!gameState.findGameUnlocked) {
                 if (collectedCount < 10) { alert(currentLang === 'en' ? 'Collect at least 10 guests first!' : 'Для разблокировки игры нужно собрать минимум 10 уникальных гостей в коллекции!'); return; }
-                if (gameState.balance < 5000) { alert(TRANSLATIONS[currentLang].notEnough); return; }
-                gameState.balance -= 5000; gameState.findGameUnlocked = true; saveGame(); updateUI(); playSound('win');
+                if (gameState.balance < 10000) { alert(TRANSLATIONS[currentLang].notEnough); return; }
+                gameState.balance -= 10000; gameState.findGameUnlocked = true; saveGame(); updateUI(); playSound('win');
             }
             document.getElementById('find-game-modal').classList.remove('hidden');
             document.getElementById('find-game-end-screen').classList.add('hidden');
@@ -3727,7 +3775,7 @@
         }
         function endFindGame(success) {
             if (findGameTimerInterval) clearInterval(findGameTimerInterval);
-            const reward = findGameFoundGuests * 400;
+            const reward = findGameFoundGuests * 800;
             gameState.balance += reward; saveGame(); updateUI(); updateQuestProgress('minigame', 1);
             const endScreen = document.getElementById('find-game-end-screen');
             const endIcon = document.getElementById('find-game-end-icon');
@@ -3749,8 +3797,8 @@
             playSound('click');
             const t = TRANSLATIONS[currentLang];
             if (!gameState.courtUnlocked) {
-                if (gameState.balance < 10000 || (gameState.lolitaBalance || 0) < 1) { alert(currentLang === 'en' ? 'To unlock Court Trial, need 10,000 Jeffreys and 1 Lolita E.!' : 'Для открытия Судебного процесса нужно минимум 10,000 Джеффриков и 1 Лолита Э.!'); return; }
-                gameState.balance -= 10000; gameState.lolitaBalance -= 1; gameState.courtUnlocked = true; saveGame(); updateUI(); playSound('win');
+                if (gameState.balance < 20000 || (gameState.lolitaBalance || 0) < 2) { alert(currentLang === 'en' ? 'To unlock Court Trial, need 20,000 Jeffreys and 2 Lolita E.!' : 'Для открытия Судебного процесса нужно минимум 20,000 Джеффриков и 2 Лолиты Э.!'); return; }
+                gameState.balance -= 20000; gameState.lolitaBalance -= 2; gameState.courtUnlocked = true; saveGame(); updateUI(); playSound('win');
             }
             document.getElementById('court-modal').classList.remove('hidden');
             document.getElementById('court-custom-input').value = currentCourtBet;
@@ -3852,7 +3900,7 @@
             if (tabName === 'archives') { renderSecretPhotos(); renderSecretPhotos2(); renderSecretPhotos3(); renderSecretVideos(); updateDocUI(); }
             if (tabName === 'collection') renderCollection();
             if (tabName === 'events') renderEventsTab();
-            if (tabName === 'shop') { try { renderGuestAvatarsShop(); renderAdvent(); } catch (_e) {} }
+            if (tabName === 'shop') { try { renderGuestAvatarsShop(); renderAdvent(); updateTrack4UI(); } catch (_e) {} }
         }
 
         const CASE_COSTS = { basic: 100, epic: 350, legendary: 800, boeing: 10 };
@@ -4810,7 +4858,7 @@
                 addRow('text-yellow-400', 'legendary', '0.116%');
             } else if (caseType === 'legendary') {
                 addRow('text-slate-400', 'empty', '11.000%');
-                addRow('text-orange-400', 'coin', '~64.86%');
+                addRow('text-orange-400', 'coin', '~64.83%');
                 addRow('text-sky-400', 'lolita', '15.861%');
                 addRow('text-purple-400', 'superrare', '5.850%');
                 addRow('text-pink-400', 'epic', '2.320%');
@@ -4823,7 +4871,7 @@
                 addRow('text-rose-400', 'secretVideo', '0.080%'); 
                 addRow('text-amber-400', 'docFragment', '1.000%');
                 addRow('text-red-400', 'docFragment2', '0.500%');
-                addRow('text-rose-300', 'docFragment3', '0.350%');
+                addRow('text-rose-300', 'docFragment3', '0.380%');
                 addRow('text-cyan-400', 'archiveFact', '0.500%');
             } else if (caseType === 'boeing') {
                 addRow('text-slate-400', 'empty', '9.000%');
@@ -4998,10 +5046,10 @@
 
             if (!gameState.lolitaGameUnlocked) {
                 if (collectedCount < 5) { alert(currentLang === 'en' ? 'Need at least 5 guests in collection!' : 'Нужно минимум 5 гостей в коллекции!'); return; }
-                if (gameState.balance < 15000) { alert(t.notEnough); return; }
-                if ((gameState.lolitaBalance || 0) < 10) { alert(t.notEnough); return; }
-                gameState.balance -= 15000;
-                gameState.lolitaBalance -= 10;
+                if (gameState.balance < 30000) { alert(t.notEnough); return; }
+                if ((gameState.lolitaBalance || 0) < 20) { alert(t.notEnough); return; }
+                gameState.balance -= 30000;
+                gameState.lolitaBalance -= 20;
                 gameState.lolitaGameUnlocked = true;
                 saveGame(); updateUI();
                 playSound('win');
@@ -5160,9 +5208,9 @@
                 if (frame - lastCoinTime > (turboOn ? 110 : 550)) {
                     let amount;
                     if (Math.random() < 0.05) {
-                        amount = [1000, 2000, 5000][Math.floor(Math.random() * 3)];
+                        amount = [2000, 4000, 10000][Math.floor(Math.random() * 3)];
                     } else {
-                        amount = [10, 100, 200, 500][Math.floor(Math.random() * 4)];
+                        amount = [20, 200, 400, 1000][Math.floor(Math.random() * 4)];
                     }
                     coins.push({ x: Math.random() * canvas.width, y: -20, r: 15, amount, speed: 2.5 });
                     lastCoinTime = frame;
@@ -5411,10 +5459,10 @@
 
             if (!gameState.pressGameUnlocked) {
                 if (collectedCount < 10) { alert(currentLang === 'en' ? 'Need at least 10 guests!' : 'Нужно минимум 10 гостей в коллекции!'); return; }
-                if (gameState.balance < 25000) { alert(t.notEnough); return; }
-                if ((gameState.lolitaBalance || 0) < 5) { alert(t.notEnough); return; }
-                gameState.balance -= 25000;
-                gameState.lolitaBalance -= 5;
+                if (gameState.balance < 50000) { alert(t.notEnough); return; }
+                if ((gameState.lolitaBalance || 0) < 10) { alert(t.notEnough); return; }
+                gameState.balance -= 50000;
+                gameState.lolitaBalance -= 10;
                 gameState.pressGameUnlocked = true;
                 saveGame(); updateUI();
                 playSound('win');
@@ -5568,9 +5616,9 @@
                     title.innerText = currentLang === 'en' ? 'Success!' : 'Успех!';
                     
                     const hitRatio = pressTotalReporters > 0 ? pressScore / pressTotalReporters : 0;
-                    let rewardAmt = 500;
-                    if (hitRatio >= 0.8) rewardAmt = 5000;
-                    else if (hitRatio >= 0.4) rewardAmt = 2500;
+                    let rewardAmt = 1000;
+                    if (hitRatio >= 0.8) rewardAmt = 10000;
+                    else if (hitRatio >= 0.4) rewardAmt = 5000;
                     
                     gameState.balance += rewardAmt;
                     scoreTxt.innerText = `+${rewardAmt.toLocaleString()} 🪙`;
@@ -6562,7 +6610,7 @@
             try { updateFactsVideoUI(); } catch (_e) {}
             try { updateSecretVideosBonusUI(); } catch (_e) {}
             try { updateGoldPlaneButton(); } catch (_e) {}
-            try { applyDoc3Language(); renderGuestAvatarsShop(); renderAdvent(); } catch (_e) {}
+            try { applyDoc3Language(); renderGuestAvatarsShop(); renderAdvent(); updateTrack4UI(); } catch (_e) {}
         }
 
         const PHOTOS3_VIDEO_SRC = 'videos/photos3_reward.mp4';
@@ -6682,7 +6730,7 @@
         // =====================================================================
         // Громкость фоновой музыки (треки 1/2) при просмотре видео: запоминаем исходную громкость и плавно возвращаем
         // =====================================================================
-        const BG_TRACK_IDS = ['track1-audio', 'track2-audio', 'track3-audio'];
+        const BG_TRACK_IDS = ['track1-audio', 'track2-audio', 'track3-audio', 'track4-audio'];
         const bgDuckState = { baseVolume: null, keys: {}, raf: null };
         function bgAudios() { return BG_TRACK_IDS.map(id => document.getElementById(id)).filter(Boolean); }
         function bgDuckTarget() { const f = Object.keys(bgDuckState.keys).map(k => bgDuckState.keys[k]); return f.length ? Math.min.apply(null, f) : 1; }
@@ -7330,14 +7378,100 @@
         updateUI = function () { _origUpdateUI.apply(this, arguments); try { updateFreeCaseBadges(); } catch (e) {} };
 
 
+        // =====================================================================
+        // ТРЕК 4 (магазин → «Треки»): условия + покупка, управление в «Настройках»
+        // =====================================================================
+        const TRACK4_COINS = 50000, TRACK4_LOLITA = 50;
+        const TRACK4_I18N = {
+            ru: { title: 'Трек 4 (Фон)', desc: 'Четвёртый секретный трек для игры.', buy: 'Купить (50,000 🪙 + 50 ✈️)', owned: 'Куплено ✅', label: 'Трек 4 (Фон):', reqTitle: '🔒 Условия:', p1: 'Тайные Фото 1', p2: 'Тайные Фото 2 (разблокированы)', p3: 'Тайные Фото 3 (разблокированы)', d1: 'Тайный Документ 1 (разблокирован)', bought: 'Трек 4 куплен! Управление находится в ⚙️ Настройках.', need: 'Выполни условия и накопи 50,000 🪙 и 50 ✈️.' },
+            en: { title: 'Track 4 (BGM)', desc: 'The fourth secret track for the game.', buy: 'Buy (50,000 🪙 + 50 ✈️)', owned: 'Owned ✅', label: 'Track 4 (BGM):', reqTitle: '🔒 Requirements:', p1: 'Secret Photos 1', p2: 'Secret Photos 2 (unlocked)', p3: 'Secret Photos 3 (unlocked)', d1: 'Secret Document 1 (unlocked)', bought: 'Track 4 purchased! Controls are in ⚙️ Settings.', need: 'Meet the requirements and have 50,000 🪙 and 50 ✈️.' }
+        };
+        function track4T() { return TRACK4_I18N[currentLang] || TRACK4_I18N.ru; }
+        function track4Reqs() {
+            const f1 = (gameState.foundSecretPhotos || []).length >= 10, f2 = (gameState.foundSecretPhotos2 || []).length >= 10;
+            return { p1: true, p2: f1, p3: f1 && f2, d1: isDocSectionUnlocked() };
+        }
+        function track4ReqsOk() { const r = track4Reqs(); return r.p1 && r.p2 && r.p3 && r.d1; }
+        function updateTrack4UI() {
+            const T = track4T(), en = currentLang === 'en';
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            set('track4-shop-title', T.title); set('track4-shop-desc', T.desc); set('track4-label', T.label);
+            const buy = document.getElementById('btn-buy-track4'), req = document.getElementById('track4-req');
+            if (buy) {
+                if (gameState.track4Unlocked) {
+                    buy.innerText = T.owned; buy.disabled = true;
+                    buy.className = 'w-full py-2 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold text-xs uppercase rounded-xl border border-emerald-500/50';
+                } else {
+                    buy.innerText = T.buy; buy.disabled = false;
+                    buy.className = 'w-full py-2 bg-gradient-to-r from-violet-500 to-fuchsia-600 text-white font-bold text-xs uppercase rounded-xl btn-bounce';
+                }
+            }
+            if (req) {
+                if (gameState.track4Unlocked) req.classList.add('hidden');
+                else {
+                    req.classList.remove('hidden');
+                    const r = track4Reqs(), mk = (ok, txt) => `${ok ? '✅' : '▫️'} ${txt}`;
+                    req.innerText = `${T.reqTitle}\n${mk(r.p1, T.p1)}\n${mk(r.p2, T.p2)}\n${mk(r.p3, T.p3)}\n${mk(r.d1, T.d1)}`;
+                }
+            }
+            const box = document.getElementById('track4-settings-box'), btn = document.getElementById('track4-btn'), loopBtn = document.getElementById('track4-loop-btn');
+            if (!box || !btn || !loopBtn) return;
+            if (gameState.track4Unlocked) {
+                box.classList.remove('hidden');
+                if (gameState.track4Playing) { btn.innerText = en ? '⏸️ Off' : '⏸️ Выкл'; btn.className = 'flex-1 bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white'; }
+                else { btn.innerText = en ? '▶️ On' : '▶️ Вкл'; btn.className = 'flex-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white'; }
+                loopBtn.innerText = en ? (gameState.track4Loop ? '🔁 Loop: On' : '🔁 Loop: Off') : (gameState.track4Loop ? '🔁 Повтор: Вкл' : '🔁 Повтор: Выкл');
+                loopBtn.className = gameState.track4Loop ? 'flex-1 bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white' : 'flex-1 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-slate-400';
+            } else box.classList.add('hidden');
+        }
+        function buyTrack4() {
+            playSound('click');
+            const t = TRANSLATIONS[currentLang], T = track4T();
+            if (gameState.track4Unlocked) return;
+            if (!track4ReqsOk()) { alert(`${T.reqTitle}\n${T.p2}\n${T.p3}\n${T.d1}`); updateTrack4UI(); return; }
+            if (gameState.balance < TRACK4_COINS || (gameState.lolitaBalance || 0) < TRACK4_LOLITA) { alert(t.notEnough); return; }
+            gameState.balance -= TRACK4_COINS; gameState.lolitaBalance -= TRACK4_LOLITA;
+            gameState.track4Unlocked = true; gameState.track4Playing = false; gameState.track4Loop = true;
+            playSound('win'); updateTrack4UI(); updateUI(); saveGame();
+            alert(T.bought);
+        }
+        function toggleTrack4() {
+            playSound('click');
+            if (!gameState.track4Unlocked) return;
+            gameState.track4Playing = !gameState.track4Playing;
+            const audio = document.getElementById('track4-audio');
+            if (audio) {
+                if (gameState.track4Playing) {
+                    if (gameState.track1Playing) { gameState.track1Playing = false; document.getElementById('track1-audio').pause(); updateTrack1UI(); }
+                    if (gameState.track2Playing) { gameState.track2Playing = false; document.getElementById('track2-audio').pause(); updateTrack2UI(); }
+                    if (gameState.track3Playing) { gameState.track3Playing = false; document.getElementById('track3-audio').pause(); updateTrack3UI(); }
+                    audio.play().catch(e => console.log(e));
+                } else { audio.pause(); }
+            }
+            updateTrack4UI(); saveGame();
+        }
+        function toggleTrack4Loop() {
+            playSound('click');
+            gameState.track4Loop = !gameState.track4Loop;
+            const audio = document.getElementById('track4-audio'); if (audio) audio.loop = gameState.track4Loop;
+            updateTrack4UI(); saveGame();
+        }
+
+
         // ----- эффект 50 повторок (повторка = дубль: копий в инвентаре минус первая) -----
         const DUP_TARGET = 50;
         function dupRarity(id) { const g = ITEMS_DB.find(i => i.id === id); return g ? g.rarity : null; }
         // порог повторок: легендарные 25, мифические 40, остальные 50
-        function dupTarget(id) { const r = dupRarity(id); return r === 'legendary' ? 25 : (r === 'mythic' ? 40 : DUP_TARGET); }
-        function dupEffectActive(id) { return dupUnlocked(id) && !(gameState.dupEffectOff && gameState.dupEffectOff[id]); }
+        const DUP_RAINBOW = 100;
+        function dupTarget(id) { const r = dupRarity(id); return r === 'legendary' ? 30 : (r === 'mythic' ? 40 : (r === 'epic' ? 45 : DUP_TARGET)); }
+        function dupRainbowUnlocked(id) { return !!(gameState.dupRainbowUnlocked && gameState.dupRainbowUnlocked[id]); }
+        function dupRainbowActive(id) { return dupRainbowUnlocked(id) && !(gameState.dupRainbowOff && gameState.dupRainbowOff[id]); }
+        function dupTierActive(id) { return dupUnlocked(id) && !(gameState.dupEffectOff && gameState.dupEffectOff[id]); }
+        function dupEffectActive(id) { return dupRainbowActive(id) || dupTierActive(id); }
         function dupApplyTier(el, id) {
             el.classList.add('dup50-card');
+            if (dupRainbowActive(id)) { el.classList.add('dup-rainbow'); return; } // 100 повторок: радужный эффект поверх обычного
+            if (!dupTierActive(id)) return;
             const r = dupRarity(id);
             if (r === 'legendary') el.classList.add('dup-gold'); else if (r === 'mythic') el.classList.add('dup-myth');
         }
@@ -7346,19 +7480,28 @@
         function dupUnlocked(id) { return !!(gameState.dupEffectUnlocked && gameState.dupEffectUnlocked[id]); }
         function dupCheckUnlocks(silent) {
             if (!gameState.dupEffectUnlocked) gameState.dupEffectUnlocked = {};
+            if (!gameState.dupRainbowUnlocked) gameState.dupRainbowUnlocked = {};
             ITEMS_DB.forEach(item => {
-                if (!dupIsGuest(item) || dupUnlocked(item.id)) return;
-                if (dupCount(item.id) >= dupTarget(item.id)) {
+                if (!dupIsGuest(item)) return;
+                const cnt = dupCount(item.id);
+                if (!dupUnlocked(item.id) && cnt >= dupTarget(item.id)) {
                     gameState.dupEffectUnlocked[item.id] = true;
                     if (!silent) { try { showToast(archT().dupToast(currentLang === 'en' ? item.enName : item.ruName).replace('50/50', dupTarget(item.id) + '/' + dupTarget(item.id)), 4200); } catch (e) {} }
+                }
+                if (!dupRainbowUnlocked(item.id) && cnt >= DUP_RAINBOW) {
+                    gameState.dupRainbowUnlocked[item.id] = true;
+                    if (!silent) { try { showToast(currentLang === 'en' ? `🌈 ${item.enName}: 100/100 dupes — rainbow effect unlocked!` : `🌈 ${item.ruName}: 100/100 повторок — радужный эффект открыт!`, 4500); } catch (e) {} }
                 }
             });
         }
         function dupProgressHtml(item) {
-            const T = archT();
-            const tg = dupTarget(item.id);
-            if (dupUnlocked(item.id)) return `<span class="dup50-badge">${T.dupOpen.replace('50/50', tg + '/' + tg)}</span>`;
-            const n = Math.min(tg, dupCount(item.id));
+            const T = archT(), tg = dupTarget(item.id), cnt = dupCount(item.id), en = currentLang === 'en';
+            if (dupRainbowUnlocked(item.id)) return `<span class="dup50-badge dup-rbadge">${en ? '🌈 100/100 · RAINBOW' : '🌈 100/100 · РАДУГА'}</span>`;
+            if (dupUnlocked(item.id)) {
+                const n = Math.min(DUP_RAINBOW, cnt);
+                return `<span class="dup50-badge">${T.dupOpen.replace('50/50', tg + '/' + tg)}</span><div class="dup50-prog"><div class="dup50-bar"><i style="width:${(n / DUP_RAINBOW) * 100}%"></i></div><span>${en ? 'Dupes to 🌈' : 'Повторки до 🌈'} ${n}/${DUP_RAINBOW}</span></div>`;
+            }
+            const n = Math.min(tg, cnt);
             return `<div class="dup50-prog"><div class="dup50-bar"><i style="width:${(n / tg) * 100}%"></i></div><span>${T.dupWord} ${n}/${tg}</span></div>`;
         }
         function dupDecorate(card, item) {
@@ -7367,7 +7510,7 @@
         }
         function dupClearModal(container) {
             if (!container) return;
-            container.classList.remove('dup50-card', 'dup-gold', 'dup-myth');
+            container.classList.remove('dup50-card', 'dup-gold', 'dup-myth', 'dup-rainbow');
             container.querySelectorAll('.dup50-prog, .dup50-badge, .dup-toggle').forEach(e => e.remove());
         }
         function dupDecorateModal(container, item, anchor) {
@@ -7377,29 +7520,35 @@
             const html = dupProgressHtml(item);
             if (anchor) anchor.insertAdjacentHTML('afterend', html); else container.insertAdjacentHTML('beforeend', html);
         }
-        const DUP_TOGGLE_I18N = { ru: ['✨ Эффект: Вкл', '✨ Эффект: Выкл'], en: ['✨ Effect: On', '✨ Effect: Off'] };
+        const DUP_TOGGLE_I18N = { ru: ['✨ Эффект: Вкл', '✨ Эффект: Выкл', '🌈 Радуга: Вкл', '🌈 Радуга: Выкл'], en: ['✨ Effect: On', '✨ Effect: Off', '🌈 Rainbow: On', '🌈 Rainbow: Off'] };
         function dupAddToggle(item) {
             const c = document.getElementById('detail-card-container');
             if (!c) return;
             c.querySelectorAll('.dup-toggle').forEach(e => e.remove());
-            if (!dupIsGuest(item) || !dupUnlocked(item.id)) return;
-            const off = !!(gameState.dupEffectOff && gameState.dupEffectOff[item.id]);
-            const b = document.createElement('button');
-            b.className = 'dup-toggle';
-            b.innerText = DUP_TOGGLE_I18N[currentLang || 'ru'][off ? 1 : 0];
-            b.onclick = (e) => { e.stopPropagation(); toggleDupEffect(item.id); };
-            c.appendChild(b);
+            if (!dupIsGuest(item)) return;
+            const L = DUP_TOGGLE_I18N[currentLang || 'ru'];
+            const mk = (txt, fn) => { const b = document.createElement('button'); b.className = 'dup-toggle'; b.innerText = txt; b.onclick = (e) => { e.stopPropagation(); fn(item.id); }; c.appendChild(b); };
+            if (dupUnlocked(item.id)) mk(L[(gameState.dupEffectOff && gameState.dupEffectOff[item.id]) ? 1 : 0], toggleDupEffect);
+            if (dupRainbowUnlocked(item.id)) mk(L[(gameState.dupRainbowOff && gameState.dupRainbowOff[item.id]) ? 3 : 2], toggleDupRainbow);
         }
-        function toggleDupEffect(id) {
-            playSound('click');
-            if (!gameState.dupEffectOff) gameState.dupEffectOff = {};
-            gameState.dupEffectOff[id] = !gameState.dupEffectOff[id];
-            saveGame();
+        function dupRefreshDetail(id) {
             const item = ITEMS_DB.find(i => i.id === id); if (!item) return;
             const c = document.getElementById('detail-card-container');
             dupDecorateModal(c, item, document.getElementById('detail-count'));
             dupAddToggle(item);
             try { renderCollection(); } catch (e) {}
+        }
+        function toggleDupEffect(id) {
+            playSound('click');
+            if (!gameState.dupEffectOff) gameState.dupEffectOff = {};
+            gameState.dupEffectOff[id] = !gameState.dupEffectOff[id];
+            saveGame(); dupRefreshDetail(id);
+        }
+        function toggleDupRainbow(id) {
+            playSound('click');
+            if (!gameState.dupRainbowOff) gameState.dupRainbowOff = {};
+            gameState.dupRainbowOff[id] = !gameState.dupRainbowOff[id];
+            saveGame(); dupRefreshDetail(id);
         }
         const _origShowRewardModal = showRewardModal;
         showRewardModal = function (item, isNewGuest) {
@@ -7489,6 +7638,7 @@
                 if (gameState.track3Playing) {
                     if (gameState.track1Playing) { gameState.track1Playing = false; document.getElementById('track1-audio').pause(); updateTrack1UI(); }
                     if (gameState.track2Playing) { gameState.track2Playing = false; document.getElementById('track2-audio').pause(); updateTrack2UI(); }
+                    if (gameState.track4Playing) { gameState.track4Playing = false; document.getElementById('track4-audio').pause(); updateTrack4UI(); }
                     audio.play().catch(e => console.log(e));
                 } else { audio.pause(); }
             }
@@ -7589,8 +7739,8 @@
             { id: 'h17', ruWord: 'ГИЛЕЙН МАКСВЕЛЛ', enWord: 'GHISLAINE MAXWELL' }, { id: 'h18', ruWord: '29 ДЕКАБРЯ 2021', enWord: 'DECEMBER 29, 2021' },
             { id: 'h19', ruWord: '20 ЛЕТ', enWord: '20 YEARS' }, { id: 'h20', ruWord: 'ВЫПЛАТЫ ПОСТРАДАВШИМ', enWord: 'VICTIM COMPENSATION' }
         ];
-        const DOC3_CHANCE = { legendary: 0.35, boeing: 0.89 };
-        const DOC3_MIN_COINS = 100000, DOC3_MIN_LOLITA = 100, DOC3_REWARD_LOLITA = 50;
+        const DOC3_CHANCE = { legendary: 0.38, boeing: 0.89 };
+        const DOC3_MIN_COINS = 100000, DOC3_MIN_LOLITA = 100, DOC3_REWARD_LOLITA = 50, DOC3_REWARD_COINS = 60000;
         const DOC3_VIDEO_SRC = ['videos/doc3_reward_1.mp4', 'videos/doc3_reward_2.mp4'];
         const DOC3_I18N = {
             ru: {
@@ -7600,8 +7750,8 @@
                 progress: 'Фрагментов:', ready: '🎁 Награда готова — забери её в документе', lockedToast: '🔒 Документ 3 закрыт: выполни требования на карточке.',
                 modalTitle: '📜 Тайный Документ 3', modalDesc: 'Открывай 20 фрагментов в кейсах «Архив Острова» и «Частный Боинг» — чёрные блоки будут исчезать.',
                 header: 'РАССЕКРЕЧЕННОЕ СЛЕДСТВЕННОЕ ДОСЬЕ №3', sector: 'Дело № 0457-В · Обвинительный протокол (часть III)', stamp: 'ОСОБАЯ ВАЖНОСТЬ', sign: 'Утверждено прокурором · Печать № 1127',
-                rewardDesc: 'Награда за все 20 фрагментов: 2 тайных видео + 50 ✈️ Лолит Э.', rewardDone: 'Награда получена ✅ (+50 ✈️, 2 тайных видео)', claim: '🎁 Забрать награду', video: '▶ Видео',
-                videoTitle: '🎁 Награда: тайное видео', videoCaption: 'Награда за «Тайный Документ 3»', missing: 'Видео не найдено: положи файл', claimToast: '🎁 Получено: +50 ✈️ Лолит Э. и 2 тайных видео!',
+                rewardDesc: 'Награда за все 20 фрагментов: 2 тайных видео + 50 ✈️ Лолит Э. + 60,000 🪙', rewardDone: 'Награда получена ✅ (+50 ✈️, +60,000 🪙, 2 тайных видео)', claim: '🎁 Забрать награду', video: '▶ Видео',
+                videoTitle: '🎁 Награда: тайное видео', videoCaption: 'Награда за «Тайный Документ 3»', missing: 'Видео не найдено: положи файл', claimToast: '🎁 Получено: +50 ✈️ Лолит Э., +60,000 🪙 и 2 тайных видео!',
                 rewardTitle: 'Досье №3', fragLabel: 'Фрагмент №', dossier: '📜 Секретное досье №3', role: 'Фрагмент рассекреченного досье', revealed: 'Снят гриф', guestsNeed: 'гостей',
                 lines: [
                     'В марте 2005 года полиция города {1} начала расследование после заявления родителей о сексуальном насилии над несовершеннолетней.',
@@ -7634,8 +7784,8 @@
                 progress: 'Fragments:', ready: '🎁 Reward ready — claim it in the document', lockedToast: '🔒 Document 3 is locked: meet the requirements on the card.',
                 modalTitle: '📜 Secret Document 3', modalDesc: 'Open 20 fragments in Island Archives and Private Boeing cases — the black blocks will disappear.',
                 header: 'DECLASSIFIED INVESTIGATION DOSSIER No. 3', sector: 'Case No. 0457-C · Indictment protocol (part III)', stamp: 'TOP PRIORITY', sign: 'Approved by the prosecutor · Seal No. 1127',
-                rewardDesc: 'Reward for all 20 fragments: 2 secret videos + 50 ✈️ Lolita E.', rewardDone: 'Reward claimed ✅ (+50 ✈️, 2 secret videos)', claim: '🎁 Claim reward', video: '▶ Video',
-                videoTitle: '🎁 Reward: secret video', videoCaption: 'Reward for "Secret Document 3"', missing: 'Video not found: put the file at', claimToast: '🎁 Received: +50 ✈️ Lolita E. and 2 secret videos!',
+                rewardDesc: 'Reward for all 20 fragments: 2 secret videos + 50 ✈️ Lolita E. + 60,000 🪙', rewardDone: 'Reward claimed ✅ (+50 ✈️, +60,000 🪙, 2 secret videos)', claim: '🎁 Claim reward', video: '▶ Video',
+                videoTitle: '🎁 Reward: secret video', videoCaption: 'Reward for "Secret Document 3"', missing: 'Video not found: put the file at', claimToast: '🎁 Received: +50 ✈️ Lolita E., +60,000 🪙 and 2 secret videos!',
                 rewardTitle: 'Dossier #3', fragLabel: 'Fragment #', dossier: '📜 Secret Dossier No. 3', role: 'Fragment of the declassified dossier', revealed: 'Redaction lifted', guestsNeed: 'guests',
                 lines: [
                     'In March 2005, police in {1} opened an investigation after parents reported the sexual abuse of a minor.',
@@ -7842,6 +7992,7 @@
             if (getFoundDoc3Count() < 20 || gameState.secretDoc3RewardClaimed) return;
             gameState.secretDoc3RewardClaimed = true; // строго один раз на слот
             gameState.lolitaBalance = (gameState.lolitaBalance || 0) + DOC3_REWARD_LOLITA;
+            gameState.balance += DOC3_REWARD_COINS;
             updateUI(); saveGame(); updateDoc3RewardUI(); updateDoc3UI();
             try { showToast(doc3T().claimToast, 4500); } catch (e) {}
             playSound('win');
