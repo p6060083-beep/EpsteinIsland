@@ -450,8 +450,10 @@
         @media (prefers-reduced-motion: reduce) { .adv-ready, .adv-d31, .adv-balloons, .adv-egg, .adv-gift, .adv-rays { animation: none !important; } }
         html.winter-season .adv-tower { border-color: rgba(186,230,253,0.85); }
         /* --- адвент: забранный день серый, выбор способа открытия кейсов, эффекты яйца и подарка --- */
-        .adv-cell.adv-done { opacity: 0.55; filter: grayscale(1); border-color: #64748b !important; box-shadow: none !important; animation: none !important; background: linear-gradient(160deg, #1e293b, #0f172a); cursor: default; }
-        .adv-cell.adv-done .adv-ico::after { content: '✔'; font-size: 14px; position: absolute; right: 6px; bottom: 6px; color: #cbd5e1; }
+        .adv-cell.adv-done { opacity: 1; filter: none; border-color: #34d399 !important; box-shadow: 0 0 10px rgba(52,211,153,0.45), inset 0 0 14px rgba(16,185,129,0.18) !important; animation: none !important; background: linear-gradient(160deg, #0f3b2e, #0a2a22); cursor: default; }
+        .adv-cell.adv-done::before { content: attr(data-done); position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #022c22; background: #34d399; border-radius: 999px; padding: 1px 7px; white-space: nowrap; z-index: 2; }
+        .adv-cell.adv-done .adv-lbl { color: #a7f3d0; margin-bottom: 14px; }
+        .adv-cell.adv-done .adv-ico::after { content: '✔'; font-size: 14px; position: absolute; right: 6px; top: 5px; color: #6ee7b7; }
         .adv-cell.adv-done .adv-balloons { display: none; }
         .adv-free-panel { margin-top: 12px; padding: 12px; border-radius: 16px; background: rgba(15,23,42,0.85); border: 1px solid rgba(125,211,252,0.45); }
         .adv-case-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(100,116,139,0.35); flex-wrap: wrap; }
@@ -513,6 +515,16 @@
         html.winter-season button[onclick^="close"] { text-shadow: 0 0 8px rgba(186,230,253,0.95); border-color: rgba(186,230,253,0.55); }
         html.winter-season #collection-grid > div:not(.dup50-card) { box-shadow: inset 0 2px 0 rgba(255,255,255,0.55), inset 0 0 14px rgba(186,230,253,0.14); }
         html.winter-season .card-bg-pattern { box-shadow: inset 0 2px 0 rgba(224,242,254,0.5), inset 0 0 12px rgba(125,211,252,0.1); }
+        /* --- новые фото-фоны магазина --- */
+        body.theme-secretmeeting { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/secret_meeting_bg.jpg'); background-size: cover; background-position: center; background-attachment: fixed; background-repeat: no-repeat; }
+        body.theme-geeky { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/geeky_jeffrey_bg.jpg'); background-size: cover; background-position: center; background-attachment: fixed; background-repeat: no-repeat; }
+        body.theme-bestfriends { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/best_friends_bg.jpg'); background-size: cover; background-position: center; background-attachment: fixed; background-repeat: no-repeat; }
+        body.theme-slovak { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/mobile_slovak_bg.jpg'); background-size: cover; background-position: center top; background-attachment: fixed; background-repeat: no-repeat; }
+        body.theme-newyear { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/mobile_newyear_bg.jpg'); background-size: cover; background-position: center top; background-attachment: fixed; background-repeat: no-repeat; }
+        body.theme-bestcouple { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/mobile_best_couple_bg.jpg'); background-size: cover; background-position: center top; background-attachment: fixed; background-repeat: no-repeat; }
+        body.theme-jeffrey { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/mobile_jeffrey_bg.jpg'); background-size: cover; background-position: center top; background-attachment: fixed; background-repeat: no-repeat; }
+        body.theme-businessdeal { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/mobile_business_bg.jpg'); background-size: cover; background-position: center top; background-attachment: fixed; background-repeat: no-repeat; }
+        @media (max-width: 768px) { body.theme-slovak, body.theme-newyear, body.theme-bestcouple, body.theme-jeffrey, body.theme-businessdeal { background-attachment: scroll; background-position: center top; } }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -817,7 +829,7 @@
 
             <!-- Игровые фото-фоны -->
             <div class="space-y-3">
-                <h3 class="text-base font-black text-yellow-400 uppercase tracking-wider flex items-center gap-2"><span>🎨 Игровые фото-фоны</span></h3>
+                <h3 id="lbl-game-bgs" class="text-base font-black text-yellow-400 uppercase tracking-wider flex items-center gap-2"><span>🎨 Игровые фоны</span></h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div class="bg-slate-900 border-2 border-slate-700 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
                         <div class="text-4xl mb-2">🌌</div>
@@ -855,6 +867,13 @@
                         <p id="theme-desc-supergold" class="text-[10px] text-slate-400 my-2">Премиальный многослойный золотой сумеречный фон!</p>
                         <button onclick="buyTheme('supergold', 50000)" id="theme-btn-supergold" class="w-full py-2 bg-gradient-to-r from-yellow-500 via-amber-400 to-red-500 hover:from-yellow-400 hover:to-red-400 text-slate-950 font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (50,000 🪙)</button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Игровые Фото-фоны -->
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 id="lbl-photo-bgs" class="text-base font-black text-orange-400 uppercase tracking-wider flex items-center gap-2"><span>🖼️ Игровые Фото-фоны</span></h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div class="bg-slate-900 border-2 border-orange-500/70 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
                         <div class="text-4xl mb-2">🐯</div>
                         <h4 id="theme-name-twotigers" class="font-bold text-sm text-orange-300">Два Тигра</h4>
@@ -872,6 +891,62 @@
                         <h4 id="theme-name-office" class="font-bold text-sm text-cyan-300">Офис</h4>
                         <p id="theme-desc-office" class="text-[10px] text-slate-400 my-2">Рабочий кабинет острова. Строгая деловая атмосфера.</p>
                         <button onclick="buyTheme('office', 45000)" id="theme-btn-office" class="w-full py-2 bg-gradient-to-r from-cyan-600 to-sky-700 hover:from-cyan-500 hover:to-sky-600 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (45,000 🪙)</button>
+                    </div>
+                    <div class="bg-slate-900 border-2 border-slate-500/70 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
+                        <div class="text-4xl mb-2">🕵️</div>
+                        <h4 id="theme-name-secretmeeting" class="font-bold text-sm text-slate-100">Тайная встреча</h4>
+                        <p id="theme-desc-secretmeeting" class="text-[10px] text-slate-400 my-2">Закрытая встреча за кулисами. Тёмная, заговорщицкая атмосфера.</p>
+                        <button onclick="buyTheme('secretmeeting', 200000, 5)" id="theme-btn-secretmeeting" class="w-full py-2 bg-gradient-to-r from-slate-600 to-slate-800 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (200,000 🪙 + 5 ✈️)</button>
+                    </div>
+                    <div class="bg-slate-900 border-2 border-emerald-500/60 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
+                        <div class="text-4xl mb-2">🤓</div>
+                        <h4 id="theme-name-geeky" class="font-bold text-sm text-slate-100">Очкарик Джеффри</h4>
+                        <p id="theme-desc-geeky" class="text-[10px] text-slate-400 my-2">Джеффри в очках — самый «ботанский» кадр.</p>
+                        <button onclick="buyTheme('geeky', 390000, 100)" id="theme-btn-geeky" class="w-full py-2 bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (390,000 🪙 + 100 ✈️)</button>
+                    </div>
+                    <div class="bg-slate-900 border-2 border-amber-500/60 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
+                        <div class="text-4xl mb-2">🤝</div>
+                        <h4 id="theme-name-bestfriends" class="font-bold text-sm text-slate-100">Лучшие друзья</h4>
+                        <p id="theme-desc-bestfriends" class="text-[10px] text-slate-400 my-2">Два закадычных друга в одном кадре.</p>
+                        <button onclick="buyTheme('bestfriends', 300000)" id="theme-btn-bestfriends" class="w-full py-2 bg-gradient-to-r from-amber-600 to-orange-700 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (300,000 🪙)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Фото-фоны для мобильных устройств -->
+            <div class="space-y-3 pt-4 border-t border-slate-800">
+                <h3 id="lbl-mobile-bgs" class="text-base font-black text-sky-400 uppercase tracking-wider flex items-center gap-2"><span>📱 Фото-фоны для мобильных устройств</span></h3>
+                <p id="lbl-mobile-bgs-sub" class="text-[11px] text-slate-400">Оптимизированы под вертикальный формат и экраны смартфонов.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-slate-900 border-2 border-sky-500/60 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
+                        <div class="text-4xl mb-2">🇸🇰</div>
+                        <h4 id="theme-name-slovak" class="font-bold text-sm text-slate-100">Встреча со Словацким другом</h4>
+                        <p id="theme-desc-slovak" class="text-[10px] text-slate-400 my-2">Встреча со словацким другом. Вертикальный фон для смартфонов.</p>
+                        <button onclick="buyTheme('slovak', 100000, 25)" id="theme-btn-slovak" class="w-full py-2 bg-gradient-to-r from-sky-600 to-blue-700 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (100,000 🪙 + 25 ✈️)</button>
+                    </div>
+                    <div class="bg-slate-900 border-2 border-green-500/60 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
+                        <div class="text-4xl mb-2">🎄</div>
+                        <h4 id="theme-name-newyear" class="font-bold text-sm text-slate-100">Новогодняя атмосфера</h4>
+                        <p id="theme-desc-newyear" class="text-[10px] text-slate-400 my-2">Праздничная новогодняя атмосфера. Вертикальный фон для смартфонов.</p>
+                        <button onclick="buyTheme('newyear', 170000, 10)" id="theme-btn-newyear" class="w-full py-2 bg-gradient-to-r from-green-600 to-red-700 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (170,000 🪙 + 10 ✈️)</button>
+                    </div>
+                    <div class="bg-slate-900 border-2 border-pink-500/60 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
+                        <div class="text-4xl mb-2">💞</div>
+                        <h4 id="theme-name-bestcouple" class="font-bold text-sm text-slate-100">Лучшая пара</h4>
+                        <p id="theme-desc-bestcouple" class="text-[10px] text-slate-400 my-2">Идеальная пара в одном кадре. Вертикальный фон для смартфонов.</p>
+                        <button onclick="buyTheme('bestcouple', 200000, 15)" id="theme-btn-bestcouple" class="w-full py-2 bg-gradient-to-r from-pink-600 to-rose-700 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (200,000 🪙 + 15 ✈️)</button>
+                    </div>
+                    <div class="bg-slate-900 border-2 border-yellow-500/60 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
+                        <div class="text-4xl mb-2">🖼️</div>
+                        <h4 id="theme-name-jeffrey" class="font-bold text-sm text-slate-100">Джеффри Эпштейн</h4>
+                        <p id="theme-desc-jeffrey" class="text-[10px] text-slate-400 my-2">Портрет Джеффри Эпштейна. Вертикальный фон для смартфонов.</p>
+                        <button onclick="buyTheme('jeffrey', 465000, 55)" id="theme-btn-jeffrey" class="w-full py-2 bg-gradient-to-r from-yellow-600 to-amber-700 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (465,000 🪙 + 55 ✈️)</button>
+                    </div>
+                    <div class="bg-slate-900 border-2 border-indigo-500/60 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
+                        <div class="text-4xl mb-2">💼</div>
+                        <h4 id="theme-name-businessdeal" class="font-bold text-sm text-slate-100">Деловое дело</h4>
+                        <p id="theme-desc-businessdeal" class="text-[10px] text-slate-400 my-2">Серьёзная деловая сделка. Вертикальный фон для смартфонов.</p>
+                        <button onclick="buyTheme('businessdeal', 300000, 15)" id="theme-btn-businessdeal" class="w-full py-2 bg-gradient-to-r from-indigo-600 to-slate-800 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (300,000 🪙 + 15 ✈️)</button>
                     </div>
                 </div>
             </div>
@@ -3677,7 +3752,15 @@
                 { id: 'temple', cost: 25000, lolitaCost: 5 },
                 { id: 'video_bg', cost: 50000, lolitaCost: 50 },
                 { id: 'office', cost: 45000 },
-                { id: 'video_bg2', cost: 100000, lolitaCost: 10 }
+                { id: 'video_bg2', cost: 100000, lolitaCost: 10 },
+                { id: 'secretmeeting', cost: 200000, lolitaCost: 5 },
+                { id: 'geeky', cost: 390000, lolitaCost: 100 },
+                { id: 'bestfriends', cost: 300000 },
+                { id: 'slovak', cost: 100000, lolitaCost: 25 },
+                { id: 'newyear', cost: 170000, lolitaCost: 10 },
+                { id: 'bestcouple', cost: 200000, lolitaCost: 15 },
+                { id: 'jeffrey', cost: 465000, lolitaCost: 55 },
+                { id: 'businessdeal', cost: 300000, lolitaCost: 15 }
             ];
             themes.forEach(item => {
                 const btn = document.getElementById(`theme-btn-${item.id}`);
@@ -6625,7 +6708,7 @@
             try { updateFactsVideoUI(); } catch (_e) {}
             try { updateSecretVideosBonusUI(); } catch (_e) {}
             try { updateGoldPlaneButton(); } catch (_e) {}
-            try { applyDoc3Language(); renderGuestAvatarsShop(); renderAdvent(); updateTrack4UI(); } catch (_e) {}
+            try { applyDoc3Language(); renderGuestAvatarsShop(); renderAdvent(); updateTrack4UI(); applyBgShopLanguage(); } catch (_e) {}
         }
 
         const PHOTOS3_VIDEO_SRC = 'videos/photos3_reward.mp4';
@@ -7123,11 +7206,11 @@
         ];
         const ADV_ROWS = [['d31', 'j1'], ['d29', 'd30'], ['d26', 'd27', 'd28'], ['d23', 'd24', 'd25']];
         const ADV_I18N = {
-            ru: { locked: '???', freeTitle: '🎁 Бесплатные кейсы из календаря', fast: 'Быстро', normal: 'Обычное', chooseHint: 'Как открыть? Быстро — все сразу с итогом, Обычное — рулетка по одному.', title: '🎄 Адвент-календарь', subBefore: 'Первый подарок откроется 23 декабря. Забирать награды можно до 5 января включительно.', subOn: 'Нажимай на открытый день, чтобы забрать подарок. Награды можно забрать до 5 января включительно.',
+            ru: { doneLbl: 'Забрано', locked: '???', freeTitle: '🎁 Бесплатные кейсы из календаря', fast: 'Быстро', normal: 'Обычное', chooseHint: 'Как открыть? Быстро — все сразу с итогом, Обычное — рулетка по одному.', title: '🎄 Адвент-календарь', subBefore: 'Первый подарок откроется 23 декабря. Забирать награды можно до 5 января включительно.', subOn: 'Нажимай на открытый день, чтобы забрать подарок. Награды можно забрать до 5 января включительно.',
                   mon: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'], close: 'Закрыть', claimedTitle: 'Награда получена!', 
                   lbl: { d23: '2 гостя', d24: '1 🪙 + 1 ✈️', d25: 'Яйцо-сюрприз', d26: '6 Архивов + 3 Боинга', d27: '5 гостей + 20 000 🪙 + 10 ✈️', d28: '10 Архивов + 5 Боингов', d29: 'Кейсы ×42', d30: 'Кейсы ×76', d31: 'Главный подарок', j1: 'Финал: 20 ✈️ + кейсы' },
                   eggHint: 'Нажми на яйцо!', giftHint: 'Нажми на подарок!', guestsHint: 'Твои гости:', free: 'бесплатно', newBadge: 'НОВЫЙ', dupSell: 'повторка', floors: ['Финал', 'Этаж 3', 'Этаж 2', 'Этаж 1'] },
-            en: { locked: '???', freeTitle: '🎁 Free cases from the calendar', fast: 'Fast', normal: 'Normal', chooseHint: 'How to open? Fast — all at once with a summary, Normal — roulette one by one.', title: '🎄 Advent Calendar', subBefore: 'The first gift unlocks on December 23. You can claim rewards until January 5 inclusive.', subOn: 'Tap an open day to claim your gift. Rewards can be claimed until January 5 inclusive.',
+            en: { doneLbl: 'Claimed', locked: '???', freeTitle: '🎁 Free cases from the calendar', fast: 'Fast', normal: 'Normal', chooseHint: 'How to open? Fast — all at once with a summary, Normal — roulette one by one.', title: '🎄 Advent Calendar', subBefore: 'The first gift unlocks on December 23. You can claim rewards until January 5 inclusive.', subOn: 'Tap an open day to claim your gift. Rewards can be claimed until January 5 inclusive.',
                   mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], close: 'Close', claimedTitle: 'Reward claimed!',
                   lbl: { d23: '2 guests', d24: '1 🪙 + 1 ✈️', d25: 'Surprise egg', d26: '6 Archives + 3 Boeings', d27: '5 guests + 20,000 🪙 + 10 ✈️', d28: '10 Archives + 5 Boeings', d29: 'Cases ×42', d30: 'Cases ×76', d31: 'Grand gift', j1: 'Finale: 20 ✈️ + cases' },
                   eggHint: 'Tap the egg!', giftHint: 'Tap the gift!', guestsHint: 'Your guests:', free: 'free', newBadge: 'NEW', dupSell: 'duplicate', floors: ['Finale', 'Floor 3', 'Floor 2', 'Floor 1'] }
@@ -7161,6 +7244,7 @@
                     c.className = 'adv-cell' + (done ? ' adv-done' : (opened ? ' adv-ready' : ' adv-locked')) + (id === 'd25' ? ' adv-d25' : '') + (id === 'd31' ? ' adv-d31' : '');
                     // награда и иконка раскрываются только когда день наступил; до этого — «???»
                     const show = opened || done;
+                    if (done) c.setAttribute('data-done', T.doneLbl);
                     c.innerHTML = `<div class="adv-date">${day.d} ${T.mon[day.m - 1]}</div><div class="adv-ico">${show ? day.ico : '🎁'}</div><div class="adv-lbl">${show ? T.lbl[id] : T.locked}</div>`;
                     if (id === 'd25' && opened) c.insertAdjacentHTML('afterbegin', '<div class="adv-balloons">🎈🎈🎈</div>');
                     if (opened && !done) c.onclick = () => adventOpenDay(id);
@@ -7472,6 +7556,33 @@
             updateTrack4UI(); saveGame();
         }
 
+
+        // названия и описания новых фонов магазина (RU / EN)
+        const BG_SHOP_I18N = {
+            heads: { ru: ['🎨 Игровые фоны', '🖼️ Игровые Фото-фоны', '📱 Фото-фоны для мобильных устройств', 'Оптимизированы под вертикальный формат и экраны смартфонов.'],
+                     en: ['🎨 Game Backgrounds', '🖼️ In-game Photo Backgrounds', '📱 Photo Backgrounds for Mobile Devices', 'Optimized for vertical format and smartphone screens.'] },
+            items: {
+                secretmeeting: { ru: ['Тайная встреча', 'Закрытая встреча за кулисами. Тёмная, заговорщицкая атмосфера.'], en: ['Secret Meeting', 'A closed-door meeting behind the scenes. A dark, conspiratorial mood.'] },
+                geeky: { ru: ['Очкарик Джеффри', 'Джеффри в очках — самый «ботанский» кадр.'], en: ['Geeky Jeffrey', 'Jeffrey in glasses — the nerdiest shot.'] },
+                bestfriends: { ru: ['Лучшие друзья', 'Два закадычных друга в одном кадре.'], en: ['Best Friends', 'Two close friends in one frame.'] },
+                slovak: { ru: ['Встреча со Словацким другом', 'Встреча со словацким другом. Вертикальный фон для смартфонов.'], en: ['Meeting with a Slovak Friend', 'A meeting with a Slovak friend. Vertical background for smartphones.'] },
+                newyear: { ru: ['Новогодняя атмосфера', 'Праздничная новогодняя атмосфера. Вертикальный фон для смартфонов.'], en: ['New Year Atmosphere', 'A festive New Year mood. Vertical background for smartphones.'] },
+                bestcouple: { ru: ['Лучшая пара', 'Идеальная пара в одном кадре. Вертикальный фон для смартфонов.'], en: ['Best Couple', 'The perfect pair in one frame. Vertical background for smartphones.'] },
+                jeffrey: { ru: ['Джеффри Эпштейн', 'Портрет Джеффри Эпштейна. Вертикальный фон для смартфонов.'], en: ['Jeffrey Epstein', 'A portrait of Jeffrey Epstein. Vertical background for smartphones.'] },
+                businessdeal: { ru: ['Деловое дело', 'Серьёзная деловая сделка. Вертикальный фон для смартфонов.'], en: ['Business Deal', 'A serious business deal. Vertical background for smartphones.'] }
+            }
+        };
+        function applyBgShopLanguage() {
+            const L = currentLang === 'en' ? 'en' : 'ru', H = BG_SHOP_I18N.heads[L];
+            const setSpan = (id, v) => { const el = document.getElementById(id); if (el) { const s = el.querySelector('span'); if (s) s.innerText = v; else el.innerText = v; } };
+            setSpan('lbl-game-bgs', H[0]); setSpan('lbl-photo-bgs', H[1]); setSpan('lbl-mobile-bgs', H[2]);
+            const sub = document.getElementById('lbl-mobile-bgs-sub'); if (sub) sub.innerText = H[3];
+            Object.keys(BG_SHOP_I18N.items).forEach(k => {
+                const it = BG_SHOP_I18N.items[k][L];
+                const n = document.getElementById('theme-name-' + k), d = document.getElementById('theme-desc-' + k);
+                if (n) n.innerText = it[0]; if (d) d.innerText = it[1];
+            });
+        }
 
         // ----- эффект 50 повторок (повторка = дубль: копий в инвентаре минус первая) -----
         const DUP_TARGET = 50;
