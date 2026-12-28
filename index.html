@@ -525,6 +525,9 @@
         body.theme-jeffrey { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/mobile_jeffrey_bg.jpg'); background-size: cover; background-position: center top; background-attachment: fixed; background-repeat: no-repeat; }
         body.theme-businessdeal { background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('images/mobile_business_bg.jpg'); background-size: cover; background-position: center top; background-attachment: fixed; background-repeat: no-repeat; }
         @media (max-width: 768px) { body.theme-slovak, body.theme-newyear, body.theme-bestcouple, body.theme-jeffrey, body.theme-businessdeal { background-attachment: scroll; background-position: center top; } }
+        /* --- зимнее фото-фон: перекрывает видео-фон, корректный кроп на телефонах --- */
+        body.event-bg #video-bg-element, body.event-bg #video-bg-element-2 { display: none !important; }
+        @media (max-width: 768px) { body.event-bg { background-attachment: scroll !important; background-position: center top !important; } }
     </style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
@@ -902,7 +905,7 @@
                         <div class="text-4xl mb-2">🤓</div>
                         <h4 id="theme-name-geeky" class="font-bold text-sm text-slate-100">Очкарик Джеффри</h4>
                         <p id="theme-desc-geeky" class="text-[10px] text-slate-400 my-2">Джеффри в очках — самый «ботанский» кадр.</p>
-                        <button onclick="buyTheme('geeky', 390000, 100)" id="theme-btn-geeky" class="w-full py-2 bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (390,000 🪙 + 100 ✈️)</button>
+                        <button onclick="buyTheme('geeky', 270000, 30)" id="theme-btn-geeky" class="w-full py-2 bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (270,000 🪙 + 30 ✈️)</button>
                     </div>
                     <div class="bg-slate-900 border-2 border-amber-500/60 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
                         <div class="text-4xl mb-2">🤝</div>
@@ -940,7 +943,7 @@
                         <div class="text-4xl mb-2">🖼️</div>
                         <h4 id="theme-name-jeffrey" class="font-bold text-sm text-slate-100">Джеффри Эпштейн</h4>
                         <p id="theme-desc-jeffrey" class="text-[10px] text-slate-400 my-2">Портрет Джеффри Эпштейна. Вертикальный фон для смартфонов.</p>
-                        <button onclick="buyTheme('jeffrey', 465000, 55)" id="theme-btn-jeffrey" class="w-full py-2 bg-gradient-to-r from-yellow-600 to-amber-700 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (465,000 🪙 + 55 ✈️)</button>
+                        <button onclick="buyTheme('jeffrey', 360000, 30)" id="theme-btn-jeffrey" class="w-full py-2 bg-gradient-to-r from-yellow-600 to-amber-700 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (360,000 🪙 + 30 ✈️)</button>
                     </div>
                     <div class="bg-slate-900 border-2 border-indigo-500/60 rounded-2xl p-4 flex flex-col justify-between items-center text-center">
                         <div class="text-4xl mb-2">💼</div>
@@ -959,13 +962,13 @@
                         <div class="text-4xl mb-2">🎥</div>
                         <h4 id="theme-name-video_bg" class="font-bold text-sm text-pink-300">Видео-фон</h4>
                         <p id="theme-desc-video_bg" class="text-[10px] text-slate-400 my-2">Динамичный видео-фон. <span class="text-red-400 font-bold">Не рекомендуется для мобильных устройств!</span></p>
-                        <button onclick="buyVideoBg()" id="theme-btn-video_bg" class="w-full py-2 bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-400 hover:to-rose-500 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (50,000 🪙 + 50 ✈️)</button>
+                        <button onclick="buyVideoBg()" id="theme-btn-video_bg" class="w-full py-2 bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-400 hover:to-rose-500 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (300,000 🪙 + 150 ✈️)</button>
                     </div>
                     <div class="bg-slate-900 border-2 border-fuchsia-500/70 rounded-2xl p-4 flex flex-col justify-between items-center text-center glow-legendary">
                         <div class="text-4xl mb-2">📽️</div>
                         <h4 id="theme-name-video_bg2" class="font-bold text-sm text-fuchsia-300">Видео-фон 2</h4>
                         <p id="theme-desc-video_bg2" class="text-[10px] text-slate-400 my-2">Второй динамичный видео-фон. ⚠️ Не рекомендуется для слабых устройств и мобильных устройств!</p>
-                        <button onclick="buyVideoBg2()" id="theme-btn-video_bg2" class="w-full py-2 bg-gradient-to-r from-fuchsia-500 to-pink-600 hover:from-fuchsia-400 hover:to-pink-500 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (100,000 🪙 + 10 ✈️)</button>
+                        <button onclick="buyVideoBg2()" id="theme-btn-video_bg2" class="w-full py-2 bg-gradient-to-r from-fuchsia-500 to-pink-600 hover:from-fuchsia-400 hover:to-pink-500 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">Купить (610,000 🪙 + 220 ✈️)</button>
                     </div>
                 </div>
             </div>
@@ -1270,6 +1273,10 @@
             </div>
             <div id="event-viewer-reward" class="hidden w-full text-center bg-slate-950 border border-amber-400/40 rounded-2xl p-3 mt-3">
                 <p id="event-viewer-reward-text" class="text-xs text-amber-200"></p>
+                <div id="event-viewer-video-btns" class="hidden mt-2 grid grid-cols-2 gap-2">
+                    <button id="btn-event-video1" onclick="playEventRewardVideoN(1)" class="py-3 bg-gradient-to-r from-amber-400 to-orange-500 rounded-xl font-black text-xs uppercase btn-bounce text-slate-950">▶ Видео 1</button>
+                    <button id="btn-event-video2" onclick="playEventRewardVideoN(2)" class="py-3 bg-gradient-to-r from-amber-400 to-orange-500 rounded-xl font-black text-xs uppercase btn-bounce text-slate-950">▶ Видео 2</button>
+                </div>
                 <button id="btn-event-reward" onclick="claimEventReward()" class="mt-2 w-full py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950"></button>
             </div>
             <div id="event-viewer-actions" class="w-full mt-3 flex flex-col gap-2"></div>
@@ -2692,13 +2699,13 @@
                 return;
             }
             
-            if (gameState.balance < 50000 || (gameState.lolitaBalance || 0) < 50) {
+            if (gameState.balance < 300000 || (gameState.lolitaBalance || 0) < 150) {
                 alert(t.notEnough);
                 return;
             }
             
-            gameState.balance -= 50000;
-            gameState.lolitaBalance -= 50;
+            gameState.balance -= 300000;
+            gameState.lolitaBalance -= 150;
             gameState.videoBgUnlocked = true;
             gameState.currentTheme = 'video-bg';
             playSound('win');
@@ -3750,16 +3757,16 @@
                 { id: 'supergold', cost: 50000 },
                 { id: 'twotigers', cost: 100000 },
                 { id: 'temple', cost: 25000, lolitaCost: 5 },
-                { id: 'video_bg', cost: 50000, lolitaCost: 50 },
+                { id: 'video_bg', cost: 300000, lolitaCost: 150 },
                 { id: 'office', cost: 45000 },
-                { id: 'video_bg2', cost: 100000, lolitaCost: 10 },
+                { id: 'video_bg2', cost: 610000, lolitaCost: 220 },
                 { id: 'secretmeeting', cost: 200000, lolitaCost: 5 },
-                { id: 'geeky', cost: 390000, lolitaCost: 100 },
+                { id: 'geeky', cost: 270000, lolitaCost: 30 },
                 { id: 'bestfriends', cost: 300000 },
                 { id: 'slovak', cost: 100000, lolitaCost: 25 },
                 { id: 'newyear', cost: 170000, lolitaCost: 10 },
                 { id: 'bestcouple', cost: 200000, lolitaCost: 15 },
-                { id: 'jeffrey', cost: 465000, lolitaCost: 55 },
+                { id: 'jeffrey', cost: 360000, lolitaCost: 30 },
                 { id: 'businessdeal', cost: 300000, lolitaCost: 15 }
             ];
             themes.forEach(item => {
@@ -5828,7 +5835,7 @@
             [['video-bg-element', 'video-bg'], ['video-bg-element-2', 'video-bg-2']].forEach(([id, key]) => {
                 const v = document.getElementById(id);
                 if (!v) return;
-                if (cur === key) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+                if (cur === key && !document.body.classList.contains('event-bg')) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
                 else { try { v.pause(); } catch (e) {} }
             });
         }
@@ -5837,9 +5844,9 @@
             playSound('click');
             const t = TRANSLATIONS[currentLang];
             if (gameState.videoBg2Unlocked) { selectTheme('video-bg-2'); return; }
-            if (gameState.balance < 100000 || (gameState.lolitaBalance || 0) < 10) { alert(t.notEnough); return; }
-            gameState.balance -= 100000;
-            gameState.lolitaBalance -= 10;
+            if (gameState.balance < 610000 || (gameState.lolitaBalance || 0) < 220) { alert(t.notEnough); return; }
+            gameState.balance -= 610000;
+            gameState.lolitaBalance -= 220;
             gameState.videoBg2Unlocked = true;
             gameState.currentTheme = 'video-bg-2';
             playSound('win');
@@ -7714,7 +7721,6 @@
             if (!m) return;
             const ev = EVENTS_DEF.find(e => e.id === m[1]);
             if (!ev || !(EVENT_BG_MAP[ev.id] || []).includes(+m[2]) || !eventFound(ev).includes(id)) return;
-            if (/video/.test(gameState.currentTheme || '')) return;
             b.style.setProperty('--event-bg-url', `url('${ev.photoPrefix}${m[2]}.jpg')`);
             b.classList.add('event-bg');
         }
@@ -7724,12 +7730,12 @@
             const id = `ev_${evId}_${idx}`;
             if (!(EVENT_BG_MAP[evId] || []).includes(idx) || !eventFound(ev).includes(id)) return;
             gameState.eventBgPhoto = id;
-            applyEventBg(); saveGame(); renderEventViewer();
+            applyEventBg(); try { syncVideoBackgrounds(); } catch (_e) {} saveGame(); renderEventViewer();
         }
         function resetEventBg() {
             playSound('click');
             gameState.eventBgPhoto = null;
-            applyEventBg(); saveGame(); renderEventViewer();
+            applyEventBg(); try { syncVideoBackgrounds(); } catch (_e) {} saveGame(); renderEventViewer();
         }
 
         function updateTrack3UI() {
@@ -8329,10 +8335,11 @@
                 d: 'д.', h: 'ч.', m: 'мин.', locked: 'Фото закрыто', lockedHint: 'Выбейте его во время ивента',
                 track3: 'Трек 3', trackOwned: 'получен ✅', trackNot: 'ещё не выбит', trackReward: 'Лимитированный трек! Включить можно в ⚙️ Настройках.',
                 progress: 'Прогресс:', unknown: '???', photoWord: 'Фото', viewerHint: 'Нажми на открытое фото, чтобы рассмотреть его.',
-                rewardWinter: 'Награда за все 10 фото + Трек 3: тайное видео!', rewardNone: 'Собери все фото ивента, пока открыто окно.',
-                trackLine: 'Трек 3', rClaim: '🎁 Забрать видео-награду', rWatch: '▶ Смотреть видео-награду', rDone: 'Награда получена ✅ (тайное видео)',
-                rReady: '🎁 Зимний Архив собран полностью! Забери тайное видео в окне ивента.', rTitle: '🎁 Награда: тайное видео', rCaption: 'Награда за полный сбор «Зимнего Архива»',
-                rMissing: 'Видео не найдено: положи файл videos/winter_reward.mp4',
+                rewardWinter: 'Награда за все 10 фото + Трек 3: 2 тайных видео!', rewardNone: 'Собери все фото ивента, пока открыто окно.',
+                trackLine: 'Трек 3', rClaim: '🎁 Забрать видео-награду', rWatch: '▶ Смотреть видео-награду', rDone: 'Награда получена ✅ (2 тайных видео)', vidWord: '▶ Видео', rewardLine: 'Награда: 2 тайных видео (10 фото + Трек 3)', rewardReadyLine: 'готово — забери в окне ивента', rewardGotLine: 'получено ✅',
+                rReady: '🎁 Зимний Архив собран полностью! Забери 2 тайных видео в окне ивента.', rTitle: '🎁 Награда: тайное видео', rCaption: 'Награда за полный сбор «Зимнего Архива»',
+                rMissing: 'Видео не найдено: положи файл',
+                bgOn: 'Фон: ВКЛ', bgOff: 'Фон: ВЫКЛ',
                 setBg: 'Поставить на фон', resetBg: 'Сбросить фон', bgActive: 'Это фото сейчас на фоне игры',
                 clockWarn: '⚠️ Обнаружен откат системных часов — используется последнее зафиксированное реальное время.',
                 allDone: '✅ Все фото собраны', rewardRole: 'Лимитированное ивентовое фото!', rewardBadge: 'ЛИМИТ',
@@ -8348,10 +8355,11 @@
                 d: 'd', h: 'h', m: 'min', locked: 'Photo locked', lockedHint: 'Drop it during the event',
                 track3: 'Track 3', trackOwned: 'unlocked ✅', trackNot: 'not found yet', trackReward: 'Limited track! Enable it in ⚙️ Settings.',
                 progress: 'Progress:', unknown: '???', photoWord: 'Photo', viewerHint: 'Tap an unlocked photo to view it.',
-                rewardWinter: 'Reward for all 10 photos + Track 3: a secret video!', rewardNone: 'Collect all event photos while the window is open.',
-                trackLine: 'Track 3', rClaim: '🎁 Claim video reward', rWatch: '▶ Watch video reward', rDone: 'Reward claimed ✅ (secret video)',
-                rReady: '🎁 Winter Archive fully collected! Claim your secret video in the event window.', rTitle: '🎁 Reward: secret video', rCaption: 'Reward for completing the "Winter Archive"',
-                rMissing: 'Video not found: put the file at videos/winter_reward.mp4',
+                rewardWinter: 'Reward for all 10 photos + Track 3: 2 secret videos!', rewardNone: 'Collect all event photos while the window is open.',
+                trackLine: 'Track 3', rClaim: '🎁 Claim video reward', rWatch: '▶ Watch video reward', rDone: 'Reward claimed ✅ (2 secret videos)', vidWord: '▶ Video', rewardLine: 'Reward: 2 secret videos (10 photos + Track 3)', rewardReadyLine: 'ready — claim it in the event window', rewardGotLine: 'claimed ✅',
+                rReady: '🎁 Winter Archive fully collected! Claim your 2 secret videos in the event window.', rTitle: '🎁 Reward: secret video', rCaption: 'Reward for completing the "Winter Archive"',
+                rMissing: 'Video not found: put the file at',
+                bgOn: 'Background: ON', bgOff: 'Background: OFF',
                 setBg: 'Set as background', resetBg: 'Reset background', bgActive: 'This photo is the current game background',
                 clockWarn: '⚠️ System clock rollback detected — using the last recorded real time.',
                 allDone: '✅ All photos collected', rewardRole: 'Limited event photo!', rewardBadge: 'LIMITED',
@@ -8559,6 +8567,7 @@
                         <div class="text-xs font-bold ${found.length === ev.photoCount ? 'text-emerald-300' : 'text-slate-300'}">${found.length === ev.photoCount ? T.allDone : `${T.collected}: ${found.length}/${ev.photoCount}`}</div>
                     </div>
                     ${ev.trackDrops ? `<div class="text-[11px] font-bold ${gameState.track3Unlocked ? 'text-emerald-300' : 'text-slate-400'}">🎵 ${T.track3}: ${gameState.track3Unlocked ? T.trackOwned : T.trackNot}</div>` : ''}
+                    ${eventRewardDef(ev) ? (() => { const rs = eventRewardState(ev); const done = found.length >= ev.photoCount && !!gameState.track3Unlocked; return `<div class="text-[11px] font-bold ${rs.claimed ? 'text-emerald-300' : (done ? 'text-amber-300' : 'text-slate-400')}">🎁 ${T.rewardLine} · ${rs.claimed ? T.rewardGotLine : (done ? T.rewardReadyLine : found.length + '/' + ev.photoCount + ' + 🎵 ' + (gameState.track3Unlocked ? '1/1' : '0/1'))}</div>`; })() : ''}
                     <div class="flex flex-wrap gap-1.5">${thumbs}</div>
                     <button onclick="openEventViewer('${ev.id}', 0)" class="w-full py-2.5 bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-black text-xs uppercase rounded-xl btn-bounce shadow-lg">${T.openViewer}</button>`;
                 list.appendChild(card);
@@ -8585,7 +8594,7 @@
             const idx = Math.max(0, list.findIndex(p => p.id === photoId));
             openGalleryViewer(list.map(p => p.src), idx);
         }
-        function eventRewardDef(ev) { return ev.id === 'winter' ? { src: 'videos/winter_reward.mp4' } : null; }
+        function eventRewardDef(ev) { return ev.id === 'winter' ? { src: 'videos/winter_reward.mp4', src2: 'videos/winter_reward_2.mp4' } : null; }
         function eventRewardComplete(ev) { return eventFound(ev).length >= ev.photoCount && (!ev.trackDrops || !!gameState.track3Unlocked); }
         function eventRewardState(ev) {
             if (!gameState.eventRewards) gameState.eventRewards = {};
@@ -8606,11 +8615,18 @@
             playSound('click');
             const ev = EVENTS_DEF.find(e => e.id === eventViewerState.evId); if (!ev || !eventRewardDef(ev)) return;
             const r = eventRewardState(ev);
-            if (!r.ready) return;
-            if (!r.claimed) { r.claimed = true; saveGame(); renderEventViewer(); }
-            playEventRewardVideo(ev);
+            if (!r.ready || r.claimed) return;
+            r.claimed = true; // строго один раз на слот
+            saveGame(); renderEventViewer(); try { renderEventsTab(); } catch (e) {}
         }
-        function playEventRewardVideo(ev) {
+        function playEventRewardVideoN(n) {
+            playSound('click');
+            const ev = EVENTS_DEF.find(e => e.id === eventViewerState.evId); if (!ev || !eventRewardDef(ev)) return;
+            if (!eventRewardState(ev).claimed) return;
+            playEventRewardVideo(ev, n);
+        }
+        function playEventRewardVideo(ev, n) {
+            n = n || 1;
             const T = EVENTS_I18N[currentLang];
             const modal = document.getElementById('doc2-video-modal');
             const v = document.getElementById('doc2-reward-video');
@@ -8622,19 +8638,20 @@
                 doc2VideoSaved.audios.forEach(o => { o.a.muted = true; });
                 try { if (audioCtx && audioCtx.state === 'running') { audioCtx.suspend(); doc2VideoSaved.ctx = true; } } catch (e) {}
             }
-            document.getElementById('doc2-video-title').innerText = T.rTitle;
+            const srcPath = n === 2 ? eventRewardDef(ev).src2 : eventRewardDef(ev).src;
+            document.getElementById('doc2-video-title').innerText = `${T.rTitle} ${n}/2`;
             document.getElementById('doc2-video-caption').innerText = T.rCaption;
             closeBtn.innerText = TRANSLATIONS[currentLang].doc2VideoClose;
             closeBtn.classList.add('hidden');
             modal.classList.remove('hidden');
             try { bgDuckSet('reward', 0); } catch (_e) {}
             v.onended = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); };
-            v.onerror = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(T.rMissing, 4500); };
+            v.onerror = () => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(`${T.rMissing} ${srcPath}`, 4500); };
             v.muted = false; v.volume = 1;
-            v.src = eventRewardDef(ev).src;
+            v.src = srcPath;
             v.currentTime = 0;
             const pr = v.play();
-            if (pr && pr.catch) pr.catch(() => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(T.rMissing, 4500); });
+            if (pr && pr.catch) pr.catch(() => { restoreDoc2VideoSounds(); closeBtn.classList.remove('hidden'); showToast(`${T.rMissing} ${srcPath}`, 4500); });
         }
         function renderEventViewer() {
             const ev = EVENTS_DEF.find(e => e.id === eventViewerState.evId); if (!ev) return;
@@ -8661,7 +8678,7 @@
                         card.innerHTML = `
                             <img src="${p.src}" class="w-full h-full object-cover absolute inset-0 opacity-80" onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('afterbegin','<span class=\\'text-4xl\\'>${ev.icon}</span>')">
                             <div class="absolute top-1 left-1 bg-fuchsia-600 text-white text-[9px] font-black px-1.5 rounded z-10">${p.index}</div>
-                            <div class="absolute bottom-0 w-full bg-black/60 p-1 text-center text-[10px] font-bold text-white z-10">${T.photoWord} ${p.index}${canBg ? `<button onclick="event.stopPropagation(); ${isCur ? 'resetEventBg()' : `setEventBg('${ev.id}', ${p.index})`}" class="mt-1 w-full py-1 rounded-lg text-[9px] font-black uppercase ${isCur ? 'bg-emerald-600 text-white' : 'bg-fuchsia-600 hover:bg-fuchsia-500 text-white'}">${isCur ? '✅ ' + T.resetBg : '🖼️ ' + T.setBg}</button>` : ''}</div>`;
+                            <div class="absolute bottom-0 w-full bg-black/60 p-1 text-center text-[10px] font-bold text-white z-10">${T.photoWord} ${p.index}${canBg ? `<button onclick="event.stopPropagation(); ${isCur ? 'resetEventBg()' : `setEventBg('${ev.id}', ${p.index})`}" class="mt-1 w-full py-1 rounded-lg text-[9px] font-black uppercase ${isCur ? 'bg-emerald-600 text-white' : 'bg-fuchsia-600 hover:bg-fuchsia-500 text-white'}">${isCur ? '✅ ' + T.bgOn : '🖼️ ' + T.bgOff}</button>` : ''}</div>`;
                     } else {
                         card.innerHTML = `
                             <div class="absolute top-1 left-1 bg-slate-700 text-slate-300 text-[9px] font-black px-1.5 rounded">${p.index}</div>
@@ -8685,7 +8702,10 @@
                 const ready = r.ready || eventRewardComplete(ev);
                 if (rbox) rbox.classList.toggle('hidden', !ready);
                 if (rtext) rtext.innerText = r.claimed ? T.rDone : T.rewardWinter;
-                if (rbtn) rbtn.innerText = r.claimed ? T.rWatch : T.rClaim;
+                if (rbtn) { rbtn.innerText = T.rClaim; rbtn.classList.toggle('hidden', !!r.claimed); }
+                const vb = document.getElementById('event-viewer-video-btns'); if (vb) vb.classList.toggle('hidden', !r.claimed);
+                const v1 = document.getElementById('btn-event-video1'), v2 = document.getElementById('btn-event-video2');
+                if (v1) v1.innerText = `${T.vidWord} 1`; if (v2) v2.innerText = `${T.vidWord} 2`;
             } else {
                 if (rd) rd.innerText = T.rewardNone;
                 if (rbox) rbox.classList.add('hidden');
