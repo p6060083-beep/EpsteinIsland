@@ -388,12 +388,12 @@
         .dup50-card::before { padding: 3px; }
         .dup50-card::after { background: radial-gradient(circle at 50% 0%, rgba(34,211,238,0.22), transparent 62%), linear-gradient(115deg, transparent 36%, rgba(255,255,255,0.42) 50%, transparent 64%); background-size: 100% 100%, 250% 100%; animation: dup50Sweep 2.8s ease-in-out infinite; }
         @keyframes dup50PulseX { 0%, 100% { box-shadow: 0 0 12px rgba(232,121,249,0.7), 0 0 26px rgba(34,211,238,0.45), inset 0 0 14px rgba(34,211,238,0.15); } 50% { box-shadow: 0 0 20px rgba(34,211,238,0.9), 0 0 42px rgba(232,121,249,0.6), inset 0 0 22px rgba(232,121,249,0.22); } }
-        .dup50-card.dup-gold { animation: dupGoldFlare 2.4s ease-in-out infinite; filter: none; }
-.dup50-card.dup-gold::before { padding: 3px; background: conic-gradient(from var(--dup-a), #b45309, #f59e0b 25%, #fffbe6 33%, #f59e0b 41%, #b45309 50%, #f59e0b 75%, #fffbe6 83%, #f59e0b 91%, #b45309); animation: dup50Spin 3s linear infinite; }
-.dup50-card.dup-gold::after { background: none; animation: none; box-shadow: inset 0 0 12px rgba(251,191,36,.55); }
-.dup50-card.dup-gold img { filter: drop-shadow(0 0 5px rgba(251,191,36,.8)); }
-@keyframes dupGoldFlare { 0%,100% { box-shadow: 0 0 10px #f59e0b, 0 0 22px rgba(245,158,11,.45); } 50% { box-shadow: 0 0 18px #fde047, 0 0 40px rgba(251,191,36,.75); } }
-.dup50-card.dup-myth { animation: dupMythPulse 2.4s ease-in-out infinite; filter: saturate(1.25) brightness(1.04); }
+        .dup50-card.dup-gold { animation: dupGoldFlare 2s ease-in-out infinite; filter: saturate(1.3) brightness(1.1); }
+        .dup50-card.dup-gold::before { padding: 3px; background: conic-gradient(from var(--dup-a), #fff7d6, #facc15, #f97316, #ec4899, #fde047, #fff7d6); animation-duration: 2.2s; }
+        .dup50-card.dup-gold::after { background-image: radial-gradient(circle, rgba(255,255,255,0.95) 0 1px, transparent 2px), radial-gradient(circle at 50% 100%, rgba(250,204,21,0.30), transparent 60%), linear-gradient(115deg, transparent 36%, rgba(255,244,190,0.55) 50%, transparent 64%); background-size: 22px 22px, 100% 100%, 250% 100%; background-position: 0 0, 0 0, 120% 0; animation: dupGoldDust 2.6s linear infinite; }
+        @keyframes dupGoldDust { 0% { background-position: 0 0, 0 0, 120% 0; } 100% { background-position: 11px -22px, 0 0, -120% 0; } }
+        @keyframes dupGoldFlare { 0%, 100% { box-shadow: 0 0 14px rgba(250,204,21,0.75), 0 0 30px rgba(236,72,153,0.35), inset 0 0 14px rgba(253,224,71,0.25); } 50% { box-shadow: 0 0 26px rgba(253,224,71,1), 0 0 52px rgba(249,115,22,0.55), inset 0 0 24px rgba(255,244,190,0.35); } }
+        .dup50-card.dup-myth { animation: dupMythPulse 2.4s ease-in-out infinite; filter: saturate(1.25) brightness(1.04); }
         .dup50-card.dup-myth::before { padding: 4px; background: conic-gradient(from var(--dup-a), #7f1d1d, #dc2626, #1e1b4b, #7c3aed, #f87171, #7f1d1d); animation-duration: 4.2s; }
         .dup50-card.dup-myth::after { background-image: radial-gradient(circle, rgba(251,146,60,0.95) 0 1.5px, transparent 2.5px), radial-gradient(circle at 50% 110%, rgba(124,58,237,0.45), transparent 62%), linear-gradient(160deg, rgba(220,38,38,0.20), transparent 55%); background-size: 28px 28px, 100% 100%, 100% 100%; background-position: 0 0, 0 0, 0 0; animation: dupMythEmbers 3.4s linear infinite; }
         @keyframes dupMythEmbers { 0% { background-position: 0 0, 0 0, 0 0; } 100% { background-position: -14px -28px, 0 0, 0 0; } }
@@ -529,20 +529,6 @@
         body.event-bg #video-bg-element, body.event-bg #video-bg-element-2 { display: none !important; }
         @media (max-width: 768px) { body.event-bg { background-attachment: scroll !important; background-position: center top !important; } }
     </style>
-<style>
-.jf-c{position:relative;flex:0 0 auto;width:clamp(46px,13.5vw,78px);aspect-ratio:2/3;border:2px solid var(--c);border-radius:9px;background:#0f172a;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 9px var(--c);padding:0;color:#fff}
-.jf-c.dup50-card{position:relative}
-.jf-h{font-size:clamp(9px,2.5vw,12px);font-weight:900;line-height:1.15;background:#020617;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 2px}
-.jf-h small{display:block;font-size:.75em;color:var(--c);overflow:hidden;text-overflow:ellipsis}
-.jf-p{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;font-size:22px}
-.jf-p img{width:100%;height:100%;object-fit:cover}
-.jf-red{color:#fb7185}
-.jf-back{--c:#eab308;background:repeating-linear-gradient(45deg,#1e1b4b 0 5px,#312e81 5px 10px)}
-.jf-row{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:30px}
-.jf-pair{position:relative;padding:0 14px 18px 0}
-.jf-pair>.jf-c+.jf-c{position:absolute;right:0;bottom:0;transform:rotate(7deg)}
-.jf-can{cursor:pointer;transform:translateY(-4px)}
-</style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
 
@@ -825,13 +811,6 @@
                     <div id="press-game-unlock-status" class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full">🔒 Нужно: 10 гостей, 50,000 🪙 и 10 ✈️</div>
                     <button id="btn-start-press-game" onclick="startPressGame()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 rounded-xl font-black text-xs uppercase tracking-wider btn-bounce shadow-md text-slate-950">Разблокировать (50k 🪙 + 10✈️)</button>
                 </div>
-<div class="bg-slate-900/80 border border-amber-500/40 rounded-2xl p-4 flex flex-col items-center text-center">
-<div class="text-4xl mb-2">🃏</div><h3 class="text-lg font-black mb-1 text-amber-400">Игра в Джеффа</h3>
-<p class="text-xs text-slate-300 mb-4">Подкидной дурак против ИИ картами гостей. Победа: +35,000 🪙 и +10 ✈️</p>
-<div id="jf-status" class="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl mb-4 w-full"></div>
-<button id="jf-start" onclick="jfOpen()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 rounded-xl font-black text-xs uppercase">Играть 🎮</button>
-</div>
-
             </div>
         </section>
 
@@ -1696,17 +1675,7 @@
         </div>
     </div>
 
-    <div id="jf-modal" class="fixed inset-0 z-50 bg-slate-950/95 overflow-y-auto overflow-x-hidden p-2 hidden" style="max-height:100dvh">
-<div class="max-w-2xl mx-auto flex flex-col gap-3 text-center">
-<div class="flex justify-between items-center"><b class="text-amber-400">🃏 Игра в Джеффа</b><button onclick="jfClose()" class="text-2xl text-slate-400 p-2">✕</button></div>
-<div id="jf-ai" class="jf-row"></div>
-<div id="jf-info" class="flex justify-center items-center gap-3 text-xs text-slate-300"></div>
-<div id="jf-table" class="jf-row" style="min-height:140px;align-content:center"></div>
-<div id="jf-msg" class="text-sm font-bold text-yellow-300"></div>
-<div><button id="jf-btn" class="px-6 py-3 rounded-xl bg-amber-500 text-slate-950 font-black text-sm"></button></div>
-<div id="jf-hand" class="jf-row pb-6"></div>
-</div></div>
-<div id="press-game-modal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-3 hidden">
+    <div id="press-game-modal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-3 hidden">
         <div class="bg-slate-900 border-4 border-orange-500 w-full max-w-2xl rounded-3xl p-4 flex flex-col items-center relative shadow-2xl my-auto">
             <button onclick="closePressGameModal()" class="absolute top-3 right-3 text-slate-400 hover:text-white text-2xl font-bold p-2 z-50">✕</button>
             <div class="flex items-center justify-between w-full border-b border-slate-800 pb-2 mb-2">
@@ -3171,7 +3140,6 @@
             if (!gameState.guestAvatars || typeof gameState.guestAvatars !== 'object') gameState.guestAvatars = {};
             if (gameState.lolitaGoldPlane === undefined) gameState.lolitaGoldPlane = false;
             if (gameState.pressGameUnlocked === undefined) gameState.pressGameUnlocked = false;
-            if (gameState.jeffGameUnlocked === undefined) gameState.jeffGameUnlocked = false;
             if (gameState.easterEggsSeen === undefined) gameState.easterEggsSeen = [];
             if (gameState.videoBgUnlocked === undefined) gameState.videoBgUnlocked = false;
             if (!Array.isArray(gameState.foundSecretVideos2)) gameState.foundSecretVideos2 = [];
@@ -8808,123 +8776,6 @@
 
         // Инициализация при загрузке
         window.onload = function() { loadGame(); try { applyEventsLanguage(); } catch (e) {} };
-    
-// ===== Мини-игра 5: «Игра в Джеффа» (подкидной дурак) =====
-const JF_COST=200000, JF_COST_L=85, JF_WIN=35000, JF_WIN_L=10, JF_NEED=30;
-const JF_COLOR={rare:'#3b82f6',superrare:'#a855f7',epic:'#ec4899',mythic:'#ef4444',legendary:'#facc15'};
-const JF_RANKS=['6','7','8','9','10','J','Q','K','A'], JF_SUITS=['♠','♥','♦','♣'];
-let jf=null, jfTimer=null;
-const jfOwned=()=>ITEMS_DB.filter(i=>dupIsGuest(i)&&(gameState.inventory[i.id]||0)>0).length;
-const jfShuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
-// сначала открытые гости; g27 (пострадавшая) и g25 в колоду не входят
-function jfPool(r){const l=jfShuffle(ITEMS_DB.filter(i=>dupIsGuest(i)&&i.rarity===r&&i.id!=='g27'&&i.id!=='g25'));return l.sort((a,b)=>((gameState.inventory[b.id]||0)>0)-((gameState.inventory[a.id]||0)>0));}
-function jfDeck(){
- const rare=jfPool('rare'), sets={J:jfPool('superrare'),Q:jfPool('epic'),K:jfPool('mythic')}, leg=jfPool('legendary'), d=[];
- JF_RANKS.forEach((rk,v)=>JF_SUITS.forEach((su,s)=>{
-  const g=v<5?rare[v%rare.length]:rk==='A'?leg[s%leg.length]:sets[rk][s%sets[rk].length];
-  d.push({v,s,rk,su,g,r:v<5?'rare':g.rarity});
- }));
- return jfShuffle(d);
-}
-function jfOpen(){
- playSound('click');
- if(!gameState.jeffGameUnlocked){
-  if(jfOwned()<JF_NEED){alert(currentLang==='en'?'Need 30 unlocked guests!':'Нужно минимум 30 открытых гостей!');return;}
-  if(gameState.balance<JF_COST||(gameState.lolitaBalance||0)<JF_COST_L){alert(TRANSLATIONS[currentLang].notEnough);return;}
-  gameState.balance-=JF_COST; gameState.lolitaBalance-=JF_COST_L; gameState.jeffGameUnlocked=true;
-  saveGame(); updateUI(); playSound('win');
- }
- document.getElementById('jf-modal').classList.remove('hidden'); jfNew();
-}
-function jfClose(){clearTimeout(jfTimer);jf=null;document.getElementById('jf-modal').classList.add('hidden');}
-function jfNew(){
- clearTimeout(jfTimer);
- const d=jfDeck(); jf={p:d.splice(0,6),a:d.splice(0,6),d,trump:d[d.length-1],t:[],att:'p',take:false,over:false};
- const low=h=>Math.min(99,...h.filter(c=>c.s===jf.trump.s).map(c=>c.v));
- if(low(jf.a)<low(jf.p))jf.att='a';
- jf.def=6; jfStep();
-}
-const jfTr=c=>c.s===jf.trump.s, jfW=c=>c.v+(jfTr(c)?20:0);
-const jfBeats=(d,a)=>(d.s===a.s&&d.v>a.v)||(jfTr(d)&&!jfTr(a));
-const jfOnTable=c=>jf.t.some(x=>x.a.v===c.v||(x.d&&x.d.v===c.v));
-const jfOpenPair=()=>jf.t.find(x=>!x.d);
-const jfCanThrow=c=>jf.t.length<Math.min(6,jf.def)&&(!jf.t.length||jfOnTable(c));
-const jfMove=(h,c)=>h.splice(h.indexOf(c),1)[0];
-function jfAiTurn(){const o=jfOpenPair();return !jf.over&&(jf.att==='p'?!!o&&!jf.take:!o||jf.take);}
-function jfStep(){jfRender();clearTimeout(jfTimer);if(jfAiTurn())jfTimer=setTimeout(jfAi,750);}
-function jfAi(){
- if(!jf)return;
- const end=!jf.d.length, slip=end&&Math.random()<0.18;
- if(jf.att==='p'){ // защита: самая дешёвая карта, козыри бережём
-  const o=jfOpenPair(), l=jf.a.filter(c=>jfBeats(c,o.a)).sort((x,y)=>jfW(x)-jfW(y));
-  let c=l[0]; if(slip&&l[1])c=l[1];
-  const costly=c&&!end&&jfTr(c)&&!jfTr(o.a)&&c.v>=5&&jf.t.length<3;
-  if(!c||costly)jf.take=true; else o.d=jfMove(jf.a,c);
- }else{
-  let l=jf.a.filter(jfCanThrow);
-  if(jf.t.length) l=l.filter(c=>!jfTr(c)||(end&&(c.v<5||jf.p.length<=2)));
-  const count=v=>jf.a.filter(c=>c.v===v).length;
-  l.sort((x,y)=>(jfW(x)-count(x.v)*2)-(jfW(y)-count(y.v)*2));
-  if(!jf.take&&jf.t.length&&!end&&l[0]&&l[0].v>=6)l=[]; // тузов и королей зря не подбрасывает
-  if(!l.length)return jfEnd();
-  jf.t.push({a:jfMove(jf.a,slip&&l[1]?l[1]:l[0])});
- }
- jfStep();
-}
-function jfEnd(){
- const def=jf.att==='p'?'a':'p';
- if(jf.take)jf.t.forEach(x=>{jf[def].push(x.a);if(x.d)jf[def].push(x.d);});
- [jf.att,def].forEach(k=>{while(jf[k].length<6&&jf.d.length)jf[k].push(jf.d.shift());});
- if(!jf.take)jf.att=def;
- jf.t=[];jf.take=false;
- if(!jf.d.length&&(!jf.p.length||!jf.a.length)){
-  jf.over=true; jf.result=!jf.p.length&&!jf.a.length?'draw':!jf.p.length?'win':'loss';
-  if(jf.result==='win'){gameState.balance+=JF_WIN;gameState.lolitaBalance=(gameState.lolitaBalance||0)+JF_WIN_L;saveGame();updateUI();playSound('win');}
-  return jfRender();
- }
- jf.def=jf[jf.att==='p'?'a':'p'].length; jfStep();
-}
-function jfClick(c){
- if(!jf||jf.over)return;
- const o=jfOpenPair();
- if(jf.att==='p'){ if((o&&!jf.take)||!jfCanThrow(c))return; jf.t.push({a:jfMove(jf.p,c)}); }
- else{ if(!o||jf.take||!jfBeats(c,o.a))return; o.d=jfMove(jf.p,c); }
- playSound('click'); jfStep();
-}
-function jfCard(c,fn){
- const el=document.createElement('button'); el.type='button'; el.className='jf-c'+(c?'':' jf-back');
- if(!c)return el;
- el.style.setProperty('--c',JF_COLOR[c.r]);
- const name=getItemName(c.g).split(' ').pop();
- el.innerHTML=`<div class="jf-h"><span class="${c.s===1||c.s===2?'jf-red':''}">${c.rk} ${c.su}</span><small>${name}</small></div><div class="jf-p"></div>`;
- const box=el.querySelector('.jf-p');
- if(c.g.photo){const img=new Image();img.alt=name;img.onerror=()=>{box.textContent=c.g.avatar;};img.src=guestPhotoSrc(c.g);box.appendChild(img);}else box.textContent=c.g.avatar;
- try{dupDecorate(el,c.g);}catch(_e){}
- if(fn){el.classList.add('jf-can');el.onclick=()=>fn(c);}
- return el;
-}
-function jfRender(){
- const $=id=>document.getElementById(id), en=currentLang==='en', o=jfOpenPair();
- $('jf-ai').replaceChildren(...jf.a.map(()=>{const b=jfCard(null);b.style.width='clamp(22px,6vw,36px)';return b;}));
- $('jf-info').innerHTML=`<span>${en?'Deck':'Колода'}: ${jf.d.length}</span><span>${en?'Trump':'Козырь'}: <b class="text-lg">${jf.trump.su}</b></span>`;
- if(jf.d.length){const c=jfCard(jf.trump);c.style.width='42px';$('jf-info').appendChild(c);}
- $('jf-table').replaceChildren(...jf.t.map(x=>{const w=document.createElement('div');w.className='jf-pair';w.appendChild(jfCard(x.a));if(x.d)w.appendChild(jfCard(x.d));return w;}));
- jf.p.sort((x,y)=>jfW(x)-jfW(y));
- const ok=c=>!jf.over&&(jf.att==='p'?(!o||jf.take)&&jfCanThrow(c):!!o&&!jf.take&&jfBeats(c,o.a));
- $('jf-hand').replaceChildren(...jf.p.map(c=>jfCard(c,ok(c)?jfClick:null)));
- const b=$('jf-btn'); let msg, label='';
- if(jf.over){msg={win:en?'Victory! +35,000 🪙 +10 ✈️':'Победа! +35,000 🪙 +10 ✈️',loss:en?'You are the fool 🤡':'Ты остался в дураках 🤡',draw:en?'Draw':'Ничья'}[jf.result];label=en?'Play again':'Ещё раз';b.onclick=jfNew;}
- else if(jfAiTurn()){msg=en?'Opponent is thinking…':'Соперник думает…';}
- else if(jf.att==='p'){msg=jf.take?(en?'Opponent takes. Add more?':'Соперник берёт. Подкинешь?'):(en?'Your attack':'Твой ход');if(jf.t.length){label=jf.take?(en?'Let them take':'Пусть берёт'):(en?'Done':'Бито');b.onclick=jfEnd;}}
- else{msg=en?'Beat the card':'Отбивайся';label=en?'Take':'Беру';b.onclick=()=>{jf.take=true;jfStep();};}
- $('jf-msg').textContent=msg; b.textContent=label; b.style.visibility=label?'visible':'hidden';
-}
-function jfLobby(){
- const el=document.getElementById('jf-status'); if(!el)return;
- el.textContent=gameState.jeffGameUnlocked?'✅ Разблокировано':`🔒 Нужно: 30 гостей (${jfOwned()}/30), 200,000 🪙 и 85 ✈️`;
-}
-const _jfUpdateUI=updateUI; updateUI=function(){_jfUpdateUI.apply(this,arguments);try{jfLobby();}catch(_e){}};
-try{jfLobby();}catch(_e){}
-</script>
+    </script>
 </body>
 </html>
