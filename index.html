@@ -560,6 +560,8 @@
 @media(max-width:640px){.jf-lobby{flex-direction:column;text-align:center;gap:10px}.jf-mid{text-align:center}.jf-side{flex:none;width:100%}}
 @media(prefers-reduced-motion:reduce){.jf-c.jf-in{animation:none}}
 </style>
+<style>#settings-modal>div{max-height:94dvh;overflow-y:auto}
+#goldstein-statue{top:calc(var(--head-bottom,96px) + 14px)}</style>
 </head>
 <body class="text-white flex flex-col justify-between min-h-screen relative">
 
@@ -1497,13 +1499,24 @@
 
                 <div id="track3-settings-box" class="bg-slate-950 p-4 rounded-2xl border border-fuchsia-500/40 flex flex-col gap-2 hidden">
                     <span id="track3-label" class="text-xs font-bold text-slate-300">Трек 3 (Зимний Архив):</span>
+<button id="track3-hide" onclick="toggleTrack3Hidden()" class="self-end text-[11px] text-slate-400 underline"></button>
                     <div class="flex gap-2">
                         <button onclick="toggleTrack3()" id="track3-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white">▶️ Вкл</button>
                         <button onclick="toggleTrack3Loop()" id="track3-loop-btn" class="flex-1 bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white">🔁 Повтор: Вкл</button>
                     </div>
                 </div>
 
-                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex items-center justify-between">
+                <div class="bg-slate-950 p-3 rounded-2xl border border-emerald-500/40 flex items-center justify-between gap-2">
+<span id="bk-label" class="text-xs font-bold text-slate-300">Прогресс в файл:</span>
+<div class="flex gap-2">
+<button onclick="bkExport()" id="bk-save" class="bg-emerald-600 px-3 py-1.5 rounded-xl text-xs font-black text-white">⬇️ Скачать</button>
+<button onclick="document.getElementById('bk-file').click()" id="bk-load" class="bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-black text-white">⬆️ Загрузить</button>
+</div>
+<input type="file" id="bk-file" accept=".json,application/json" style="display:none" onchange="bkImport(this)">
+</div>
+<button id="track3-show" onclick="toggleTrack3Hidden()" class="w-full text-[11px] text-slate-400 underline hidden"></button>
+
+<div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex items-center justify-between">
                     <span id="lbl-reset-setting" class="text-xs font-bold text-slate-300">Сброс Игры:</span>
                     <button onclick="resetProgress()" id="reset-btn" class="bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded-xl text-xs font-black btn-bounce text-white">🗑️ Сбросить</button>
                 </div>
@@ -4103,7 +4116,7 @@
         function upgradeClick() { const t = TRANSLATIONS[currentLang]; if (gameState.clickLevel >= CLICK_UPGRADES.length) return; const next = CLICK_UPGRADES[gameState.clickLevel]; if (gameState.balance >= next.cost) { playSound('win'); gameState.balance -= next.cost; gameState.clickLevel++; updateUI(); saveGame(); } else alert(t.notEnough); }
         function upgradeAuto() { const t = TRANSLATIONS[currentLang]; if (gameState.autoLevel >= AUTO_UPGRADES.length) return; const next = AUTO_UPGRADES[gameState.autoLevel]; if (gameState.balance >= next.cost) { playSound('win'); gameState.balance -= next.cost; gameState.autoLevel++; updateUI(); saveGame(); } else alert(t.notEnough); }
 
-        setInterval(() => { if (isPaused) return; const autoRate = getCurrentAutoRate(); if (autoRate > 0) { gameState.balance += autoRate; updateUI(); } }, 1000);
+        setInterval(() => { if (isPaused || jfSlowSkip('coins')) return; const autoRate = getCurrentAutoRate(); if (autoRate > 0) { gameState.balance += autoRate; updateUI(); } }, 1000);
 
         function checkAllGuestsCollected() {
             const realGuests = ITEMS_DB.filter(i => !i.isCoin && !i.isEmpty && !i.isLolita);
@@ -6169,7 +6182,8 @@
             if (isPaused) return;
             const rate = getPassiveRate();
             if (rate <= 0) return;
-            gameState.passiveSeconds = (gameState.passiveSeconds || 0) + 1;
+            if (jfSlowSkip('lolita')) return;
+                gameState.passiveSeconds = (gameState.passiveSeconds || 0) + 1;
             if (gameState.passiveSeconds >= 60) {
                 gameState.passiveSeconds -= 60;
                 gameState.lolitaBalance = (gameState.lolitaBalance || 0) + rate;
@@ -8209,7 +8223,7 @@
         // АВАТАРКИ ГОСТЕЙ: покупка дополнительных фото и переключатель в досье
         // =====================================================================
         const GUEST_AVATAR_CATALOG = {
-            g12: { prefix: 'epstein', items: [ { n: 1, coins: 1000000, lol: 111 }, { n: 2, coins: 610000, lol: 75 }, { n: 3, coins: 440000, lol: 55 }, { n: 4, coins: 320000, lol: 45 }, { n: 5, coins: 245000, lol: 30 } ] },
+            g12: { prefix: 'epstein', items: [ { n: 1, coins: 1000000, lol: 111 }, { n: 2, coins: 610000, lol: 75 }, { n: 3, coins: 440000, lol: 55 }, { n: 4, coins: 320000, lol: 45 }, { n: 5, coins: 245000, lol: 30 }, { n: 6, coins: 500000, lol: 50 } ] },
             g11: { prefix: 'maxwell', items: [ { n: 1, coins: 500000, lol: 15 } ] },
             g7:  { prefix: 'trump', items: [ { n: 1, coins: 400000, lol: 0 } ] },
             g8:  { prefix: 'andrew', items: [ { n: 1, coins: 455000, lol: 20 } ] }
@@ -8833,6 +8847,9 @@ const JF_COST=200000, JF_COST_L=85, JF_WIN=35000, JF_WIN_L=10, JF_NEED=30;
 const JF_COLOR={rare:'#3b82f6',superrare:'#a855f7',epic:'#ec4899',mythic:'#ef4444',legendary:'#facc15'};
 const JF_RANKS=['6','7','8','9','10','J','Q','K','A'], JF_SUITS=['♠','♥','♦','♣'];
 let jf=null, jfTimer=null;
+const jfTicks={coins:0,lolita:0};
+// во время партии засчитывается только каждый третий тик
+function jfSlowSkip(k){return !!jf&&!jf.over&&++jfTicks[k]%3!==0;}
 const jfOwned=()=>ITEMS_DB.filter(i=>dupIsGuest(i)&&(gameState.inventory[i.id]||0)>0).length;
 const jfShuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 // сначала открытые гости; g27 (пострадавшая) и g25 в колоду не входят
@@ -8993,6 +9010,91 @@ function jfLobby(){
 }
 const _jfUpdateUI=updateUI; updateUI=function(){_jfUpdateUI.apply(this,arguments);try{jfLobby();}catch(_e){}};
 try{jfLobby();}catch(_e){}
+
+// позиция статуи следует за высотой верхней панели
+(function(){
+ const h=document.querySelector('header'); if(!h)return;
+ const fit=()=>document.documentElement.style.setProperty('--head-bottom',Math.max(0,h.getBoundingClientRect().bottom)+'px');
+ addEventListener('resize',fit); addEventListener('scroll',fit,{passive:true});
+ if(window.ResizeObserver)new ResizeObserver(fit).observe(h);
+ fit();
+})();
+
+// ===== 6-я аватарка =====
+AV_META.g12.photos[6]={i:'🧑',ru:'Молодой',en:'Young'};
+// ===== Прогресс файлом =====
+const BK_PREFIX='epstein_collector';
+const bkKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith(BK_PREFIX)&&!/__/.test(k));
+const bkMsg=(ru,en)=>currentLang==='en'?en:ru;
+function bkExport(){
+ flushSave();
+ const data={}; bkKeys().forEach(k=>data[k]=localStorage.getItem(k));
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({game:'EpsteinIsland',v:1,data})],{type:'application/json'}));
+ a.download=`EpsteinIsland_save_${new Date().toISOString().slice(0,10)}.json`;
+ document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+async function bkImport(input){
+ const file=input.files[0]; input.value=''; if(!file)return;
+ let data;
+ try{
+  const o=JSON.parse(await file.text()); data=o.data;
+  const slots=Object.keys(data).filter(k=>k.startsWith(SAVE_PREFIX));
+  if(o.game!=='EpsteinIsland'||!slots.length||!Object.keys(data).every(k=>k.startsWith(BK_PREFIX))||!slots.every(k=>slotLooksValid(JSON.parse(data[k]))))throw 0;
+ }catch(e){alert(bkMsg('Это не файл сохранения игры.','This is not a game save file.'));return;}
+ if(!confirm(bkMsg('Заменить весь текущий прогресс (все слоты) прогрессом из файла?','Replace all current progress (every slot) with the file?')))return;
+ const old={}; Object.keys(localStorage).filter(k=>k.startsWith(BK_PREFIX)).forEach(k=>old[k]=localStorage.getItem(k));
+ const put=d=>{Object.keys(old).concat(Object.keys(data)).forEach(k=>localStorage.removeItem(k));Object.entries(d).forEach(([k,v])=>localStorage.setItem(k,v));};
+ saveSystemReady=false; // чтобы автосохранение не затёрло загруженное
+ try{put(data);location.reload();}
+ catch(e){put(old);saveSystemReady=true;alert(bkMsg('Не получилось загрузить.','Could not load the file.'));}
+}
+// ===== Скрытие зимнего трека =====
+function toggleTrack3Hidden(){
+ gameState.track3Hidden=!gameState.track3Hidden;
+ if(gameState.track3Hidden&&gameState.track3Playing)toggleTrack3();
+ updateTrack3UI(); saveGame();
+}
+const _t3=updateTrack3UI;
+updateTrack3UI=function(){
+ _t3.apply(this,arguments);
+ const box=document.getElementById('track3-settings-box'), show=document.getElementById('track3-show'), hid=!!gameState.track3Hidden;
+ if(gameState.track3Unlocked&&hid)box.classList.add('hidden');
+ show.classList.toggle('hidden',!(gameState.track3Unlocked&&hid));
+ show.textContent=bkMsg('Показать зимний трек','Show winter track');
+ document.getElementById('track3-hide').textContent=bkMsg('Скрыть','Hide');
+};
+// ===== Перевод оставшихся русских надписей =====
+const TR_EN={'Игра в Джеффа':'Jeff’s Game','🃏 Игра в Джеффа':'🃏 Jeff’s Game','Подкидной дурак против ИИ картами гостей.':'Durak card game against the AI with guest cards.','🏆 Победа: +35,000 🪙 и +10 ✈️':'🏆 Win: +35,000 🪙 and +10 ✈️','Играть 🎮':'Play 🎮','✅ Разблокировано':'✅ Unlocked',
+'Раздел 1':'Section 1','Раздел 2':'Section 2','Раздел 3':'Section 3','Раздел 4':'Section 4','Раздел 5':'Section 5',
+'Собери 10 секретных снимков с острова. Выпадают из Архива Острова и Частного Боинга.':'Collect 10 secret island photos. They drop from the Island Archive and Private Boeing.',
+'Собери 10 секретных снимков 2-й части. Требуется собрать все фото из 1-го раздела.':'Collect 10 secret photos of part 2. Requires all photos from section 1.',
+'Собери 10 секретных снимков 3-й части. Требуется собрать все фото из 1-го и 2-го разделов.':'Collect 10 secret photos of part 3. Requires all photos from sections 1 and 2.',
+'Собери 10 секретных видеозаписей. Выпадают из Архива Острова и Частного Боинга.':'Collect 10 secret videos. They drop from the Island Archive and Private Boeing.',
+'🗺️ Карта Острова':'🗺️ Island Map','Особняк':'Mansion','Пляж':'Beach','Верт. площадка':'Helipad','Храм-павильон':'Temple Pavilion','Закрыть':'Close','Language / Язык:':'Language:','из':'of','Поиски Завершены!':'Search complete!','Запустите колесо фортуны!':'Spin the wheel of fortune!',
+'🗂️ Тайный Документ 2':'🗂️ Secret Document 2','📜 Тайный Документ 3':'📜 Secret Document 3','📄 Тайный Документ':'📄 Secret Document','📰 Архивные Факты':'📰 Archive Facts',
+'Открывай фрагменты в кейсах, чтобы снять чёрную цензуру.':'Find fragments in cases to remove the black redaction.',
+'Открывай факты в кейсах «Архив Острова» и «Частный Боинг». Листай фото кнопками ◀ ▶.':'Find facts in the Island Archive and Private Boeing cases. Browse photos with ◀ ▶.',
+'🎁 Забрать награду':'🎁 Claim reward','🎁 Награда: тайное видео':'🎁 Reward: secret video','Игра окончена':'Game over','📸 Утренний обход прессы':'📸 Morning press round','Шлепай репортеров, не трогай гостей!':'Smack reporters, don’t touch guests!','Обход завершен':'Round complete','Забрать':'Claim','Все дропы и выплаты зачислены!':'All drops and payouts credited!','Открытие Сейфа':'Opening the safe','Жми «Крутить!»':'Press “Spin!”','Дубликат!':'Duplicate!','Шансы выпадения':'Drop chances'};
+const TR_RE=[[/^▶ Видео (\d+)$/,'▶ Video $1'],[/^Прогресс:/,'Progress:'],[/^Найдено гостей:/,'Guests found:'],[/^Фрагментов:/,'Fragments:'],[/^Фактов:/,'Facts:'],[/^Монет собрано:/,'Coins collected:'],[/^Очков:/,'Score:'],[/^🔒 Нужно: 30 гостей/,'🔒 Need: 30 guests'],[/^Награда за все (\d+) фрагментов:(.*?)( \+ тайное видео)?$/,(m,n,r,v)=>`Reward for all ${n} fragments:${r}${v?' + secret video':''}`],[/^Награда за все 8 фактов:(.*?) \+ тайное видео$/,'Reward for all 8 facts:$1 + secret video']];
+function trNode(n){
+ const v=n.nodeValue, t=v.trim(); if(!t||/^(SCRIPT|STYLE)$/.test(n.parentNode&&n.parentNode.nodeName))return;
+ if(currentLang!=='en'){ if(n.__en===v)n.nodeValue=n.__ru; return; }
+ if(!/[А-Яа-я]/.test(t))return;
+ let out=TR_EN[t]; if(!out){out=t; TR_RE.forEach(([a,b])=>out=out.replace(a,b)); out=out.replace(' и 85 ✈️',' and 85 ✈️');}
+ if(out!==t){n.__ru=v; n.__en=v.replace(t,()=>out); n.nodeValue=n.__en;}
+}
+function trAll(root){ if(root.nodeType===3)return trNode(root); const w=document.createTreeWalker(root,4); let n; while((n=w.nextNode()))trNode(n); }
+new MutationObserver(list=>list.forEach(m=>{ if(currentLang!=='en')return; if(m.type==='characterData')trNode(m.target); else m.addedNodes.forEach(trAll); })).observe(document.body,{subtree:true,childList:true,characterData:true});
+const _al=applyLanguageUI;
+applyLanguageUI=function(){
+ _al.apply(this,arguments);
+ document.getElementById('bk-label').textContent=bkMsg('Прогресс в файл:','Save to file:');
+ document.getElementById('bk-save').textContent=bkMsg('⬇️ Скачать','⬇️ Download');
+ document.getElementById('bk-load').textContent=bkMsg('⬆️ Загрузить','⬆️ Load');
+ updateTrack3UI(); trAll(document.body);
+};
+
 </script>
 </body>
 </html>
